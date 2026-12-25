@@ -10,7 +10,7 @@ sys.path.insert(0, BACKEND)
 
 from workflow_engine.ui_to_api import convert_ui_to_api  # noqa: E402
 
-SRC = os.path.join(os.path.dirname(BACKEND), "YZ金鱼-MiniMax_H3_终极篇-文武双全v2.json")
+SRC = os.path.join(os.path.dirname(BACKEND), "examples", "workflows", "YZ金鱼-MiniMax_H3_终极篇-文武双全v2.json")
 OUT_DIR = os.path.join(BACKEND, "workflow_engine", "workflow_templates", "minimax-h3", "ref2va")
 OUT = os.path.join(OUT_DIR, "minimax_h3_jinyu_wenwu_ref2va.json")
 

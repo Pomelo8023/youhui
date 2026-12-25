@@ -1,0 +1,4 @@
+# GitHub Linguist 语言统计口径：排除测试代码与 Tauri 自动生成文件（不影响仓库内容与构建）
+backend/tests/** linguist-detectable=false
+src-tauri/gen/** linguist-detectable=false
+docs/** linguist-documentation=true
