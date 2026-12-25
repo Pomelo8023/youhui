@@ -92,30 +92,13 @@
 
 ## 🧠 生成流水线
 
-```mermaid
-flowchart LR
-    A["剧本 / 故事创意"] --> B["分集与剧情记忆"]
-    B --> C["智能拆镜与提示词模板"]
-    C --> D{"资产库绑定"}
-    D --> D1["角色参考 / 五视图"]
-    D --> D2["场景与出场道具"]
-    C --> E["先静帧确认画面"]
-    E -->|不满意重出静帧| E
-    E -->|画面确认| F["视频生成任务队列"]
-
-    subgraph M["模型与工作流适配层"]
-      F --> G1["本地 ComfyUI 工作流<br/>H3 / AnimateDiff / 自定义模板"]
-      F --> G2["云端视频 API<br/>Agnes（设置页自填 Key）"]
-    end
-
-    G1 --> H["镜头片段入库"]
-    G2 --> H
-    H --> I["配音 TTS · 字幕 · 衔接优化"]
-    I --> J["FFmpeg 合成出片与导出"]
-    K["手机端暗色工作台"] <--> C
-    K <--> E
-    K <--> H
-```
+<div align="center">
+  <a href="https://raw.githubusercontent.com/Pomelo8023/youhui/main/docs/pipeline.png">
+    <img src="docs/pipeline.png" alt="柚绘生成流水线：剧本创意、分集记忆、智能拆镜、资产绑定、先静帧确认、视频队列、本地与云端模型生成、配音字幕与 FFmpeg 合成出片" width="860">
+  </a>
+  <br>
+  <sub>剧本 → 分镜 → 资产 → 先静帧 → 视频生成（本地 / 云端）→ 配音字幕 → 合成出片 · 手机端全程同步（点击图片查看高清原图）</sub>
+</div>
 
 ## 📱 双端界面预览
 
