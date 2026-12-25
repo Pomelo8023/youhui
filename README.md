@@ -3,6 +3,7 @@
 </div>
 
 <p align="center">
+  <a href="https://github.com/Pomelo8023/youhui/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Pomelo8023/youhui?style=flat-square&label=Release&color=e4883f"></a>
   <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.141-009688?style=flat-square&logo=fastapi&logoColor=white">
   <img alt="Vue" src="https://img.shields.io/badge/Vue-3-42B883?style=flat-square&logo=vuedotjs&logoColor=white">
@@ -19,7 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="#-这是什么">✨ 这是什么</a> ·
+<a href="#-下载安装windows-一键安装版">⬇️ 下载安装</a> ·
+    <a href="#-这是什么">✨ 这是什么</a> ·
   <a href="#-核心亮点">🎯 核心亮点</a> ·
   <a href="#-生成流水线">🧠 生成流水线</a> ·
   <a href="#-双端界面预览">📱 界面预览</a> ·
@@ -30,6 +32,17 @@
 <div align="center">
   <img src="docs/preview.png" alt="柚绘桌面端与手机端暗色实机预览" width="100%">
 </div>
+
+---
+
+## ⬇️ 下载安装（Windows 一键安装版）
+
+不会配 Python、不想敲命令的 Windows 用户，直接到 **[Releases 发行版页面](https://github.com/Pomelo8023/youhui/releases/latest)** 下载 **`YouHui-Setup-1.0.0-Windows.exe`** 即可：
+
+1. 双击安装包按提示安装（默认装在当前用户目录，**无需管理员权限**），完成后双击桌面「柚绘」图标即可打开。
+2. 首次运行若弹出 Windows「已保护你的电脑」蓝色提示，点击 **「更多信息」→「仍要运行」**（开源自打包未购代码签名证书，属正常现象）。
+3. 云端出片：在「设置 → 模型设置」填入你自己的 Agnes API Key 即可；本地出片：按 [SETUP.md](SETUP.md) 配置 ComfyUI 与模型权重。
+4. 手机端使用：进入「设置 → 手机访问」勾选「允许手机 / 局域网设备访问」，手机连同一 Wi-Fi 扫码即可自动配对，无需安装 App。
 
 ---
 
