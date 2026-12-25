@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 使用文档（README）
+    url: https://github.com/Pomelo8023/youhui/blob/main/README.md
+    about: 安装、配置 ComfyUI、手机端连接等常见问题先看这里
+  - name: ⬇️ 下载最新安装版
+    url: https://github.com/Pomelo8023/youhui/releases/latest
+    about: 获取最新 Windows 安装包与更新日志

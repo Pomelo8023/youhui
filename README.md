@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-<a href="#-下载安装windows-一键安装版">⬇️ 下载安装</a> ·
+<a href="#-下载安装windows-一键安装版">📦 下载安装</a> ·
     <a href="#-这是什么">✨ 这是什么</a> ·
   <a href="#-核心亮点">🎯 核心亮点</a> ·
   <a href="#-生成流水线">🧠 生成流水线</a> ·
@@ -38,7 +38,7 @@
 
 ---
 
-## ⬇️ 下载安装（Windows 一键安装版）
+## 📦 下载安装（Windows 一键安装版）
 
 不会配 Python、不想敲命令的 Windows 用户，直接下载安装版即可双击使用：
 
@@ -230,5 +230,9 @@ youhui/
 ## 📄 开源协议
 
 本项目基于 **MIT License** 开源，详见 [LICENSE](LICENSE)。
+
+- 参与贡献：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全问题私下反馈：[SECURITY.md](SECURITY.md)
+- 版本记录：[CHANGELOG.md](CHANGELOG.md)
 
 欢迎提交 Issue 反馈问题或交流使用体验。如果柚绘对你有帮助，欢迎点一颗 ⭐ Star 支持一下！

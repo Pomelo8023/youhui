@@ -28,7 +28,7 @@
     "download_path": "./comfyui/models"
   },
   "ui": {
-    "theme": "light",
+    "theme": "dark",
     "primary_color": "#8AAE3C",
     "danger_color": "#C25E1A",
     "language": "zh-CN"
