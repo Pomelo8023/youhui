@@ -1,0 +1,597 @@
+{
+  "name": "MiniMax H3 文生视频_短剧主力版_v3.0",
+  "description": "MiniMax H3 短剧主力版工作流模板 v3.0。在 optimal_v2 基础上增加：ModelAttentionBackend(tosd加速)、LoraLoader(角色/画风LoRA)、easy clearCacheAll(防OOM)。专为红果短剧批量生成优化。 v3.1新增SageAttention可选加速(需KJNodes)。",
+  "model_id": "minimax-h3-local",
+  "category": "文生视频",
+  "tags": [
+    "T2VA",
+    "文生视频",
+    "短剧主力",
+    "tosd加速",
+    "LoRA",
+    "防OOM",
+    "v3.0",
+    "sageattention"
+  ],
+  "version": "3.1.0",
+  "optimal_params": {
+    "resolution": "768原生",
+    "duration": 5,
+    "steps": 8,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "shift_video": 12,
+    "shift_audio": 3
+  },
+  "workflow": {
+    "1": {
+      "class_type": "UNETLoader",
+      "_meta": {
+        "title": "加载H3模型"
+      },
+      "inputs": {
+        "unet_name": "minimax_h3_fl2va_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "16": {
+      "class_type": "ModelAttentionBackend",
+      "_meta": {
+        "title": "注意力加速(tosd)"
+      },
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "attention_backend": "sdpa"
+      }
+    },
+    "17": {
+      "class_type": "LoraLoaderModelOnly",
+      "_meta": {
+        "title": "LoRA加载(可选)"
+      },
+      "inputs": {
+        "model": [
+          "16",
+          0
+        ],
+        "lora_name": "none",
+        "strength_model": 1.0
+      }
+    },
+    "2": {
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "加载CLIP"
+      },
+      "inputs": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      }
+    },
+    "3": {
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载视频VAE"
+      },
+      "inputs": {
+        "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+      }
+    },
+    "4": {
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载音频VAE"
+      },
+      "inputs": {
+        "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+      }
+    },
+    "5": {
+      "class_type": "MiniMaxH3ImageToVideo",
+      "_meta": {
+        "title": "H3条件编码"
+      },
+      "inputs": {
+        "clip": [
+          "2",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ],
+        "prompt": "",
+        "width": 1344,
+        "height": 768,
+        "length": 124
+      }
+    },
+    "6": {
+      "class_type": "MiniMaxH3SigmaShift",
+      "_meta": {
+        "title": "Sigma偏移优化"
+      },
+      "inputs": {
+        "model": [
+          "19",
+          0
+        ],
+        "shift_video": 12,
+        "shift_audio": 3
+      }
+    },
+    "7": {
+      "class_type": "RandomNoise",
+      "_meta": {
+        "title": "随机噪声"
+      },
+      "inputs": {
+        "noise_seed": 42
+      }
+    },
+    "8": {
+      "class_type": "BasicGuider",
+      "_meta": {
+        "title": "引导器"
+      },
+      "inputs": {
+        "model": [
+          "6",
+          0
+        ],
+        "conditioning": [
+          "5",
+          0
+        ]
+      }
+    },
+    "9": {
+      "class_type": "KSamplerSelect",
+      "_meta": {
+        "title": "采样器选择"
+      },
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "10": {
+      "class_type": "BasicScheduler",
+      "_meta": {
+        "title": "噪声调度"
+      },
+      "inputs": {
+        "model": [
+          "6",
+          0
+        ],
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0
+      }
+    },
+    "11": {
+      "class_type": "SamplerCustomAdvanced",
+      "_meta": {
+        "title": "高级采样"
+      },
+      "inputs": {
+        "noise": [
+          "7",
+          0
+        ],
+        "guider": [
+          "8",
+          0
+        ],
+        "sampler": [
+          "9",
+          0
+        ],
+        "sigmas": [
+          "10",
+          0
+        ],
+        "latent_image": [
+          "5",
+          1
+        ]
+      }
+    },
+    "12": {
+      "class_type": "VAEDecode",
+      "_meta": {
+        "title": "解码视频帧"
+      },
+      "inputs": {
+        "samples": [
+          "11",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ]
+      }
+    },
+    "13": {
+      "class_type": "VAEDecodeAudio",
+      "_meta": {
+        "title": "解码音频"
+      },
+      "inputs": {
+        "samples": [
+          "11",
+          0
+        ],
+        "vae": [
+          "4",
+          0
+        ]
+      }
+    },
+    "14": {
+      "class_type": "CreateVideo",
+      "_meta": {
+        "title": "创建音视频"
+      },
+      "inputs": {
+        "images": [
+          "12",
+          0
+        ],
+        "audio": [
+          "13",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8
+      }
+    },
+    "15": {
+      "class_type": "SaveVideo",
+      "_meta": {
+        "title": "保存视频"
+      },
+      "inputs": {
+        "video": [
+          "14",
+          0
+        ],
+        "filename_prefix": "pomelo_h3_zhuju",
+        "format": "auto",
+        "codec": "auto"
+      }
+    },
+    "18": {
+      "class_type": "easy clearCacheAll",
+      "_meta": {
+        "title": "清缓存防OOM"
+      },
+      "inputs": {
+        "any_input": [
+          "15",
+          0
+        ]
+      }
+    },
+    "19": {
+      "class_type": "PatchSageAttentionKj",
+      "inputs": {
+        "model": [
+          "17",
+          0
+        ],
+        "sage_attention": "auto"
+      },
+      "_meta": {
+        "title": "SageAttention加速(需KJNodes)"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.prompt"
+    },
+    "seed": {
+      "match": {
+        "type": "RandomNoise"
+      },
+      "field": "inputs.noise_seed",
+      "apply": "set_seed"
+    },
+    "steps": {
+      "match": {
+        "type": "BasicScheduler"
+      },
+      "field": "inputs.steps",
+      "apply": "set_steps"
+    },
+    "width": {
+      "match": {
+        "node": "5"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "5"
+      },
+      "field": "inputs.height"
+    },
+    "frames": {
+      "match": {
+        "node": "5"
+      },
+      "field": "inputs.length"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "SaveVideo"
+    },
+    "field": "outputs.video",
+    "note": "视频输出在ComfyUI的output目录下，包含音视频"
+  },
+  "notes": {
+    "workflow_structure": "UNETLoader → ModelAttentionBackend(sdpa加速) → LoraLoaderModelOnly(可选LoRA) → CLIPLoader(type=minimax) → 视频VAE → 音频VAE → MiniMaxH3ImageToVideo条件编码 → MiniMaxH3SigmaShift(shift_video=12, shift_audio=3) → RandomNoise → BasicGuider → KSamplerSelect(res_multistep) → BasicScheduler(simple, 8步) → SamplerCustomAdvanced → VAEDecode → VAEDecodeAudio → CreateVideo → SaveVideo → easy clearCacheAll",
+    "mode": "T2VA（文生视频）短剧主力版 v3.0",
+    "required_inputs": [
+      "prompt"
+    ],
+    "optional_inputs": [
+      "first_frame",
+      "last_frame",
+      "lora_name",
+      "lora_strength"
+    ],
+    "v3_upgrades": [
+      "ModelAttentionBackend: sdpa注意力后端，比默认快30%",
+      "LoraLoaderModelOnly: 可加载角色/画风LoRA，默认none不影响",
+      "easy clearCacheAll: 每镜生成完清缓存，批量生成不OOM",
+      "filename_prefix改为pomelo_h3_zhuju，便于区分"
+    ],
+    "optimizations": [
+      "CLIPLoader type=minimax",
+      "MiniMaxH3SigmaShift(shift_video=12, shift_audio=3)",
+      "音频生成(VAEDecodeAudio+CreateVideo)",
+      "simple调度器+res_multistep采样器",
+      "8步采样平衡质量和速度"
+    ],
+    "model_files": {
+      "diffusion": "minimax_h3_fl2va_int8_convrot.safetensors (31.7GB)",
+      "clip": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors (14.61GB)",
+      "video_vae": "minimax_h3_video_vae_fp16.safetensors (4.85GB)",
+      "audio_vae": "minimax_h3_audio_vae_fp32.safetensors (0.56GB)"
+    },
+    "important": "v3.0短剧主力版。新增的3个节点都是可选/安全的：ModelAttentionBackend默认sdpa加速；LoraLoader默认none；clearCacheAll接在SaveVideo后不影响输出。做一集短剧批量生成时不会OOM。"
+  },
+  "required_models": [
+    {
+      "type": "diffusion",
+      "filename": "minimax_h3_fl2va_int8_convrot.safetensors",
+      "directory": "models/diffusion_models",
+      "description": "扩散模型",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_int8_convrot.safetensors"
+    },
+    {
+      "type": "clip",
+      "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "directory": "models/text_encoders",
+      "description": "CLIP文本编码器",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+    },
+    {
+      "type": "vae",
+      "filename": "minimax_h3_video_vae_fp16.safetensors",
+      "directory": "models/vae",
+      "description": "VAE解码器",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors"
+    },
+    {
+      "type": "vae",
+      "filename": "minimax_h3_audio_vae_fp32.safetensors",
+      "directory": "models/vae",
+      "description": "VAE解码器",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors"
+    }
+  ],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "步数 8",
+    "分辨率 1344x768"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "5",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "5",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "frames",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "5",
+          "field": "inputs.length"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "width": {
+        "match": {
+          "node": "5"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "5"
+        },
+        "field": "inputs.height"
+      },
+      "frames": {
+        "match": {
+          "node": "5"
+        },
+        "field": "inputs.length"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "15",
+        "class_type": "SaveVideo",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "SaveVideo"
+      },
+      "field": "outputs.video",
+      "note": "视频输出在ComfyUI的output目录下，包含音视频"
+    },
+    "requirements": {
+      "models": [
+        "minimax_h3_audio_vae_fp32.safetensors",
+        "minimax_h3_fl2va_int8_convrot.safetensors",
+        "minimax_h3_video_vae_fp16.safetensors",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+      ],
+      "nodes": [
+        "BasicGuider",
+        "BasicScheduler",
+        "CLIPLoader",
+        "CreateVideo",
+        "KSamplerSelect",
+        "LoraLoaderModelOnly",
+        "MiniMaxH3ImageToVideo",
+        "MiniMaxH3SigmaShift",
+        "ModelAttentionBackend",
+        "PatchSageAttentionKj",
+        "RandomNoise",
+        "SamplerCustomAdvanced",
+        "SaveVideo",
+        "UNETLoader",
+        "VAEDecode",
+        "VAEDecodeAudio",
+        "VAELoader",
+        "easy clearCacheAll"
+      ]
+    },
+    "cost": {
+      "steps": 8,
+      "total_steps": 8,
+      "width": 1344,
+      "height": 768,
+      "frames": 124,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 19,
+      "pixels": 1032192,
+      "resolution": "1344x768",
+      "megapixels": 1.03,
+      "score": 39
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "步数 8",
+      "分辨率 1344x768"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "minimax-h3-local",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

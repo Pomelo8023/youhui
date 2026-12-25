@@ -1,0 +1,186 @@
+{
+  "_说明": "精选20个最好的工作流，用户默认推荐这些",
+
+  "精选工作流": [
+    {
+      "rank": 1,
+      "name": "H3 快速预览（4步）",
+      "model": "minimax-h3",
+      "mode": "t2va",
+      "tier": "fast",
+      "file": "minimax_h3_t2va_turbo_v4.json",
+      "why": "最快，4步出片，适合预览"
+    },
+    {
+      "rank": 2,
+      "name": "H3 标准日常（8步）",
+      "model": "minimax-h3",
+      "mode": "t2va",
+      "tier": "standard",
+      "file": "minimax_h3_t2va_zhuju_v3.json",
+      "why": "平衡速度和质量，日常用"
+    },
+    {
+      "rank": 3,
+      "name": "H3 高质量成片（12步）",
+      "model": "minimax-h3",
+      "mode": "t2va",
+      "tier": "high_quality",
+      "file": "minimax_h3_t2va_standard.json",
+      "why": "最高质量，最终成片用"
+    },
+    {
+      "rank": 4,
+      "name": "H3 角色一致性（IPAdapter）",
+      "model": "minimax-h3",
+      "mode": "character_lock",
+      "tier": "high_quality",
+      "file": "character_lock/minimax_h3_ipadapter_faceid.json",
+      "why": "不用训练LoRA，直接用参考图锁定角色"
+    },
+    {
+      "rank": 5,
+      "name": "H3 防漂移（Anchor Frame）",
+      "model": "minimax-h3",
+      "mode": "character_lock",
+      "tier": "high_quality",
+      "file": "character_lock/minimax_h3_anchor_frame.json",
+      "why": "每个关键帧都锁定，防止脸部漂移"
+    },
+    {
+      "rank": 6,
+      "name": "H3 身份保持（InstantID）",
+      "model": "minimax-h3",
+      "mode": "character_lock",
+      "tier": "high_quality",
+      "file": "character_lock/minimax_h3_instantid.json",
+      "why": "一张照片锁定身份，比IPAdapter更精准"
+    },
+    {
+      "rank": 7,
+      "name": "H3 姿态控制（ControlNet）",
+      "model": "minimax-h3",
+      "mode": "character_lock",
+      "tier": "high_quality",
+      "file": "character_lock/minimax_h3_controlnet_pose.json",
+      "why": "控制角色动作，同时保持脸部一致"
+    },
+    {
+      "rank": 8,
+      "name": "H3 脸部优化（FaceDetailer）",
+      "model": "minimax-h3",
+      "mode": "character_lock",
+      "tier": "high_quality",
+      "file": "character_lock/minimax_h3_face_detailer.json",
+      "why": "减少脸部畸形、模糊"
+    },
+    {
+      "rank": 9,
+      "name": "H3 脸部优化（双采方案）",
+      "model": "minimax-h3",
+      "mode": "t2va",
+      "tier": "high_quality",
+      "file": "h3_2cai_wuduam_五段加速.json",
+      "why": "解决脸部油腻"
+    },
+    {
+      "rank": 10,
+      "name": "H3 视频扩展（镜头衔接）",
+      "model": "minimax-h3",
+      "mode": "ref2va",
+      "tier": "high_quality",
+      "file": "ref2va/minimax_h3_video_extend.json",
+      "why": "把短镜头接成长视频"
+    },
+    {
+      "rank": 11,
+      "name": "Wan2.2 快速预览",
+      "model": "wan2.2",
+      "mode": "t2v",
+      "tier": "fast",
+      "file": "wan22_t2v_4step.json",
+      "why": "Wan2.2最快"
+    },
+    {
+      "rank": 12,
+      "name": "Wan2.2 标准日常",
+      "model": "wan2.2",
+      "mode": "t2v",
+      "tier": "standard",
+      "file": "wan22_t2v_gguf.json",
+      "why": "Wan2.2平衡选择"
+    },
+    {
+      "rank": 13,
+      "name": "Wan2.2 高质量",
+      "model": "wan2.2",
+      "mode": "i2v",
+      "tier": "high_quality",
+      "file": "wan22_i2v_high_dynamic.json",
+      "why": "Wan2.2最高质量"
+    },
+    {
+      "rank": 14,
+      "name": "LTX 快速预览",
+      "model": "ltx",
+      "mode": "t2v",
+      "tier": "fast",
+      "file": "ltx23_t2v_gguf.json",
+      "why": "LTX最快"
+    },
+    {
+      "rank": 15,
+      "name": "LTX 面部锁定",
+      "model": "ltx",
+      "mode": "character_lock",
+      "tier": "high_quality",
+      "file": "ltx23_face_lock.json",
+      "why": "LTX角色一致性"
+    },
+    {
+      "rank": 16,
+      "name": "LTX 多主体",
+      "model": "ltx",
+      "mode": "character_lock",
+      "tier": "high_quality",
+      "file": "ltx23_msr_multi_ref.json",
+      "why": "LTX多角色"
+    },
+    {
+      "rank": 17,
+      "name": "Qwen-Image 角色优化",
+      "model": "qwen-image",
+      "mode": "t2i",
+      "tier": "high_quality",
+      "file": "qwen2511_face_optimize.json",
+      "why": "图像角色优化"
+    },
+    {
+      "rank": 18,
+      "name": "HappyHorse 多角色",
+      "model": "happyhorse",
+      "mode": "character_lock",
+      "tier": "high_quality",
+      "file": "happyhorse/happyhorse_multi_character.json",
+      "why": "最多9张参考图，多角色不串脸"
+    },
+    {
+      "rank": 19,
+      "name": "Hunyuan 720p",
+      "model": "hunyuan-video",
+      "mode": "t2v",
+      "tier": "standard",
+      "file": "hunyuan_t2v_720p.json",
+      "why": "腾讯混元视频"
+    },
+    {
+      "rank": 20,
+      "name": "CogVideoX 5B",
+      "model": "cogvideox",
+      "mode": "t2v",
+      "tier": "standard",
+      "file": "cogvideox_5b_t2v_fp8.json",
+      "why": "智谱CogVideoX"
+    }
+  ]
+}

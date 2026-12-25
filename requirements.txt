@@ -1,0 +1,28 @@
+# 柚绘 - 后端最小依赖
+# 安装: pip install -r requirements.txt
+
+# Web 框架
+fastapi>=0.100.0
+uvicorn>=0.23.0
+python-multipart>=0.0.6
+
+# 数据校验
+pydantic>=2.0.0
+
+# 限流
+slowapi>=0.1.9
+
+# HTTP 请求
+requests>=2.31.0
+httpx>=0.25.0
+
+# WebSocket
+websockets>=11.0
+websocket-client>=1.6.0  # ComfyUI 实时采样进度（/ws）
+
+# 异步文件
+aiofiles>=23.0.0
+
+# 注意：torch / ComfyUI 相关依赖不在这里
+# ComfyUI 需要单独安装，参考 https://github.com/comfyanonymous/ComfyUI
+segno>=1.6.0  # 启动时打印手机访问二维码

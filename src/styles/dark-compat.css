@@ -1,0 +1,499 @@
+/* ==========================================================================
+   深色模式兼容层（补齐各页面/组件里遗留的浅色硬编码）
+   选择器统一用 html.dark-mode 前缀，特异性 (0,2,1) 稳压组件 scoped 样式 (0,2,0)
+   ========================================================================== */
+
+/* ---------- 工具箱 ToolsPanel ---------- */
+html.dark-mode:not(.mobile-mode) .tools-panel {
+  background: var(--color-bg);
+}
+
+html.dark-mode:not(.mobile-mode) .tools-tabs {
+  background: var(--color-bg-card);
+  border-bottom-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .tab-btn {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .tab-btn:hover {
+  background: var(--color-bg-hover);
+}
+
+html.dark-mode:not(.mobile-mode) .tab-btn.active {
+  background: var(--color-primary);
+  color: #1A1C16;
+}
+
+html.dark-mode:not(.mobile-mode) .section-header h3 {
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .badge {
+  background: var(--color-bg-active);
+  color: var(--color-primary);
+}
+
+/* ---------- 工作流上传 UploadManager ---------- */
+html.dark-mode:not(.mobile-mode) .upload-manager {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .upload-tabs {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .upload-tab {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .upload-tab:hover {
+  background: var(--color-bg-hover);
+}
+
+html.dark-mode:not(.mobile-mode) .upload-tab.active {
+  background: var(--color-primary);
+  color: #1A1C16;
+}
+
+html.dark-mode:not(.mobile-mode) .upload-area {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .uploaded-list,
+html.dark-mode:not(.mobile-mode) .progress-content {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .list-item,
+html.dark-mode:not(.mobile-mode) .item-name {
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .item-meta {
+  color: var(--color-text-muted);
+}
+
+html.dark-mode:not(.mobile-mode) .param-item input,
+html.dark-mode:not(.mobile-mode) .param-item select {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+/* ---------- 批量操作条 ---------- */
+html.dark-mode:not(.mobile-mode) .batch-operation-bar {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+html.dark-mode:not(.mobile-mode) .bob-count {
+  color: var(--color-primary);
+}
+
+html.dark-mode:not(.mobile-mode) .bob-btn {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .bob-btn:hover {
+  background: var(--color-bg-active);
+}
+
+/* ---------- 素材库 AssetLibrary ---------- */
+html.dark-mode:not(.mobile-mode) .asset-library {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .sidebar,
+html.dark-mode:not(.mobile-mode) .asset-library .toolbar,
+html.dark-mode:not(.mobile-mode) .asset-library .card,
+html.dark-mode:not(.mobile-mode) .asset-library .video-card,
+html.dark-mode:not(.mobile-mode) .asset-library .audio-item {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .category-item {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .category-item:hover {
+  background: var(--color-bg-hover);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .category-item.active {
+  background: var(--color-primary);
+  color: #1A1C16;
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .search-input,
+html.dark-mode:not(.mobile-mode) .asset-library .form-input,
+html.dark-mode:not(.mobile-mode) .asset-library .form-select {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .card-title,
+html.dark-mode:not(.mobile-mode) .asset-library .main-content h2,
+html.dark-mode:not(.mobile-mode) .asset-library .main-content h3 {
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .card-desc,
+html.dark-mode:not(.mobile-mode) .asset-library .card-info {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .modal,
+html.dark-mode:not(.mobile-mode) .asset-library .modal-content {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .btn-secondary {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .asset-library .btn-secondary:hover {
+  background: var(--color-bg-active);
+}
+
+/* ---------- 模型管理 ModelManager ---------- */
+html.dark-mode:not(.mobile-mode) .model-manager {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .model-manager .page-title {
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .model-manager .page-desc {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .model-card,
+html.dark-mode:not(.mobile-mode) .builtin-model-card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .model-card-header,
+html.dark-mode:not(.mobile-mode) .model-card-footer,
+html.dark-mode:not(.mobile-mode) .builtin-model-card + .builtin-model-card {
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .model-name,
+html.dark-mode:not(.mobile-mode) .builtin-model-info {
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .model-desc,
+html.dark-mode:not(.mobile-mode) .model-meta,
+html.dark-mode:not(.mobile-mode) .meta-item {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .model-manager .modal {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .model-manager .modal-header,
+html.dark-mode:not(.mobile-mode) .model-manager .modal-footer {
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .model-manager .form-input,
+html.dark-mode:not(.mobile-mode) .model-manager .form-select {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .model-manager .upload-area {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .model-manager .btn-danger {
+  background: rgba(194, 94, 26, 0.15);
+  border-color: rgba(194, 94, 26, 0.4);
+  color: var(--color-danger-light);
+}
+
+/* ---------- 设置 Settings ---------- */
+html.dark-mode:not(.mobile-mode) .settings {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .settings-header {
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .settings-nav,
+html.dark-mode:not(.mobile-mode) .settings-panel {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .nav-item {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .nav-item:hover {
+  background: var(--color-bg-hover);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .nav-item.active {
+  background: var(--color-bg-active);
+  color: var(--color-primary);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .panel-title,
+html.dark-mode:not(.mobile-mode) .settings .page-title {
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .panel-desc,
+html.dark-mode:not(.mobile-mode) .settings .form-label {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .panel-desc {
+  border-bottom-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .form-actions {
+  border-top-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .modal-header {
+  border-bottom-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .modal-footer {
+  border-top-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .form-input,
+html.dark-mode:not(.mobile-mode) .settings .form-select,
+html.dark-mode:not(.mobile-mode) .settings .form-textarea {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .form-input::placeholder,
+html.dark-mode:not(.mobile-mode) .settings .form-textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .key-pool-item {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .settings .btn-secondary {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+/* ---------- 模板库 TemplateBrowser ---------- */
+html.dark-mode:not(.mobile-mode) .template-browser {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .template-browser .filter-bar {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .template-browser .template-card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .template-browser .template-name {
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .template-browser .template-desc,
+html.dark-mode:not(.mobile-mode) .template-browser .template-meta,
+html.dark-mode:not(.mobile-mode) .template-browser .template-category {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .template-browser .search-input,
+html.dark-mode:not(.mobile-mode) .template-browser .category-select {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .template-browser .repair-hint {
+  background: rgba(232, 184, 74, 0.12);
+  border-color: rgba(232, 184, 74, 0.3);
+  color: var(--color-warning);
+}
+
+/* ---------- 时间线 TimelineEditor ---------- */
+html.dark-mode:not(.mobile-mode) .timeline-editor {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .timeline-editor .track-content {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .timeline-editor .time-ruler,
+html.dark-mode:not(.mobile-mode) .timeline-editor .track-label {
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .timeline-editor .btn {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+/* ---------- 通用：搜索框 / 空状态 ---------- */
+html.dark-mode:not(.mobile-mode) .empty-state,
+html.dark-mode:not(.mobile-mode) .empty-state-title {
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .empty-state-desc {
+  color: var(--color-text-muted);
+}
+
+/* ---------- 根容器：暗色下别露出浅色底（白闪/滚动边角） ---------- */
+html.dark-mode:not(.mobile-mode) #app {
+  background: var(--color-bg) !important;
+}
+
+/* ---------- 左栏标题（分镜列表 / 素材库 等） ---------- */
+html.dark-mode:not(.mobile-mode) .sidebar-header h3,
+html.dark-mode:not(.mobile-mode) .tools-title {
+  color: var(--color-text);
+}
+
+/* ---------- 创作页：角色一致性工具条 ---------- */
+html.dark-mode:not(.mobile-mode) .character-intel-bar {
+  background: linear-gradient(135deg, rgba(138, 174, 60, 0.14) 0%, rgba(138, 174, 60, 0.06) 100%);
+  border-color: var(--color-border);
+}
+
+html.dark-mode:not(.mobile-mode) .intel-bar-title {
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .intel-bar-hint,
+html.dark-mode:not(.mobile-mode) .intel-bar-style-label {
+  color: var(--color-text-muted);
+}
+
+html.dark-mode:not(.mobile-mode) .intel-bar-style-select {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+/* ---------- 模型管理：预置模型卡片 ---------- */
+html.dark-mode:not(.mobile-mode) .builtin-model-info h4 {
+  color: var(--color-text);
+}
+
+html.dark-mode:not(.mobile-mode) .builtin-model-id {
+  color: var(--color-text-muted);
+}
+
+html.dark-mode:not(.mobile-mode) .builtin-model-status {
+  background: var(--color-bg-active);
+  color: var(--color-primary);
+}
+
+html.dark-mode:not(.mobile-mode) .builtin-model-icon {
+  background: rgba(138, 174, 60, 0.18);
+  color: #C7DC9B;
+}
+
+html.dark-mode:not(.mobile-mode) .builtin-model-icon.image {
+  background: rgba(90, 140, 200, 0.2);
+  color: #A9C6E8;
+}
+
+html.dark-mode:not(.mobile-mode) .builtin-model-icon.audio {
+  background: rgba(220, 150, 80, 0.18);
+  color: #E8C39B;
+}
+
+html.dark-mode:not(.mobile-mode) .builtin-model-icon.digital_human {
+  background: rgba(160, 120, 200, 0.2);
+  color: #CBB2E4;
+}
+
+html.dark-mode:not(.mobile-mode) .model-id {
+  color: var(--color-text-muted);
+}
+
+/* ---------- 镜头状态小标签 ---------- */
+html.dark-mode:not(.mobile-mode) .status-badge {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-secondary);
+}
+
+html.dark-mode:not(.mobile-mode) .status-badge.generating {
+  background: rgba(194, 94, 26, 0.22);
+  color: #E8A574;
+}
+
+html.dark-mode:not(.mobile-mode) .status-badge.success {
+  background: rgba(90, 158, 60, 0.22);
+  color: #A8D282;
+}
+
+html.dark-mode:not(.mobile-mode) .status-badge.error {
+  background: rgba(220, 60, 60, 0.2);
+  color: #E89292;
+}
+
+/* ---------- 设置：左侧导航文字 ---------- */
+html.dark-mode:not(.mobile-mode) .settings .nav-item .nav-label {
+  color: inherit;
+}
+
+html.dark-mode:not(.mobile-mode) .settings .nav-item.active .nav-label {
+  color: var(--color-primary);
+}

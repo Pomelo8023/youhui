@@ -1,0 +1,439 @@
+{
+  "name": "krea2_01",
+  "description": "01-Krea-2 文生图",
+  "model_id": "krea2",
+  "category": "t2i",
+  "tags": [
+    "Krea-2",
+    "krea2"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 01-Krea-2 文生图",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/krea2_01.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "29": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Krea2/文生图/Krea2-文生图",
+        "images": [
+          "666",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "274": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Krea-2 文生图工作流"
+      }
+    },
+    "273": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "662": {
+      "class_type": "XB_ImagePromptPreset",
+      "inputs": {
+        "latent_kind": "Krea2",
+        "output_lang": "中文 [ZH]",
+        "preset_mode": "无预设",
+        "three_view_text": "",
+        "aspect_ratio": "16:9",
+        "width": 1936,
+        "height": 1088,
+        "batch_size": 1,
+        "internal_prompt": "一张极具真实感的微距静物摄影。阳光透过百叶窗照在粗糙的胡桃木桌面上。桌面上放着一个透明的纯手工水晶玻璃杯，杯中装有半杯冒着密集气泡的苏打水，水面上漂浮着一片纹理清晰的青柠片。阳光穿过玻璃杯，在木桌上投射出极其逼真、绚丽的彩虹色焦散光斑（Caustics）。杯子左侧躺着一只由长绒马海毛手工缝制的小狐狸毛绒玩具，带有真实的毛刺和略微不均匀的内部填充感。狐狸脖子上挂着一块拉丝黄铜做成的复古怀表。玻璃、液体、木材、毛绒和金属的材质质感被完美分离，光影极其逼真。",
+        "manager_settings": "{\"auto_save\":true,\"elements\":{\"selected\":{\"prefix\":[\"photo_hd\"]},\"custom\":{},\"noted\":{},\"rel\":{}},\"preset_texts\":{}}",
+        "xb_image_preset": ""
+      },
+      "_meta": {
+        "title": "XB_ImagePromptPreset"
+      }
+    },
+    "663": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+        "type": "krea2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "664": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Krea-2\\qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "665": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "668",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "666": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 4096,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "670",
+          0
+        ],
+        "vae": [
+          "664",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "667": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "666",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "668": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "662",
+          0
+        ],
+        "clip": [
+          "663",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIPTextEncode"
+      }
+    },
+    "670": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 736007973416353,
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "673",
+          0
+        ],
+        "positive": [
+          "668",
+          0
+        ],
+        "negative": [
+          "665",
+          0
+        ],
+        "latent_image": [
+          "662",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "671": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "672": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "671",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "673": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "672",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    }
+  },
+  "param_mapping": {
+    "steps": {
+      "match": {
+        "node": "670"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "670"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "662"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "662"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "path": "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_image_vae.safetensors",
+      "path": "Krea-2\\qwen_image_vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "krea2_turbo_int8_convrot.safetensors",
+      "path": "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "分辨率 1936x1088 ≥ 1080p"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "670",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "670",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "662",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "662",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "670"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "670"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "662"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "662"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "29",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+        "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+        "Krea-2\\qwen_image_vae.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "ConditioningZeroOut",
+        "KSampler",
+        "SaveImage",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImagePromptPreset",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 8,
+      "total_steps": 8,
+      "width": 1936,
+      "height": 1088,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 14,
+      "pixels": 2106368,
+      "resolution": "1936x1088",
+      "megapixels": 2.11,
+      "score": 42
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "分辨率 1936x1088 ≥ 1080p"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "krea2",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

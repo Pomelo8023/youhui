@@ -1,0 +1,1252 @@
+{
+  "name": "wan22_i2v_high_dynamic",
+  "description": "wan2.2 i2v 工作流",
+  "model_id": "wan2.2",
+  "category": "i2v",
+  "tags": [
+    "wan2.2",
+    "i2v"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {},
+  "workflow": {
+    "91": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "117",
+          0
+        ]
+      }
+    },
+    "94": {
+      "class_type": "XB_UNetBlockSwap",
+      "inputs": {
+        "_widgets_values": [
+          10
+        ],
+        "unet_model": [
+          "118",
+          0
+        ],
+        "blocks_to_swap": [
+          "112",
+          0
+        ]
+      }
+    },
+    "95": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "136",
+          0
+        ]
+      }
+    },
+    "97": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "98",
+          0
+        ]
+      }
+    },
+    "98": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "100",
+          4
+        ]
+      }
+    },
+    "102": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          1,
+          "notify.mp3"
+        ],
+        "any": [
+          "103",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "103": {
+      "class_type": "VAEDecodeTiled",
+      "inputs": {
+        "_widgets_values": [
+          320,
+          32,
+          84,
+          8
+        ],
+        "samples": [
+          "105",
+          0
+        ],
+        "vae": [
+          "91",
+          0
+        ]
+      }
+    },
+    "104": {
+      "class_type": "KSamplerAdvanced",
+      "inputs": {
+        "_widgets_values": [
+          "enable",
+          1075840274823703,
+          "randomize",
+          4,
+          1,
+          "euler",
+          "normal",
+          0,
+          2,
+          "enable"
+        ],
+        "model": [
+          "94",
+          0
+        ],
+        "positive": [
+          "115",
+          0
+        ],
+        "negative": [
+          "115",
+          1
+        ],
+        "latent_image": [
+          "115",
+          2
+        ]
+      }
+    },
+    "105": {
+      "class_type": "KSamplerAdvanced",
+      "inputs": {
+        "_widgets_values": [
+          "disable",
+          457945537373950,
+          "randomize",
+          4,
+          1,
+          "euler",
+          "normal",
+          2,
+          4,
+          "disable"
+        ],
+        "model": [
+          "111",
+          0
+        ],
+        "positive": [
+          "115",
+          0
+        ],
+        "negative": [
+          "115",
+          1
+        ],
+        "latent_image": [
+          "104",
+          0
+        ]
+      }
+    },
+    "110": {
+      "class_type": "ModelSamplingSD3",
+      "inputs": {
+        "_widgets_values": [
+          5.000000000000001
+        ],
+        "model": [
+          "139",
+          0
+        ]
+      }
+    },
+    "111": {
+      "class_type": "XB_UNetBlockSwap",
+      "inputs": {
+        "_widgets_values": [
+          10
+        ],
+        "unet_model": [
+          "110",
+          0
+        ],
+        "blocks_to_swap": [
+          "112",
+          0
+        ]
+      }
+    },
+    "112": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "95",
+          0
+        ]
+      }
+    },
+    "113": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "107",
+          0
+        ]
+      }
+    },
+    "114": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "提示词"
+        ],
+        "clip": [
+          "113",
+          0
+        ],
+        "text": [
+          "135",
+          0
+        ]
+      }
+    },
+    "115": {
+      "class_type": "XB_WanImageToVideo",
+      "inputs": {
+        "_widgets_values": [
+          480,
+          832,
+          81,
+          1,
+          320
+        ],
+        "positive": [
+          "114",
+          0
+        ],
+        "negative": [
+          "116",
+          0
+        ],
+        "vae": [
+          "117",
+          0
+        ],
+        "start_image": [
+          "96",
+          0
+        ],
+        "width": [
+          "100",
+          0
+        ],
+        "height": [
+          "100",
+          1
+        ],
+        "length": [
+          "100",
+          2
+        ]
+      }
+    },
+    "116": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走"
+        ],
+        "clip": [
+          "113",
+          0
+        ]
+      }
+    },
+    "118": {
+      "class_type": "ModelSamplingSD3",
+      "inputs": {
+        "_widgets_values": [
+          5.000000000000001
+        ],
+        "model": [
+          "138",
+          0
+        ]
+      }
+    },
+    "124": {
+      "class_type": "MarkdownNote",
+      "inputs": {
+        "_widgets_values": [
+          "# Wan2.2 图生视频工作流 推荐参数\n\n---\n# 📋Lightx2v_4step推荐参数：\n\n全部推荐CFG：1.0\n\n推荐步数：4\n\n推荐采样器：euler \n\n推荐调度器：simple\n\n---\n\n# 📋Dasiwa-V10推荐参数：\n\n推荐CFG：1.0\n\n推荐步数： 4\n\n推荐采样器：euler 或者 UniPC_BH2\n\n推荐调度器：simple\n\n---\n\n# 📋Remix_NSFW推荐参数：\n\n推荐CFG：1.0\n\n推荐步数：4-8\n\n采样偏移：5–10\n\n推荐采样器：euler\n\n推荐调度器：simple\n\n\n# 📋Enhanced_ NSFW_CameraPrompt推荐参数：\n\n---\n\n推荐CFG：1.0\n\n推荐步数：4\n\n推荐采样器：euler \n\n推荐调度器：simple\n\n---\n"
+        ]
+      },
+      "_meta": {
+        "title": "工作流说明书"
+      }
+    },
+    "125": {
+      "class_type": "MarkdownNote",
+      "inputs": {
+        "_widgets_values": [
+          "# ⚠️⚠️⚠️分块注意事项⚠️⚠️⚠️\n\n## 模型分块数量：480P可根据显存大小随意调节，720P保留40最为稳定！范围0~40！\n\n## 解码编码分块：根据显存大小调节，显存不溢出为原则！可配合时空分块预览学习分块逻辑！\n\n## 图转视频分块：根据显存大小调节，显存不溢出为原则！可配合时空分块预览学习分块逻辑！\n\n## 视频保存位置：Output/视频/WAN2.2/图生视频 文件夹\n\n\n\n"
+        ]
+      },
+      "_meta": {
+        "title": "工作流说明书"
+      }
+    },
+    "128": {
+      "class_type": "Label (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "先看说明"
+      }
+    },
+    "119": {
+      "class_type": "VHS_VideoCombine",
+      "inputs": {
+        "_widgets_values": {
+          "frame_rate": 16,
+          "loop_count": 0,
+          "filename_prefix": "视频/WAN2.2/图生视频/%date:yyyy-MM-dd%/WAN2.2-图生视频",
+          "format": "video/h264-mp4",
+          "pix_fmt": "yuv420p",
+          "crf": 15,
+          "save_metadata": false,
+          "trim_to_audio": false,
+          "pingpong": false,
+          "save_output": true,
+          "videopreview": {
+            "paused": false,
+            "hidden": false,
+            "params": {
+              "score": "0",
+              "filename": "WAN2.2-图生视频_00013.mp4",
+              "workflow": "WAN2.2-图生视频_00013.png",
+              "fullpath": "C:\\AI_Work\\ComfyUI\\output\\视频\\WAN2.2\\图生视频\\2026-05-04\\WAN2.2-图生视频_00013.mp4",
+              "format": "video/h264-mp4",
+              "subfolder": "视频\\WAN2.2\\图生视频\\2026-05-04",
+              "label": "Normal",
+              "type": "output",
+              "frame_rate": 16
+            }
+          }
+        },
+        "images": [
+          "103",
+          0
+        ],
+        "frame_rate": [
+          "97",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "保存视频"
+      }
+    },
+    "92": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "120",
+          0
+        ]
+      }
+    },
+    "108": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "121",
+          0
+        ]
+      }
+    },
+    "121": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\I2V\\Wan2.2_Enhanced-CameraPrompt_FastMove_Low_FP8_NSFW.safetensors",
+          "default"
+        ]
+      }
+    },
+    "117": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "137",
+          0
+        ]
+      }
+    },
+    "122": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "wan",
+          "default"
+        ]
+      }
+    },
+    "134": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "122",
+          0
+        ]
+      }
+    },
+    "107": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "134",
+          0
+        ]
+      }
+    },
+    "120": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\I2V\\Wan2.2_Enhanced-CameraPrompt_FastMove_High_FP8_NSFW.safetensors",
+          "default"
+        ]
+      }
+    },
+    "127": {
+      "class_type": "Label (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "教程B站抖音搜：机智罗_LX"
+      }
+    },
+    "129": {
+      "class_type": "Label (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Wan2.2-图生视频-高动态工作流"
+      }
+    },
+    "135": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "130",
+          0
+        ]
+      }
+    },
+    "132": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\Wan2.2-Fun-A14B-InP-low-noise-HPS2.1.safetensors",
+          1
+        ],
+        "model": [
+          "108",
+          0
+        ]
+      }
+    },
+    "131": {
+      "class_type": "Power Lora Loader (rgthree)",
+      "inputs": {
+        "_widgets_values": [
+          {},
+          {
+            "type": "PowerLoraLoaderHeaderWidget"
+          },
+          {
+            "on": true,
+            "lora": "Wan2.2\\lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+            "strength": 1,
+            "strengthTwo": null
+          },
+          {
+            "on": false,
+            "lora": "Wan2.2\\Wan2.2-Distill-Loras\\无人机wan22-video8-drone-16-sel-2.safetensors",
+            "strength": 1,
+            "strengthTwo": null
+          },
+          {
+            "on": true,
+            "lora": "Wan2.2\\Wan2.2-Fun-A14B-InP-high-noise-MPS.safetensors",
+            "strength": 1,
+            "strengthTwo": null
+          },
+          {},
+          ""
+        ],
+        "model": [
+          "92",
+          0
+        ]
+      }
+    },
+    "126": {
+      "class_type": "MarkdownNote",
+      "inputs": {
+        "_widgets_values": [
+          "# Wan2.2 图生视频工作流\n\n---\n\n# **🎬 工作流简介：** \n\n本工作流为最基础的图生视频工作流，主模型为Wan2.2，主模型仓库提供有：FP8、GGUF-Q4、GGUF-Q2三种体积模型，全都支持NSFW，可根据自己需求和配置切换模型！\n\n## **💻小白工具箱:** \n\n### - [小白工具箱官方网站](https://github.com/wjluoxiao/XB_ToolBox)  ⬅️ 点击访问 ✅ \n\n## **📂模型传送门:** \n\n### - [机制罗的模型总仓库](https://pan.quark.cn/s/6a56ffe475a6)  ⬅️ 点击访问 ✅\n\n## **🌟教程传送门:** \n\n### -  [机制罗的保姆级教程](https://space.bilibili.com/302329373)  ⬅️ 点击访问 ✅\n\n---\n\n# 模型位置示意图 & 所需模型名称\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 diffusion_models/\n│   │      └── Wan2.2_I2V_14B.safetensors/GGUF\n│   ├── 📂 clip/\n│   │      └── umt5-xxl.safetensors/GGUF\n│   ├── 📂 vae/\n│   │      └── wan_2.1_vae.safetensors\n│   └── 📂 loras/ \n│          └── Wan2.2_lora.safetensors\n```\n\n\n---\n## **📝模型说明书:** \n\n**Wan2.2**：是阿里通义万相（Wan-AI）团队在 2025 年 7 月发布的里程碑式模型，也是全球首个将Mixture-of-Experts，混合专家架构成功引入视频生成的开源大模型。\n\n1.**Lightx2v_4step**：由 LightX2V 团队制作并分发的，它本质上是一个经过知识蒸馏（Distilled）的 Wan 2.2 原版模型的强化版，无需Lora即可四步生成。\n\n2.**Dasiwa-V10**：彻底去除了原版模型的安全过滤器，无需Lora即可四步生成，响应速度快，更好地理解动漫/漫画风格的构图，细节一致性有加强，无需Lora即可四步生成。\n\n3.**Remix_NSFW**：彻底去除了原版模型的安全过滤器，旨在直接根据文本提示生成短小的电影化视频片段。它专注于人类动态、真实的运动和场景一致性，能够在无需LoRA设置的情况下，实现逼真的运动和流畅过渡，无需Lora即可四步生成。\n\n4.**Enhanced_ NSFW_CameraPrompt**：彻底去除了原版模型的安全过滤器，并针对人体解剖学细节进行了强化，显著提高了模型对摄像机运动指令，在处理奔跑、跳舞或大幅度动作时，能够更好地保持肢体结构的稳定性，减少“鬼影”现象，无需Lora即可四步生成。\n\n\n---\n"
+        ]
+      },
+      "_meta": {
+        "title": "工作流说明书"
+      }
+    },
+    "123": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\wan_2.1_vae.safetensors"
+        ]
+      }
+    },
+    "137": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "123",
+          0
+        ]
+      }
+    },
+    "96": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "99",
+          0
+        ]
+      }
+    },
+    "100": {
+      "class_type": "XB_VideoParamsMaster",
+      "inputs": {
+        "_widgets_values": [
+          "9:16",
+          "视频时长: 2.00 秒",
+          480,
+          832,
+          33,
+          16,
+          16
+        ]
+      }
+    },
+    "130": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "_widgets_values": [
+          "第 1 秒：特写如来神掌流光溢彩，红黑色光纹在手掌下面如活物翻涌，一滴光粒从手心坠落，在空中化作细碎红晶光点。\n第 2 秒：镜头上移黑色旗袍的红纹装饰随动作轻颤，七彩秀发被光流扬起，几缕发丝拂过肩头，旗袍上的纹路如呼吸般明灭。\n第 3 秒：中景角色旋身挥掌，红黑能量浪如绸缎般在身侧炸开，发间的红晶装饰迸射流光，能量浪里裹挟的红屑簌簌飘散。\n第 4 秒：全景暗黑背景中红黑能量翻涌，角色发丝与旗袍在光流中剧烈摆动，如在能量狂潮中起舞。\n第 5 秒：镜头后拉角色立于能量边缘，手指斜指天际，身后红黑能量如潮涌动，她的身影在光流中愈发挺拔，最终与能量狂潮融为一体。"
+        ]
+      }
+    },
+    "99": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "_widgets_values": [
+          "010.png",
+          "image"
+        ]
+      }
+    },
+    "136": {
+      "class_type": "XB_MasterParameter",
+      "inputs": {
+        "_widgets_values": [
+          "Free Mode",
+          40
+        ]
+      }
+    },
+    "138": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "_widgets_values": [
+          "内置模式 C (128x16x16)"
+        ],
+        "model": [
+          "131",
+          0
+        ]
+      }
+    },
+    "139": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "_widgets_values": [
+          "内置模式 C (128x16x16)"
+        ],
+        "model": [
+          "132",
+          0
+        ]
+      }
+    }
+  },
+  "param_mapping": {
+    "cliptextencode_text": {
+      "node_id": "114",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "提示词"
+    },
+    "cliptextencode_116_text": {
+      "node_id": "116",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走"
+    },
+    "vhs_videocombine_frame_rate": {
+      "node_id": "119",
+      "node_type": "VHS_VideoCombine",
+      "field": "frame_rate",
+      "label": "帧率",
+      "default": 16
+    },
+    "vhs_videocombine_loop_count": {
+      "node_id": "119",
+      "node_type": "VHS_VideoCombine",
+      "field": "loop_count",
+      "label": "循环次数",
+      "default": 0
+    },
+    "vhs_videocombine_filename_prefix": {
+      "node_id": "119",
+      "node_type": "VHS_VideoCombine",
+      "field": "filename_prefix",
+      "label": "文件名前缀",
+      "default": "视频/WAN2.2/图生视频/%date:yyyy-MM-dd%/WAN2.2-图生视频"
+    },
+    "vhs_videocombine_format": {
+      "node_id": "119",
+      "node_type": "VHS_VideoCombine",
+      "field": "format",
+      "label": "输出格式",
+      "default": "video/h264-mp4"
+    },
+    "vhs_videocombine_pix_fmt": {
+      "node_id": "119",
+      "node_type": "VHS_VideoCombine",
+      "field": "pix_fmt",
+      "label": "像素格式",
+      "default": "yuv420p"
+    },
+    "vhs_videocombine_crf": {
+      "node_id": "119",
+      "node_type": "VHS_VideoCombine",
+      "field": "crf",
+      "label": "CRF质量",
+      "default": 15
+    },
+    "unetloader_unet_name": {
+      "node_id": "121",
+      "node_type": "UNETLoader",
+      "field": "unet_name",
+      "label": "UNet模型",
+      "default": "Wan2.2\\I2V\\Wan2.2_Enhanced-CameraPrompt_FastMove_Low_FP8_NSFW.safetensors"
+    },
+    "unetloader_weight_dtype": {
+      "node_id": "121",
+      "node_type": "UNETLoader",
+      "field": "weight_dtype",
+      "label": "精度",
+      "default": "default"
+    },
+    "cliploader_clip_name": {
+      "node_id": "122",
+      "node_type": "CLIPLoader",
+      "field": "clip_name",
+      "label": "CLIP模型",
+      "default": "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+    },
+    "cliploader_type": {
+      "node_id": "122",
+      "node_type": "CLIPLoader",
+      "field": "type",
+      "label": "类型",
+      "default": "wan"
+    },
+    "unetloader_120_unet_name": {
+      "node_id": "120",
+      "node_type": "UNETLoader",
+      "field": "unet_name",
+      "label": "UNet模型",
+      "default": "Wan2.2\\I2V\\Wan2.2_Enhanced-CameraPrompt_FastMove_High_FP8_NSFW.safetensors"
+    },
+    "unetloader_120_weight_dtype": {
+      "node_id": "120",
+      "node_type": "UNETLoader",
+      "field": "weight_dtype",
+      "label": "精度",
+      "default": "default"
+    },
+    "loraloadermodelonly_lora_name": {
+      "node_id": "132",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "lora_name",
+      "label": "LoRA模型",
+      "default": "Wan2.2\\Wan2.2-Fun-A14B-InP-low-noise-HPS2.1.safetensors"
+    },
+    "loraloadermodelonly_strength_model": {
+      "node_id": "132",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "strength_model",
+      "label": "模型强度",
+      "default": 1
+    },
+    "vaeloader_vae_name": {
+      "node_id": "123",
+      "node_type": "VAELoader",
+      "field": "vae_name",
+      "label": "VAE模型",
+      "default": "Wan2.2\\wan_2.1_vae.safetensors"
+    },
+    "primitivestringmultiline_value": {
+      "node_id": "130",
+      "node_type": "PrimitiveStringMultiline",
+      "field": "value",
+      "label": "值",
+      "default": "第 1 秒：特写如来神掌流光溢彩，红黑色光纹在手掌下面如活物翻涌，一滴光粒从手心坠落，在空中化作细碎红晶光点。\n第 2 秒：镜头上移黑色旗袍的红纹装饰随动作轻颤，七彩秀发被光流扬起，几缕发丝拂过肩头，旗袍上的纹路如呼吸般明灭。\n第 3 秒：中景角色旋身挥掌，红黑能量浪如绸缎般在身侧炸开，发间的红晶装饰迸射流光，能量浪里裹挟的红屑簌簌飘散。\n第 4 秒：全景暗黑背景中红黑能量翻涌，角色发丝与旗袍在光流中剧烈摆动，如在能量狂潮中起舞。\n第 5 秒：镜头后拉角色立于能量边缘，手指斜指天际，身后红黑能量如潮涌动，她的身影在光流中愈发挺拔，最终与能量狂潮融为一体。"
+    },
+    "loadimage_image": {
+      "node_id": "99",
+      "node_type": "LoadImage",
+      "field": "image",
+      "label": "图片",
+      "default": "010.png"
+    },
+    "loadimage_upload": {
+      "node_id": "99",
+      "node_type": "LoadImage",
+      "field": "upload",
+      "label": "upload",
+      "default": "image"
+    },
+    "prompt": {
+      "match": {
+        "node": "130"
+      },
+      "field": "inputs.value"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "130"
+      },
+      "field": "inputs.value"
+    },
+    "steps": {
+      "match": {
+        "node": "104"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "104"
+      },
+      "field": "inputs.noise_seed"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "99"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "VHS_VideoCombine"
+    },
+    "field": "outputs.images"
+  },
+  "required_models": [],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "步数 4"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [
+      "节点 136(XB_MasterParameter) 的 _widgets_values 指向不存在的节点 Free Mode"
+    ],
+    "warnings": [
+      "节点 94(XB_UNetBlockSwap) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 102(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 103(VAEDecodeTiled) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 111(XB_UNetBlockSwap) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 115(XB_WanImageToVideo) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 124(MarkdownNote) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 125(MarkdownNote) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 131(Power Lora Loader (rgthree)) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 126(MarkdownNote) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 100(XB_VideoParamsMaster) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 136(XB_MasterParameter) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 138(XB_SageAttentionAccelerator) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 139(XB_SageAttentionAccelerator) 使用位置式控件，但没有内置映射表，保持原样"
+    ],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "130",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "130",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "104",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "104",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "99",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "cliptextencode_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliptextencode_116_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_frame_rate",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "frame_rate"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_loop_count",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "loop_count"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_filename_prefix",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "filename_prefix"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_format",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "format"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_pix_fmt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "pix_fmt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_crf",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "crf"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_unet_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "unet_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_weight_dtype",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "weight_dtype"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliploader_clip_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "clip_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliploader_type",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "type"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_120_unet_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "unet_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_120_weight_dtype",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "weight_dtype"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_lora_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "lora_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_strength_model",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "strength_model"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vaeloader_vae_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "vae_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "primitivestringmultiline_value",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "value"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loadimage_image",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "image"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loadimage_upload",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "upload"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "130"
+        },
+        "field": "inputs.value"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "130"
+        },
+        "field": "inputs.value"
+      },
+      "steps": {
+        "match": {
+          "node": "104"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "104"
+        },
+        "field": "inputs.noise_seed"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "99"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "119",
+        "class_type": "VHS_VideoCombine",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "VHS_VideoCombine"
+      },
+      "field": "outputs.images"
+    },
+    "requirements": {
+      "models": [
+        "Wan2.2\\I2V\\Wan2.2_Enhanced-CameraPrompt_FastMove_High_FP8_NSFW.safetensors",
+        "Wan2.2\\I2V\\Wan2.2_Enhanced-CameraPrompt_FastMove_Low_FP8_NSFW.safetensors",
+        "Wan2.2\\Wan2.2-Fun-A14B-InP-low-noise-HPS2.1.safetensors",
+        "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "Wan2.2\\wan_2.1_vae.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "KSamplerAdvanced",
+        "Label (rgthree)",
+        "LoadImage",
+        "LoraLoaderModelOnly",
+        "MarkdownNote",
+        "ModelSamplingSD3",
+        "PlaySound|pysssss",
+        "Power Lora Loader (rgthree)",
+        "PrimitiveStringMultiline",
+        "Reroute",
+        "Reroute (rgthree)",
+        "UNETLoader",
+        "VAEDecodeTiled",
+        "VAELoader",
+        "VHS_VideoCombine",
+        "XB_MasterParameter",
+        "XB_SageAttentionAccelerator",
+        "XB_UNetBlockSwap",
+        "XB_VideoParamsMaster",
+        "XB_WanImageToVideo"
+      ]
+    },
+    "cost": {
+      "steps": 4,
+      "total_steps": 8,
+      "sampler_count": 2,
+      "two_pass": true,
+      "lora_count": 2,
+      "has_upscale": false,
+      "node_count": 44,
+      "score": 33
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "步数 4"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "wan2.2",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

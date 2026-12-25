@@ -1,0 +1,143 @@
+{
+  "name": "AnimateDiff Lightning 文生视频（CPU 轻量）",
+  "display_name": "AnimateDiff Lightning (本地极速)",
+  "description": "纯 CPU 可跑的轻量文生视频：DreamShaper 8 + AnimateDiff-Lightning 2-step 运动模型，3 步采样，256x256 / 8fps / 40帧≈5秒。适合低配电脑测试，画质与分辨率有限。",
+  "model_id": "animatediff-lightning",
+  "category": "video",
+  "tags": ["video", "t2v", "cpu", "lightweight", "animatediff", "lightning"],
+  "version": "1.0.0",
+  "source": "youhui",
+  "purpose": "基础生成",
+  "tier": "fast",
+  "optimal_params": {
+    "width": 256,
+    "height": 256,
+    "frames": 40,
+    "fps": 8,
+    "steps": 3,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "sgm_uniform"
+  },
+  "workflow": {
+    "1": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {"ckpt_name": "DreamShaper_8_pruned.safetensors"},
+      "_meta": {"title": "底模 DreamShaper 8"}
+    },
+    "2": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {"text": "a young woman smiling gently, cinematic portrait, detailed face", "clip": ["1", 1]},
+      "_meta": {"title": "Positive Prompt"}
+    },
+    "3": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {"text": "blurry, low quality, deformed, extra limbs, watermark, text", "clip": ["1", 1]},
+      "_meta": {"title": "Negative Prompt"}
+    },
+    "4": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {"width": 256, "height": 256, "batch_size": 40},
+      "_meta": {"title": "Lightweight Latent"}
+    },
+    "5x": {
+      "class_type": "ADE_AnimateDiffUniformContextOptions",
+      "inputs": {
+        "context_length": 16,
+        "context_stride": 1,
+        "context_overlap": 4,
+        "context_schedule": "uniform",
+        "closed_loop": false
+      },
+      "_meta": {"title": "AnimateDiff Context Options"}
+    },
+    "5": {
+      "class_type": "ADE_AnimateDiffLoaderGen1",
+      "inputs": {
+        "model": ["1", 0],
+        "model_name": "animatediff_lightning_2step_comfyui.safetensors",
+        "beta_schedule": "sqrt_linear (AnimateDiff)",
+        "context_options": ["5x", 0]
+      },
+      "_meta": {"title": "AnimateDiff Lightning 2-step"}
+    },
+    "6": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 123456,
+        "steps": 3,
+        "cfg": 1.0,
+        "sampler_name": "euler",
+        "scheduler": "sgm_uniform",
+        "denoise": 1.0,
+        "model": ["5", 0],
+        "positive": ["2", 0],
+        "negative": ["3", 0],
+        "latent_image": ["4", 0]
+      },
+      "_meta": {"title": "Lightning Sampler 3-step"}
+    },
+    "7": {
+      "class_type": "VAEDecode",
+      "inputs": {"samples": ["6", 0], "vae": ["1", 2]},
+      "_meta": {"title": "VAE Decode"}
+    },
+    "8": {
+      "class_type": "CreateVideo",
+      "inputs": {"images": ["7", 0], "fps": 8.0},
+      "_meta": {"title": "Create Video 8fps"}
+    },
+    "9": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": ["8", 0],
+        "filename_prefix": "youhui/animatediff_lightning_t2v",
+        "format": "mp4",
+        "codec": "h264"
+      },
+      "_meta": {"title": "Save Video"}
+    }
+  },
+  "param_mapping": {
+    "prompt": {"match": {"node": "2", "type": "CLIPTextEncode"}, "field": "inputs.text"},
+    "seed": {"match": {"node": "6", "type": "KSampler"}, "field": "inputs.seed"},
+    "length": {"match": {"node": "4", "type": "EmptyLatentImage"}, "field": "inputs.batch_size"}
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {"type": "SaveVideo"}
+  },
+  "io": {
+    "prompt": true,
+    "negative_prompt": false,
+    "seed": true,
+    "steps": false,
+    "size": false,
+    "frames": true,
+    "duration": true,
+    "fps": 8,
+    "min_frames": 24,
+    "ref_images": 0,
+    "first_frame": false,
+    "last_frame": false,
+    "media": "none",
+    "output": "video",
+    "requires_input": false
+  },
+  "required_models": [
+    {
+      "name": "DreamShaper_8_pruned.safetensors",
+      "path": "checkpoints/DreamShaper_8_pruned.safetensors",
+      "comfyui_dir": "checkpoints",
+      "node_type": "CheckpointLoaderSimple",
+      "source": "huggingface/Lykon/DreamShaper"
+    },
+    {
+      "name": "animatediff_lightning_2step_comfyui.safetensors",
+      "path": "animatediff_models/animatediff_lightning_2step_comfyui.safetensors",
+      "comfyui_dir": "animatediff_models",
+      "node_type": "ADE_AnimateDiffLoaderGen1",
+      "source": "ModelScope/AnimateDiff-Lightning"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+# ===== 密钥与本地配置 =====
+backend/agnes_key_pool.json
+backend/.env
+.env
+.env.local
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# ===== 打包的 Python 环境（93MB，绝不提交） =====
+python_env/
+
+# ===== PyInstaller / Nuitka 构建产物 =====
+backend/build/
+backend/nuitka_dist/
+backend/dist/
+build/
+
+# ===== Node =====
+node_modules/
+dist/
+.vite/
+
+# ===== 运行时日志 / 临时 / 输出 =====
+backend/logs/
+backend/temp/
+backend/tmp/
+backend/output/
+backend/outputs/
+backend/storage/
+*.log
+
+# ===== 备份文件 =====
+*.bak
+*.bak.*
+
+# ===== 系统 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 临时脚本 =====
+fix_*.py
+rename_*.py
+
+# ===== 运行时数据 / 备份 =====
+backend/data/*.db
+backend/data/*.db-journal
+.cleanup_backup_*/
+.backup_workflow_*/
+AI审计源码包/
+backend/config.json
+
+# ===== 测试覆盖率产物 =====
+backend/coverage.xml
+.coverage
+coverage/
+
+# ===== PyInstaller 输出与 Rust 编译 =====
+build_pyi/
+src-tauri/target/
+backend/backend_console.spec
+
+# ===== 打包暂存目录（内含 exe 与依赖，几十 MB，绝不提交） =====
+.package_stage/
+
+# 生成的静帧与五视图（体积大、可重生成）
+backend/data/stills/
+backend/data/characters/sheets/
+
+# 成片输出（体积大、可重合成）
+backend/data/composed_videos/
+
+# ===== 开源仓库整理：内嵌运行环境 / 安装与备份包 / 二进制构建产物 =====
+backend/comfyui/
+*.zip
+src-tauri/resources/backend.exe
+
+# ===== 本地运行数据与创作素材（保留本地文件，不提交到仓库） =====
+backend/data/uploads/
+backend/data/comfy_input_cache/
+backend/data/sync/
+backend/data/character_references/
+backend/data/tts/
+backend/data/character_library.json
+backend/data/character_memory.json
+backend/data/shot_versions.json
+logs/
+temp/
+storage/
+output/
+/data/
+
+# GitHub Actions 工作流保留在本地（推送令牌未含 workflow scope）
+/.github/workflows/

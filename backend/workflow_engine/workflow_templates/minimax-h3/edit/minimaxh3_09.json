@@ -1,0 +1,303 @@
+{
+  "name": "minimaxh3_09",
+  "description": "09-MiniMax-H3 视频全能编辑",
+  "model_id": "minimax-h3",
+  "category": "edit",
+  "tags": [
+    "MiniMax-H3",
+    "minimax-h3"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 09-MiniMax-H3 视频全能编辑",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/minimaxh3_09.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "2795": {
+      "class_type": "XB_BatchVideoMerge",
+      "inputs": {
+        "merge": true,
+        "keep_segments": true,
+        "filename_prefix": "视频/MiniMax-H3/MiniMax-H3-人物替换",
+        "format": "auto",
+        "format.codec": "auto",
+        "videos": [
+          "2839",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_BatchVideoMerge"
+      }
+    },
+    "2806": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "MiniMax-H3 视频全能编辑"
+      }
+    },
+    "2808": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "2832": {
+      "class_type": "JZL_MiniMaxH3MediaLoader",
+      "inputs": {
+        "media_settings": "{\"version\":2,\"layout\":{\"order\":[\"video\",\"image\",\"audio\"],\"counts\":{\"image\":6,\"audio\":3,\"video\":1},\"hidden\":{\"image\":false,\"audio\":true,\"video\":false}},\"images\":[{\"path\":\"jzl/image/测试 (4) (2).jpg\",\"enabled\":true},{\"path\":\"jzl/image/测试 (1).jpg\",\"enabled\":true},{\"path\":\"\",\"enabled\":true},{\"path\":\"\",\"enabled\":true},{\"path\":\"\",\"enabled\":true},{\"path\":\"\",\"enabled\":true},{\"path\":\"\",\"enabled\":true},{\"path\":\"\",\"enabled\":true},{\"path\":\"\",\"enabled\":true}],\"audios\":[{\"path\":\"\",\"enabled\":true,\"start\":0,\"duration\":0},{\"path\":\"\",\"enabled\":true,\"start\":0,\"duration\":0},{\"path\":\"\",\"enabled\":true,\"start\":0,\"duration\":0}],\"videos\":[{\"path\":\"jzl/video/暧昧拉扯双人舞提示_1795652392905_0a1d77.MP4\",\"enabled\":true,\"force_rate\":24,\"skip\":0,\"width\":0,\"height\":0,\"cap\":0,\"audio_enabled\":true},{\"path\":\"\",\"enabled\":true,\"force_rate\":0,\"skip\":0,\"width\":0,\"height\":0,\"cap\":0,\"audio_enabled\":true},{\"path\":\"\",\"enabled\":true,\"force_rate\":0,\"skip\":0,\"width\":0,\"height\":0,\"cap\":0,\"audio_enabled\":true}]}"
+      },
+      "_meta": {
+        "title": "JZL_MiniMaxH3MediaLoader"
+      }
+    },
+    "2838": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "丨人物替换丨动作迁移丨物品替换丨声音替换丨风格转换丨物体消除丨"
+      }
+    },
+    "2839": {
+      "class_type": "JZL_MiniMaxVideoEdit",
+      "inputs": {
+        "story_name": "视频/MiniMax-H3/视频编辑/分段视频",
+        "manager_settings": "{\"auto_save\":true,\"_schema\":3,\"gen_params\":{\"segment\":\"固定6秒\",\"aspect_ratio\":\"跟随源片（推荐）\",\"megapixels\":0.4,\"scale_factor\":1,\"upscale_scale\":1.2,\"second_mode\":\"放大倍数\",\"second_width\":1280,\"second_height\":704},\"prompt_cfg\":{\"use_llm\":true,\"source\":\"内置skill\",\"builtin\":\"02-多人替换skill.md\",\"skill\":\"\",\"llm_backend\":\"本地模型 [local]\",\"llm\":{\"clip_name\":\"Qwen-Image\\\\qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors\",\"max_length\":20480},\"api\":{}},\"sample_decode\":{\"sample_mode\":\"常规采样\",\"sampler\":\"euler\",\"scheduler\":\"simple\",\"sigmas_mode\":\"custom\",\"custom_sigmas\":\"1.0, 0.972973, 0.923077, 0.8, 0.571429, 0.333333, 0.0\",\"steps\":4,\"cfg\":1,\"seed\":\"8292660978571181680\",\"seed_mode\":\"randomize\",\"decode_cleanup\":\"卸载显存模型\",\"selflift\":{\"steps\":8,\"transition_step\":6,\"lowres_scale\":0.5,\"rho\":0.6,\"w_min\":0.5,\"w_max\":1,\"upscaler_model\":\"none\",\"upscaler_unload\":true,\"highres_tiling\":false},\"seam\":{\"window\":22},\"second\":{\"enabled\":false,\"sampler\":\"euler\",\"scheduler\":\"simple\",\"sigmas_mode\":\"custom\",\"custom_sigmas\":\"0.909375, 0.725, 0.421875, 0.0000\",\"steps\":3,\"denoise\":0.3,\"precision\":\"bf16\",\"upscaler_model\":\"MiniMax-H3\\\\minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors\",\"device\":\"cuda\",\"tiling\":\"关闭\",\"tiling_tiles\":2,\"tiling_overlap\":128}},\"save\":{}}",
+        "video_desc": "视频中角色1是镜头前面的白色3D模型女性人物，角色2是站在角色1身后的白色3D模型男性人物，他们两个在跳舞。纯白色背景！\n",
+        "image_desc": "图片1是一个身穿粉色露肩毛衫上衣，米白色短裤，褐色短发的女人，用来代替角色1。\n图片2是一个身穿黑色针织外套，背着棕色双肩包，深灰色长裤，马丁靴的褐色短发的男人，用来代替角色2。",
+        "jzl_swap_buttons": "",
+        "model": [
+          "2844",
+          0
+        ],
+        "clip": [
+          "2841",
+          0
+        ],
+        "vae": [
+          "2842",
+          0
+        ],
+        "audio_vae": [
+          "2843",
+          0
+        ],
+        "bus": [
+          "2832",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "JZL_MiniMaxVideoEdit"
+      }
+    },
+    "2840": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "MiniMax-H3\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "2841": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "MiniMax-H3\\qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "2842": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax-H3\\minimax_h3_video_vae_int8_convrot.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "2843": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax-H3\\minimax_h3_audio_vae_fp32.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "2844": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "2846",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "2845": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "MiniMax-H3\\pika_h3_flex_ref2va_v1_bf16.safetensors",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "2840",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "2846": {
+      "class_type": "MiniMaxH3SigmaShift",
+      "inputs": {
+        "shift_video": 12,
+        "shift_audio": 3,
+        "model": [
+          "2845",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "MiniMaxH3SigmaShift"
+      }
+    }
+  },
+  "param_mapping": {},
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "XB_BatchVideoMerge"
+    }
+  },
+  "required_models": [
+    {
+      "name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "path": "MiniMax-H3\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "path": "MiniMax-H3\\qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "path": "MiniMax-H3\\minimax_h3_video_vae_int8_convrot.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "minimax_h3_audio_vae_fp32.safetensors",
+      "path": "MiniMax-H3\\minimax_h3_audio_vae_fp32.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "成本指标不全，按默认档处理"
+  ],
+  "tier_confidence": "low",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [],
+    "param_mapping": {},
+    "outputs": [
+      {
+        "type": "video",
+        "node": "2795",
+        "class_type": "XB_BatchVideoMerge",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "XB_BatchVideoMerge"
+      }
+    },
+    "requirements": {
+      "models": [
+        "MiniMax-H3\\minimax_h3_audio_vae_fp32.safetensors",
+        "MiniMax-H3\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "MiniMax-H3\\minimax_h3_video_vae_int8_convrot.safetensors",
+        "MiniMax-H3\\qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "JZL_MiniMaxH3MediaLoader",
+        "JZL_MiniMaxVideoEdit",
+        "MiniMaxH3SigmaShift",
+        "UNETLoader",
+        "VAELoader",
+        "XB_BatchVideoMerge",
+        "XB_CanvasLabel",
+        "XB_SageAttentionAccelerator",
+        "XB_TripleLoraLoaderModelOnly"
+      ]
+    },
+    "cost": {
+      "sampler_count": 0,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 13,
+      "score": 3
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "成本指标不全，按默认档处理"
+    ],
+    "tier_confidence": "low",
+    "purpose": "基础生成",
+    "model_id_guess": "minimax-h3",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

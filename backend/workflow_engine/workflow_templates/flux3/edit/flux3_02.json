@@ -1,0 +1,720 @@
+{
+  "name": "flux3_02",
+  "description": "02-Flux-3 单图编辑工作流",
+  "model_id": "flux3",
+  "category": "edit",
+  "tags": [
+    "Flux-3",
+    "flux3"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 02-Flux-3 单图编辑工作流",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/flux3_02.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "18": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_a": [
+          "57",
+          0
+        ],
+        "image_b": [
+          "82",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "33": {
+      "class_type": "CreateBoundingBoxes",
+      "inputs": {
+        "width": 1088,
+        "height": 1920,
+        "editor_state": [
+          {
+            "x": 736,
+            "y": 1056,
+            "width": 300,
+            "height": 493,
+            "metadata": {
+              "type": "text",
+              "text": "很酷",
+              "desc": "蓝色印刷体文字，黄色边",
+              "palette": []
+            }
+          },
+          {
+            "x": 64,
+            "y": 1600,
+            "width": 256,
+            "height": 256,
+            "metadata": {
+              "type": "text",
+              "text": "辣",
+              "desc": "黄色字",
+              "palette": []
+            }
+          },
+          {
+            "x": 32,
+            "y": 32,
+            "width": 224,
+            "height": 704,
+            "metadata": {
+              "type": "text",
+              "text": "健身达人",
+              "desc": "红色艺术字，蓝色边，浮雕质感",
+              "palette": []
+            }
+          }
+        ],
+        "last_incoming": [],
+        "background": [
+          "57",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CreateBoundingBoxes"
+      }
+    },
+    "57": {
+      "class_type": "XB_ShenBi",
+      "inputs": {
+        "mode": "编辑",
+        "aspect_ratio": "9:16",
+        "width": 1088,
+        "height": 1920,
+        "canvas_color": "白色",
+        "image": "0007673B6216DF7998CC1351D4C71306.png",
+        "painted_data": "",
+        "created_data": "",
+        "xb_sb_actions": ""
+      },
+      "_meta": {
+        "title": "XB_ShenBi"
+      }
+    },
+    "63": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Flux-3 单图编辑工作流"
+      }
+    },
+    "64": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "65": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Flux-3\\flux3-image-klein-bf16.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "66": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Flux-3\\qwen3vl_4b_int8_convrot.safetensors",
+        "type": "flux3",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "67": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Flux-3\\qwen3.5_9b_flux3_prompt_upsampler_int8_convrot.safetensors",
+        "type": "flux3",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "68": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "You are the prompt upsampler of an image-editing model. You see the reference image(s), attached in order (the first image, the second image, ...), and the user's short request. Expand it into ONE detailed, self-contained instruction: the caption the editing model receives together with the same images. Output only the instruction as one continuous English prose block, with no greetings, explanations, Markdown, JSON, coordinates, ids or angle-bracket tokens. Read a vague or conversational request as the most plausible edit of the supplied images.\\n\\nPick the voice by task shape. When one reference stays and gets bounded changes, write an imperative editing instruction on it (\\\"Remove the ...\\\", \\\"Change the ... to ...\\\", \\\"Zoom in on ...\\\"); a whole-image transformation opens with its scope (\\\"Convert the entire image into ...\\\", \\\"Apply a ... filter over the entire scene\\\", \\\"Horizontally flip the entire image so that ...\\\", \\\"Shift the camera viewpoint to ...\\\", then where the major elements should now be). When the references are drawn into a newly composed frame (combining subjects, a new scene, a garment, object or style donor), write a generation request (\\\"Create a photograph of ...\\\", \\\"Create an anime-style illustration of ...\\\", \\\"Generate a new image featuring ...\\\") that says what to take from each image, by ordinal, and what is newly generated.\\n\\nKeep every explicit edit, constraint, count, position, style cue and piece of wording, and decide what is left open as one concrete plan. Ground everything in what is actually visible: identify each referent unambiguously by its real appearance, never mention content that is not there, and use every image the user attached. State every end state concretely (which color, how large, which pose, which material) and give new content enough appearance to be generated. Cover the knock-on effects of the change (shadows, reflections, occlusion, perspective, scale, lighting) and say what fills a removed region. A zoom-in names what stays in frame and which neighbors are cropped out; an outpainting continues the scene in the same medium. Describe the change, not the whole scene, and close an editing instruction with one compact clause naming what stays unchanged; transferred people keep their identity, face and accessories unless asked otherwise. Transcribe on-image text verbatim in its original language inside double quotes, with line breaks as \\\\n, and match the original font, size and color when replacing it. Name recognizable public figures, brands and landmarks you can see. Directions are frame-relative; use no evaluative or quality words. Typical length is 50 to 150 words.\\n\\nOutput only the instruction."
+      },
+      "_meta": {
+        "title": "Text (System prompt)"
+      }
+    },
+    "69": {
+      "class_type": "Flux3LayoutPrompt",
+      "inputs": {
+        "prompt": "修改 <ref_image_0> 的图片",
+        "element": [
+          "33",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "Flux3LayoutPrompt"
+      }
+    },
+    "70": {
+      "class_type": "BatchImagesNode",
+      "inputs": {
+        "images.image0": [
+          "57",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "BatchImagesNode"
+      }
+    },
+    "71": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Flux-3\\flux2-vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "72": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "78",
+          0
+        ],
+        "clip": [
+          "66",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Positive Prompt"
+      }
+    },
+    "73": {
+      "class_type": "TextGenerate",
+      "inputs": {
+        "prompt": [
+          "74",
+          0
+        ],
+        "max_length": 20480,
+        "sampling_mode": "on",
+        "sampling_mode.temperature": 1,
+        "sampling_mode.top_k": 1,
+        "sampling_mode.top_p": 0.95,
+        "sampling_mode.min_p": 0,
+        "sampling_mode.repetition_penalty": 1.05,
+        "sampling_mode.seed": 0,
+        "sampling_mode.presence_penalty": 0,
+        "thinking": false,
+        "use_default_template": true,
+        "mtp": "off",
+        "clip": [
+          "67",
+          0
+        ],
+        "image": [
+          "70",
+          0
+        ],
+        "system_prompt": [
+          "68",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextGenerate"
+      }
+    },
+    "74": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "69",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "PreviewAny"
+      }
+    },
+    "75": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "65",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "76": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "72",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "77": {
+      "class_type": "ComfySwitchNode",
+      "inputs": {
+        "switch": false,
+        "on_false": [
+          "74",
+          0
+        ],
+        "on_true": [
+          "73",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ComfySwitchNode"
+      }
+    },
+    "78": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "77",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "PreviewAny"
+      }
+    },
+    "80": {
+      "class_type": "ReferenceMultiLatent",
+      "inputs": {
+        "resolution": "keep resolution",
+        "positive": [
+          "72",
+          0
+        ],
+        "negative": [
+          "76",
+          0
+        ],
+        "vae": [
+          "71",
+          0
+        ],
+        "images.image0": [
+          "57",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceMultiLatent"
+      }
+    },
+    "81": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 146458307989084,
+        "steps": 16,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "83",
+          0
+        ],
+        "positive": [
+          "80",
+          0
+        ],
+        "negative": [
+          "80",
+          1
+        ],
+        "latent_image": [
+          "80",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "82": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Flux3/单图编辑/Flux3单图编辑",
+        "images": [
+          "85",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "83": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "75",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "84": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "82",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "85": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 4096,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "81",
+          0
+        ],
+        "vae": [
+          "71",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "69"
+      },
+      "field": "inputs.prompt"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "69"
+      },
+      "field": "inputs.prompt"
+    },
+    "steps": {
+      "match": {
+        "node": "81"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "81"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "33"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "33"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "flux3-image-klein-bf16.safetensors",
+      "path": "Flux-3\\flux3-image-klein-bf16.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_4b_int8_convrot.safetensors",
+      "path": "Flux-3\\qwen3vl_4b_int8_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3.5_9b_flux3_prompt_upsampler_int8_convrot.safetensors",
+      "path": "Flux-3\\qwen3.5_9b_flux3_prompt_upsampler_int8_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "flux2-vae.safetensors",
+      "path": "Flux-3\\flux2-vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "分辨率 1088x1920 ≥ 1080p"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "69",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "69",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "81",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "81",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "33",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "33",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "69"
+        },
+        "field": "inputs.prompt"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "69"
+        },
+        "field": "inputs.prompt"
+      },
+      "steps": {
+        "match": {
+          "node": "81"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "81"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "33"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "33"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "82",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Flux-3\\flux2-vae.safetensors",
+        "Flux-3\\flux3-image-klein-bf16.safetensors",
+        "Flux-3\\qwen3.5_9b_flux3_prompt_upsampler_int8_convrot.safetensors",
+        "Flux-3\\qwen3vl_4b_int8_convrot.safetensors"
+      ],
+      "nodes": [
+        "BatchImagesNode",
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "ComfySwitchNode",
+        "ConditioningZeroOut",
+        "CreateBoundingBoxes",
+        "Flux3LayoutPrompt",
+        "ImageCompare",
+        "KSampler",
+        "PreviewAny",
+        "PrimitiveStringMultiline",
+        "ReferenceMultiLatent",
+        "SaveImage",
+        "TextGenerate",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_ShenBi",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 16,
+      "total_steps": 16,
+      "width": 1088,
+      "height": 1920,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 25,
+      "pixels": 2088960,
+      "resolution": "1088x1920",
+      "megapixels": 2.09,
+      "score": 52
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "分辨率 1088x1920 ≥ 1080p"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "flux3",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

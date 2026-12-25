@@ -1,0 +1,1213 @@
+{
+  "name": "infinitetalk_infinite",
+  "description": "infinitetalk advanced 工作流",
+  "model_id": "infinitetalk",
+  "category": "advanced",
+  "tags": [
+    "infinitetalk",
+    "advanced"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {},
+  "workflow": {
+    "547": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.1\\infinitetalk\\Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors",
+          "default"
+        ]
+      }
+    },
+    "548": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "_widgets_values": [
+          "自定模式 A (机智启动器)"
+        ],
+        "model": [
+          "554",
+          0
+        ]
+      }
+    },
+    "549": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "551",
+          0
+        ]
+      }
+    },
+    "550": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "560",
+          0
+        ]
+      }
+    },
+    "551": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\Animate\\lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+          1
+        ],
+        "model": [
+          "548",
+          0
+        ]
+      }
+    },
+    "552": {
+      "class_type": "AudioEncoderLoader",
+      "inputs": {
+        "_widgets_values": [
+          "wav2vec2-chinese-base_fp16.safetensors"
+        ]
+      }
+    },
+    "553": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\wan_2.1_vae.safetensors"
+        ]
+      }
+    },
+    "554": {
+      "class_type": "XB_UNetBlockSwap",
+      "inputs": {
+        "_widgets_values": [
+          40
+        ],
+        "unet_model": [
+          "547",
+          0
+        ]
+      }
+    },
+    "555": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "wan",
+          "default"
+        ]
+      }
+    },
+    "556": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "555",
+          0
+        ]
+      }
+    },
+    "557": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "553",
+          0
+        ]
+      }
+    },
+    "558": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "552",
+          0
+        ]
+      }
+    },
+    "559": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "566",
+          0
+        ]
+      }
+    },
+    "560": {
+      "class_type": "ModelPatchLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.1\\wan2.1_infiniteTalk_single_fp16.safetensors"
+        ]
+      }
+    },
+    "561": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "549",
+          0
+        ]
+      }
+    },
+    "562": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "550",
+          0
+        ]
+      }
+    },
+    "563": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "558",
+          0
+        ]
+      }
+    },
+    "564": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "556",
+          0
+        ]
+      }
+    },
+    "565": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "557",
+          0
+        ]
+      }
+    },
+    "566": {
+      "class_type": "CLIPVisionLoader",
+      "inputs": {
+        "_widgets_values": [
+          "clip_vision_h.safetensors"
+        ]
+      }
+    },
+    "567": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          0.5,
+          "notify.mp3"
+        ],
+        "any": [
+          "574",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "568": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "583",
+          0
+        ],
+        "prev_video": [
+          "583",
+          1
+        ],
+        "prev_audio": [
+          "583",
+          2
+        ]
+      }
+    },
+    "569": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "581",
+          0
+        ],
+        "prev_video": [
+          "581",
+          1
+        ],
+        "prev_audio": [
+          "581",
+          2
+        ]
+      }
+    },
+    "570": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "579",
+          0
+        ],
+        "prev_video": [
+          "579",
+          1
+        ],
+        "prev_audio": [
+          "579",
+          2
+        ]
+      }
+    },
+    "571": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "578",
+          0
+        ],
+        "prev_video": [
+          "578",
+          1
+        ],
+        "prev_audio": [
+          "578",
+          2
+        ]
+      }
+    },
+    "572": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "575",
+          0
+        ],
+        "prev_video": [
+          "575",
+          1
+        ],
+        "prev_audio": [
+          "575",
+          2
+        ]
+      }
+    },
+    "573": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "572",
+          0
+        ],
+        "prev_video": [
+          "572",
+          1
+        ],
+        "prev_audio": [
+          "572",
+          2
+        ]
+      }
+    },
+    "574": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "573",
+          0
+        ],
+        "prev_video": [
+          "573",
+          1
+        ],
+        "prev_audio": [
+          "573",
+          2
+        ]
+      }
+    },
+    "575": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "576",
+          0
+        ],
+        "prev_video": [
+          "576",
+          1
+        ],
+        "prev_audio": [
+          "576",
+          2
+        ]
+      }
+    },
+    "576": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "571",
+          0
+        ],
+        "prev_video": [
+          "571",
+          1
+        ],
+        "prev_audio": [
+          "571",
+          2
+        ]
+      }
+    },
+    "577": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "570",
+          0
+        ],
+        "prev_video": [
+          "570",
+          1
+        ],
+        "prev_audio": [
+          "570",
+          2
+        ]
+      }
+    },
+    "578": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "577",
+          0
+        ],
+        "prev_video": [
+          "577",
+          1
+        ],
+        "prev_audio": [
+          "577",
+          2
+        ]
+      }
+    },
+    "579": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "580",
+          0
+        ],
+        "prev_video": [
+          "580",
+          1
+        ],
+        "prev_audio": [
+          "580",
+          2
+        ]
+      }
+    },
+    "580": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "569",
+          0
+        ],
+        "prev_video": [
+          "569",
+          1
+        ],
+        "prev_audio": [
+          "569",
+          2
+        ]
+      }
+    },
+    "581": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "582",
+          0
+        ],
+        "prev_video": [
+          "582",
+          1
+        ],
+        "prev_audio": [
+          "582",
+          2
+        ]
+      }
+    },
+    "582": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "568",
+          0
+        ],
+        "prev_video": [
+          "568",
+          1
+        ],
+        "prev_audio": [
+          "568",
+          2
+        ]
+      }
+    },
+    "583": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "584",
+          0
+        ],
+        "prev_video": [
+          "584",
+          1
+        ],
+        "prev_audio": [
+          "584",
+          2
+        ]
+      }
+    },
+    "584": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "585",
+          0
+        ],
+        "prev_video": [
+          "585",
+          1
+        ],
+        "prev_audio": [
+          "585",
+          2
+        ]
+      }
+    },
+    "585": {
+      "class_type": "XB_WanInfiniteTalk_RelayNode",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          81
+        ],
+        "wan_infinitetalk_bus": [
+          "587",
+          0
+        ]
+      }
+    },
+    "586": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "559",
+          0
+        ]
+      }
+    },
+    "587": {
+      "class_type": "XB_WanInfiniteTalk_ParamBus",
+      "inputs": {
+        "_widgets_values": [
+          "模糊",
+          480,
+          832,
+          25,
+          320,
+          320,
+          320,
+          32,
+          380,
+          4,
+          4,
+          1,
+          "euler",
+          "normal",
+          753,
+          "randomize",
+          5,
+          1,
+          "lanczos",
+          "center",
+          "不做任何清理"
+        ],
+        "model": [
+          "561",
+          0
+        ],
+        "model_patch": [
+          "562",
+          0
+        ],
+        "clip": [
+          "564",
+          0
+        ],
+        "vae": [
+          "565",
+          0
+        ],
+        "audio_encoder": [
+          "563",
+          0
+        ],
+        "clip_vision": [
+          "586",
+          0
+        ],
+        "start_image": [
+          "588",
+          0
+        ],
+        "audio": [
+          "593",
+          0
+        ],
+        "width": [
+          "589",
+          0
+        ],
+        "height": [
+          "589",
+          1
+        ],
+        "total_frames": [
+          "593",
+          1
+        ],
+        "fps": [
+          "589",
+          4
+        ]
+      }
+    },
+    "588": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "_widgets_values": [
+          "007.png",
+          "image"
+        ]
+      }
+    },
+    "589": {
+      "class_type": "XB_VideoParamsMaster",
+      "inputs": {
+        "_widgets_values": [
+          "9:16",
+          "视频时长: 5.00 秒",
+          480,
+          832,
+          81,
+          16,
+          16
+        ]
+      }
+    },
+    "590": {
+      "class_type": "VHS_VideoCombine",
+      "inputs": {
+        "_widgets_values": {
+          "frame_rate": 25,
+          "loop_count": 0,
+          "filename_prefix": "pl-WanVideo2_1_multitalk",
+          "format": "video/h264-mp4",
+          "pix_fmt": "yuv420p",
+          "crf": 19,
+          "save_metadata": false,
+          "trim_to_audio": false,
+          "pingpong": false,
+          "save_output": true,
+          "videopreview": {
+            "paused": false,
+            "hidden": false,
+            "params": {
+              "score": "0",
+              "filename": "pl-WanVideo2_1_multitalk_00096-audio.mp4",
+              "workflow": "pl-WanVideo2_1_multitalk_00096.png",
+              "fullpath": "Z:\\0\\ComfyUI\\output\\pl-WanVideo2_1_multitalk_00096-audio.mp4",
+              "format": "video/h264-mp4",
+              "subfolder": "",
+              "label": "Normal",
+              "type": "output",
+              "frame_rate": 25
+            },
+            "muted": false
+          }
+        },
+        "images": [
+          "574",
+          1
+        ],
+        "audio": [
+          "574",
+          2
+        ]
+      }
+    },
+    "591": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {},
+      "_meta": {
+        "title": "InfiniteTalk单人对口型无限时长工作流"
+      }
+    },
+    "592": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {},
+      "_meta": {
+        "title": "教程B站抖音搜：机智罗_LX"
+      }
+    },
+    "593": {
+      "class_type": "XB_AudioSlicerV1",
+      "inputs": {
+        "_widgets_values": [
+          "录音 (114).m4a",
+          25,
+          0,
+          4,
+          "101 帧 (4.00s)",
+          "image",
+          ""
+        ]
+      }
+    }
+  },
+  "param_mapping": {
+    "unetloader_unet_name": {
+      "node_id": "547",
+      "node_type": "UNETLoader",
+      "field": "unet_name",
+      "label": "UNet模型",
+      "default": "Wan2.1\\infinitetalk\\Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors"
+    },
+    "unetloader_weight_dtype": {
+      "node_id": "547",
+      "node_type": "UNETLoader",
+      "field": "weight_dtype",
+      "label": "精度",
+      "default": "default"
+    },
+    "loraloadermodelonly_lora_name": {
+      "node_id": "551",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "lora_name",
+      "label": "LoRA模型",
+      "default": "Wan2.2\\Animate\\lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors"
+    },
+    "loraloadermodelonly_strength_model": {
+      "node_id": "551",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "strength_model",
+      "label": "模型强度",
+      "default": 1
+    },
+    "vaeloader_vae_name": {
+      "node_id": "553",
+      "node_type": "VAELoader",
+      "field": "vae_name",
+      "label": "VAE模型",
+      "default": "Wan2.2\\wan_2.1_vae.safetensors"
+    },
+    "cliploader_clip_name": {
+      "node_id": "555",
+      "node_type": "CLIPLoader",
+      "field": "clip_name",
+      "label": "CLIP模型",
+      "default": "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+    },
+    "cliploader_type": {
+      "node_id": "555",
+      "node_type": "CLIPLoader",
+      "field": "type",
+      "label": "类型",
+      "default": "wan"
+    },
+    "loadimage_image": {
+      "node_id": "588",
+      "node_type": "LoadImage",
+      "field": "image",
+      "label": "图片",
+      "default": "007.png"
+    },
+    "loadimage_upload": {
+      "node_id": "588",
+      "node_type": "LoadImage",
+      "field": "upload",
+      "label": "upload",
+      "default": "image"
+    },
+    "vhs_videocombine_frame_rate": {
+      "node_id": "590",
+      "node_type": "VHS_VideoCombine",
+      "field": "frame_rate",
+      "label": "帧率",
+      "default": 25
+    },
+    "vhs_videocombine_loop_count": {
+      "node_id": "590",
+      "node_type": "VHS_VideoCombine",
+      "field": "loop_count",
+      "label": "循环次数",
+      "default": 0
+    },
+    "vhs_videocombine_filename_prefix": {
+      "node_id": "590",
+      "node_type": "VHS_VideoCombine",
+      "field": "filename_prefix",
+      "label": "文件名前缀",
+      "default": "pl-WanVideo2_1_multitalk"
+    },
+    "vhs_videocombine_format": {
+      "node_id": "590",
+      "node_type": "VHS_VideoCombine",
+      "field": "format",
+      "label": "输出格式",
+      "default": "video/h264-mp4"
+    },
+    "vhs_videocombine_pix_fmt": {
+      "node_id": "590",
+      "node_type": "VHS_VideoCombine",
+      "field": "pix_fmt",
+      "label": "像素格式",
+      "default": "yuv420p"
+    },
+    "vhs_videocombine_crf": {
+      "node_id": "590",
+      "node_type": "VHS_VideoCombine",
+      "field": "crf",
+      "label": "CRF质量",
+      "default": 19
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "588"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "VHS_VideoCombine"
+    },
+    "field": "outputs.images"
+  },
+  "required_models": [],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "成本指标不全，按默认档处理"
+  ],
+  "tier_confidence": "low",
+  "purpose": "音频驱动",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [
+      "节点 548(XB_SageAttentionAccelerator) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 552(AudioEncoderLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 554(XB_UNetBlockSwap) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 560(ModelPatchLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 566(CLIPVisionLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 567(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 568(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 569(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 570(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 571(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 572(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 573(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 574(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 575(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 576(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 577(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 578(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 579(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 580(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 581(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 582(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 583(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 584(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 585(XB_WanInfiniteTalk_RelayNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 587(XB_WanInfiniteTalk_ParamBus) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 589(XB_VideoParamsMaster) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 593(XB_AudioSlicerV1) 使用位置式控件，但没有内置映射表，保持原样"
+    ],
+    "inputs": [
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "588",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "unetloader_unet_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "unet_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_weight_dtype",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "weight_dtype"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_lora_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "lora_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_strength_model",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "strength_model"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vaeloader_vae_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "vae_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliploader_clip_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "clip_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliploader_type",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "type"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loadimage_image",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "image"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loadimage_upload",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "upload"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_frame_rate",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "frame_rate"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_loop_count",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "loop_count"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_filename_prefix",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "filename_prefix"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_format",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "format"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_pix_fmt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "pix_fmt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_crf",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "crf"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "ref_image_1": {
+        "match": {
+          "node": "588"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "590",
+        "class_type": "VHS_VideoCombine",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "VHS_VideoCombine"
+      },
+      "field": "outputs.images"
+    },
+    "requirements": {
+      "models": [
+        "Wan2.1\\infinitetalk\\Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors",
+        "Wan2.2\\Animate\\lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+        "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "Wan2.2\\wan_2.1_vae.safetensors"
+      ],
+      "nodes": [
+        "AudioEncoderLoader",
+        "CLIPLoader",
+        "CLIPVisionLoader",
+        "LoadImage",
+        "LoraLoaderModelOnly",
+        "ModelPatchLoader",
+        "PlaySound|pysssss",
+        "Reroute",
+        "UNETLoader",
+        "VAELoader",
+        "VHS_VideoCombine",
+        "XB_AudioSlicerV1",
+        "XB_CanvasLabel",
+        "XB_SageAttentionAccelerator",
+        "XB_UNetBlockSwap",
+        "XB_VideoParamsMaster",
+        "XB_WanInfiniteTalk_ParamBus",
+        "XB_WanInfiniteTalk_RelayNode"
+      ]
+    },
+    "cost": {
+      "sampler_count": 0,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 47,
+      "score": 3
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "成本指标不全，按默认档处理"
+    ],
+    "tier_confidence": "low",
+    "purpose": "音频驱动",
+    "model_id_guess": "infinitetalk",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

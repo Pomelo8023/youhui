@@ -1,0 +1,375 @@
+{
+  "name": "relayvsr_01",
+  "description": "01-RelayVSR 视频放大",
+  "model_id": "relayvsr",
+  "category": "upscale",
+  "tags": [
+    "RelayVSR",
+    "relayvsr"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 01-RelayVSR 视频放大",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/relayvsr_01.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "1": {
+      "class_type": "LoadVideo",
+      "inputs": {
+        "file": "004 (1).MP4"
+      },
+      "_meta": {
+        "title": "LoadVideo"
+      }
+    },
+    "106": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "filename_prefix": "视频/RelayVSR/RelayVSR放大",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto",
+        "video": [
+          "216",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveVideo"
+      }
+    },
+    "208": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "RelayVSR 视频放大"
+      }
+    },
+    "209": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "210": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "RelayVSR\\relayvsr_x2_lightx2v_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "211": {
+      "class_type": "RelayVSRConditioning",
+      "inputs": {
+        "model": [
+          "210",
+          0
+        ],
+        "images": [
+          "214",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "RelayVSRConditioning"
+      }
+    },
+    "212": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "RelayVSR\\relayvsr_flash_vae_x2_fp32.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "213": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 690707896357369,
+        "steps": 1,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "210",
+          0
+        ],
+        "positive": [
+          "211",
+          0
+        ],
+        "negative": [
+          "211",
+          0
+        ],
+        "latent_image": [
+          "211",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "214": {
+      "class_type": "GetVideoComponents",
+      "inputs": {
+        "video": [
+          "217",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "GetVideoComponents"
+      }
+    },
+    "215": {
+      "class_type": "VSRDecode",
+      "inputs": {
+        "detail": 1,
+        "vae": [
+          "212",
+          0
+        ],
+        "samples": [
+          "213",
+          0
+        ],
+        "images": [
+          "214",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VSRDecode"
+      }
+    },
+    "216": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "fps": [
+          "214",
+          2
+        ],
+        "bit_depth": "auto",
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "codec": "none",
+        "images": [
+          "215",
+          0
+        ],
+        "audio": [
+          "214",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "CreateVideo"
+      }
+    },
+    "217": {
+      "class_type": "XB_BatchVideoSlice",
+      "inputs": {
+        "start_time": 0,
+        "duration": 10,
+        "count": 40,
+        "fps": 30,
+        "video": [
+          "1",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_BatchVideoSlice"
+      }
+    }
+  },
+  "param_mapping": {
+    "steps": {
+      "match": {
+        "node": "213"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "213"
+      },
+      "field": "inputs.seed"
+    },
+    "ref_video_1": {
+      "match": {
+        "node": "1"
+      },
+      "field": "inputs.file"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "SaveVideo"
+    }
+  },
+  "required_models": [
+    {
+      "name": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "path": "RelayVSR\\relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "relayvsr_flash_vae_x2_fp32.safetensors",
+      "path": "RelayVSR\\relayvsr_flash_vae_x2_fp32.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "步数 1"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "213",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "213",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_video_1",
+        "type": "video",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "1",
+          "field": "inputs.file"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "213"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "213"
+        },
+        "field": "inputs.seed"
+      },
+      "ref_video_1": {
+        "match": {
+          "node": "1"
+        },
+        "field": "inputs.file"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "106",
+        "class_type": "SaveVideo",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "SaveVideo"
+      }
+    },
+    "requirements": {
+      "models": [
+        "RelayVSR\\relayvsr_flash_vae_x2_fp32.safetensors",
+        "RelayVSR\\relayvsr_x2_lightx2v_int8_convrot.safetensors"
+      ],
+      "nodes": [
+        "CreateVideo",
+        "GetVideoComponents",
+        "KSampler",
+        "LoadVideo",
+        "RelayVSRConditioning",
+        "SaveVideo",
+        "UNETLoader",
+        "VAELoader",
+        "VSRDecode",
+        "XB_BatchVideoSlice",
+        "XB_CanvasLabel"
+      ]
+    },
+    "cost": {
+      "steps": 1,
+      "total_steps": 1,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 12,
+      "score": 1
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "步数 1"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "relayvsr",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

@@ -1,0 +1,311 @@
+{
+  "name": "CogVideoX 5B 文生视频-FP8",
+  "description": "智谱CogVideoX 5B，FP8量化，8-10GB显存可跑，中文友好",
+  "model_id": "cogvideox",
+  "category": "t2v",
+  "tags": [
+    "cogvideox",
+    "t2v",
+    "5B",
+    "FP8",
+    "低显存"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {
+    "steps": 50,
+    "cfg": 6.0,
+    "resolution": "720x480",
+    "fps": 8
+  },
+  "workflow": {
+    "1": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "_widgets_values": [
+          "t5xxl_fp16.safetensors",
+          "sd3",
+          "default"
+        ]
+      }
+    },
+    "2": {
+      "class_type": "CogVideoTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "提示词"
+        ],
+        "clip": [
+          "1",
+          0
+        ]
+      }
+    },
+    "3": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "_widgets_values": [
+          "CogVideoX\\CogVideoX_5b_fp8_4em.safetensors",
+          "default"
+        ]
+      }
+    },
+    "4": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "_widgets_values": [
+          "CogVideoX\\cogvideox_vae.safetensors"
+        ]
+      }
+    },
+    "5": {
+      "class_type": "EmptyCogVideoXLatentVideo",
+      "inputs": {
+        "_widgets_values": [
+          720,
+          480,
+          49,
+          8
+        ]
+      }
+    },
+    "6": {
+      "class_type": "CogVideoSampler",
+      "inputs": {
+        "_widgets_values": [
+          42,
+          "fixed",
+          50,
+          6.0
+        ],
+        "model": [
+          "3",
+          0
+        ],
+        "positive": [
+          "2",
+          0
+        ],
+        "negative": [
+          "2",
+          0
+        ],
+        "latent_image": [
+          "5",
+          0
+        ]
+      }
+    },
+    "7": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "6",
+          0
+        ],
+        "vae": [
+          "4",
+          0
+        ]
+      }
+    },
+    "8": {
+      "class_type": "SaveAnimatedWEBP",
+      "inputs": {
+        "_widgets_values": [
+          "CogVideoX",
+          512,
+          0,
+          0
+        ],
+        "images": [
+          "7",
+          0
+        ]
+      }
+    }
+  },
+  "param_mapping": {
+    "cliploader_clip_name": {
+      "node_id": "1",
+      "node_type": "CLIPLoader",
+      "field": "clip_name",
+      "label": "CLIP模型",
+      "default": "t5xxl_fp16.safetensors"
+    },
+    "cliploader_type": {
+      "node_id": "1",
+      "node_type": "CLIPLoader",
+      "field": "type",
+      "label": "类型",
+      "default": "sd3"
+    },
+    "unetloader_unet_name": {
+      "node_id": "3",
+      "node_type": "UNETLoader",
+      "field": "unet_name",
+      "label": "UNet模型",
+      "default": "CogVideoX\\CogVideoX_5b_fp8_4em.safetensors"
+    },
+    "unetloader_weight_dtype": {
+      "node_id": "3",
+      "node_type": "UNETLoader",
+      "field": "weight_dtype",
+      "label": "精度",
+      "default": "default"
+    },
+    "vaeloader_vae_name": {
+      "node_id": "4",
+      "node_type": "VAELoader",
+      "field": "vae_name",
+      "label": "VAE模型",
+      "default": "CogVideoX\\cogvideox_vae.safetensors"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveAnimatedWEBP"
+    },
+    "field": "outputs.images"
+  },
+  "required_models": [],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "成本指标不全，按默认档处理"
+  ],
+  "tier_confidence": "low",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [
+      "节点 2(CogVideoTextEncode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 5(EmptyCogVideoXLatentVideo) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 6(CogVideoSampler) 使用位置式控件，但没有内置映射表，保持原样"
+    ],
+    "inputs": [
+      {
+        "name": "cliploader_clip_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "clip_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliploader_type",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "type"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_unet_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "unet_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_weight_dtype",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "weight_dtype"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vaeloader_vae_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "vae_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {},
+    "outputs": [
+      {
+        "type": "video",
+        "node": "8",
+        "class_type": "SaveAnimatedWEBP",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveAnimatedWEBP"
+      },
+      "field": "outputs.images"
+    },
+    "requirements": {
+      "models": [
+        "CogVideoX\\CogVideoX_5b_fp8_4em.safetensors",
+        "CogVideoX\\cogvideox_vae.safetensors",
+        "t5xxl_fp16.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CogVideoSampler",
+        "CogVideoTextEncode",
+        "EmptyCogVideoXLatentVideo",
+        "SaveAnimatedWEBP",
+        "UNETLoader",
+        "VAEDecode",
+        "VAELoader"
+      ]
+    },
+    "cost": {
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 8,
+      "score": 0
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "成本指标不全，按默认档处理"
+    ],
+    "tier_confidence": "low",
+    "purpose": "基础生成",
+    "model_id_guess": "cogvideox",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "test-model",
+  "name": "测试模型",
+  "type": "local",
+  "description": "这是一个测试模型",
+  "adapter_type": "generic",
+  "workflow_template": "",
+  "api_base": "",
+  "api_key": "",
+  "capability": {
+    "name": "测试模型",
+    "type": "local",
+    "params": {
+      "prompt": {
+        "type": "string",
+        "required": true,
+        "label": "画面描述"
+      }
+    },
+    "output_type": "video",
+    "supported_modes": [
+      "text"
+    ]
+  },
+  "param_mapping": null,
+  "enabled": true,
+  "created_at": 1788736893.2131176,
+  "updated_at": 1788736893.2131183
+}

@@ -1,0 +1,586 @@
+{
+  "name": "qwen21_09",
+  "description": "09-Qwen-image-2.1 图像扩展",
+  "model_id": "qwen-image",
+  "category": "expand",
+  "tags": [
+    "Qwen-image-2.1",
+    "qwen-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 09-Qwen-image-2.1 图像扩展",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/qwen21_09.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "500": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "496": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Qwen-image-2.1 图像扩展"
+      }
+    },
+    "523": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_b": [
+          "545",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "536": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "00010-468622720-game cg, Heavy armor, metal skin, platinum, masterpiece, high quality, digital art, ultra detailed, beautiful detailed backgroun.png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "537": {
+      "class_type": "XB_OutpaintBoard",
+      "inputs": {
+        "aspect_ratio": "1:1 (Square)",
+        "width": 1024,
+        "height": 1024,
+        "multiple": 16,
+        "feathering": 40,
+        "fill_color": "lanczos",
+        "resample": "lanczos",
+        "layout": "{\"v\":1,\"s\":0.702703,\"cx\":0.500845,\"cy\":0.348818}",
+        "xb_ob_controls": "",
+        "xb_ob_preview": "",
+        "image": [
+          "536",
+          0
+        ],
+        "mask": [
+          "536",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "XB_OutpaintBoard"
+      }
+    },
+    "538": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Qwen-Image\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "539": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Qwen-Image\\qwen3vl_8b_int8_convrot.safetensors",
+        "type": "qwen_image",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "540": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 0,
+        "model": [
+          "538",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "541": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Qwen-Image\\qwen_image_2.1_vae_bf16.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "542": {
+      "class_type": "TextEncodeQwenImage21",
+      "inputs": {
+        "prompt": [
+          "554",
+          0
+        ],
+        "negative_prompt": "姿势不符，动作扭曲，肢体错位，手部畸形，手指异常，多余的手臂，多余的腿，服装不符，凭空添加的帽子，凭空添加的头饰，多余的包包，凭空出现的手袋，多余的外套，多余的配饰，未指定的饰品，串色，布料穿模。",
+        "resolution": 1024,
+        "clip": [
+          "539",
+          0
+        ],
+        "images.image_1": [
+          "537",
+          0
+        ],
+        "vae": [
+          "541",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeQwenImage21"
+      }
+    },
+    "543": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "551",
+          0
+        ],
+        "vae": [
+          "541",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "544": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "543",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "545": {
+      "class_type": "SaveImageAdvanced",
+      "inputs": {
+        "filename_prefix": "图片/Qwen-image-2.1/单图编辑/Qwen_image_2.1",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB",
+        "format.channels": "auto",
+        "images": [
+          "553",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImageAdvanced"
+      }
+    },
+    "547": {
+      "class_type": "QwenImage21Cache",
+      "inputs": {
+        "device": "auto",
+        "dtype": "default",
+        "model": [
+          "540",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "QwenImage21Cache"
+      }
+    },
+    "548": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 650933153732447
+      },
+      "_meta": {
+        "title": "Random Noise"
+      }
+    },
+    "549": {
+      "class_type": "CFGGuider",
+      "inputs": {
+        "cfg": 1,
+        "model": [
+          "547",
+          0
+        ],
+        "positive": [
+          "542",
+          0
+        ],
+        "negative": [
+          "542",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "CFGGuider"
+      }
+    },
+    "550": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "KSampler Select (euler)"
+      }
+    },
+    "551": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "548",
+          0
+        ],
+        "guider": [
+          "549",
+          0
+        ],
+        "sampler": [
+          "550",
+          0
+        ],
+        "sigmas": [
+          "552",
+          0
+        ],
+        "latent_image": [
+          "542",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "Sampler Custom Advanced"
+      }
+    },
+    "552": {
+      "class_type": "ManualSigmas",
+      "inputs": {
+        "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0"
+      },
+      "_meta": {
+        "title": "Manual Sigmas (Qwen-Image-2.1-Turbo 8-step schedule)"
+      }
+    },
+    "553": {
+      "class_type": "XB_OutpaintMerge",
+      "inputs": {
+        "sync_feather": true,
+        "feather": 60,
+        "color_match": 1,
+        "image": [
+          "543",
+          0
+        ],
+        "seam": [
+          "537",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "XB_OutpaintMerge"
+      }
+    },
+    "554": {
+      "class_type": "StringConcatenate",
+      "inputs": {
+        "string_a": [
+          "555",
+          0
+        ],
+        "string_b": "",
+        "delimiter": "；"
+      },
+      "_meta": {
+        "title": "StringConcatenate"
+      }
+    },
+    "555": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "移除图像边缘的灰色填充区域，将原图画面向外扩展为一幅完整的图像。扩展部分需在透视关系、光影方向、色调明暗、景深虚化、材质纹理以及画面颗粒感上与原图保持高度一致。自然补全边缘被截断的物体与背景结构，过渡平滑无接缝、无边界、无拼接痕迹。"
+      },
+      "_meta": {
+        "title": "提示词"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "555"
+      },
+      "field": "inputs.value"
+    },
+    "seed": {
+      "match": {
+        "node": "548"
+      },
+      "field": "inputs.noise_seed"
+    },
+    "width": {
+      "match": {
+        "node": "537"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "537"
+      },
+      "field": "inputs.height"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "536"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "audio",
+    "match": {
+      "type": "SaveImageAdvanced"
+    }
+  },
+  "required_models": [
+    {
+      "name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "path": "Qwen-Image\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_8b_int8_convrot.safetensors",
+      "path": "Qwen-Image\\qwen3vl_8b_int8_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_image_2.1_vae_bf16.safetensors",
+      "path": "Qwen-Image\\qwen_image_2.1_vae_bf16.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "分辨率 1024x1024"
+  ],
+  "tier_confidence": "low",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "555",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "548",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "537",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "537",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "536",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "555"
+        },
+        "field": "inputs.value"
+      },
+      "seed": {
+        "match": {
+          "node": "548"
+        },
+        "field": "inputs.noise_seed"
+      },
+      "width": {
+        "match": {
+          "node": "537"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "537"
+        },
+        "field": "inputs.height"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "536"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "audio",
+        "node": "545",
+        "class_type": "SaveImageAdvanced",
+        "priority": 2
+      }
+    ],
+    "output_mapping": {
+      "type": "audio",
+      "match": {
+        "type": "SaveImageAdvanced"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Qwen-Image\\qwen3vl_8b_int8_convrot.safetensors",
+        "Qwen-Image\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "Qwen-Image\\qwen_image_2.1_vae_bf16.safetensors"
+      ],
+      "nodes": [
+        "CFGGuider",
+        "CLIPLoader",
+        "ImageCompare",
+        "KSamplerSelect",
+        "LoadImage",
+        "ManualSigmas",
+        "PrimitiveStringMultiline",
+        "QwenImage21Cache",
+        "RandomNoise",
+        "SamplerCustomAdvanced",
+        "SaveImageAdvanced",
+        "StringConcatenate",
+        "TextEncodeQwenImage21",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_OutpaintBoard",
+        "XB_OutpaintMerge",
+        "XB_PlaySound",
+        "XB_Sage_BlockSwap",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "width": 1024,
+      "height": 1024,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 22,
+      "pixels": 1048576,
+      "resolution": "1024x1024",
+      "megapixels": 1.05,
+      "score": 23
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "分辨率 1024x1024"
+    ],
+    "tier_confidence": "low",
+    "purpose": "基础生成",
+    "model_id_guess": "qwen-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

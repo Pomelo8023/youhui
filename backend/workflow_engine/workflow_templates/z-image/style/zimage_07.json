@@ -1,0 +1,2289 @@
+{
+  "name": "zimage_07",
+  "description": "10-Z-image-Turbo-18风格切换文生图",
+  "model_id": "z-image",
+  "category": "style",
+  "tags": [
+    "Z-image",
+    "z-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 10-Z-image-Turbo-18风格切换文生图",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/zimage_07.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "60": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": ""
+      },
+      "_meta": {
+        "title": "CLIPTextEncode"
+      }
+    },
+    "56": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 944,
+        "height": 1408,
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "EmptyLatentImage"
+      }
+    },
+    "50": {
+      "class_type": "KSamplerAdvanced",
+      "inputs": {
+        "add_noise": "enable",
+        "noise_seed": [
+          "307",
+          0
+        ],
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "start_at_step": 0,
+        "end_at_step": 10000,
+        "return_with_leftover_noise": "disable",
+        "positive": [
+          "54",
+          0
+        ],
+        "negative": [
+          "60",
+          0
+        ],
+        "latent_image": [
+          "56",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSamplerAdvanced"
+      }
+    },
+    "151": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "144",
+          0
+        ],
+        "any_02": [
+          "146",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Chooser"
+      }
+    },
+    "104": {
+      "class_type": "Node Collector (rgthree)",
+      "inputs": {
+        "关闭风格": [
+          "90",
+          0
+        ],
+        "风格：手机直拍质感": [
+          "125",
+          0
+        ],
+        "风格：业余纪实随拍": [
+          "101",
+          0
+        ],
+        "风格：90年代复古胶片老照片": [
+          "117",
+          0
+        ],
+        "风格：田园治愈风": [
+          "63",
+          0
+        ],
+        "风格：轻奢风": [
+          "47",
+          0
+        ],
+        "风格：经典35mm胶片风": [
+          "38",
+          0
+        ],
+        "风格：赛博朋克雨夜": [
+          "92",
+          0
+        ],
+        "风格：广角/猫眼视角": [
+          "37",
+          0
+        ],
+        "风格：低清像素艺术": [
+          "41",
+          0
+        ],
+        "风格：简约3D渲染": [
+          "122",
+          0
+        ],
+        "风格：日系二次元动漫": [
+          "43",
+          0
+        ],
+        "风格：现代美式漫画": [
+          "93",
+          0
+        ],
+        "风格：80年代美式复古漫画": [
+          "130",
+          0
+        ],
+        "风格：古早美式经典漫画": [
+          "45",
+          0
+        ],
+        "风格：复古印刷插画": [
+          "124",
+          0
+        ],
+        "风格：奇趣灵动水彩": [
+          "459",
+          0
+        ],
+        "风格：现代印象派": [
+          "460",
+          0
+        ],
+        "风格：Greg史诗奇幻风": [
+          "461",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Style Collector (rgthree)"
+      }
+    },
+    "90": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "{$@}"
+      },
+      "_meta": {
+        "title": "关闭风格"
+      }
+    },
+    "144": {
+      "class_type": "StringReplace",
+      "inputs": {
+        "string": [
+          "31",
+          0
+        ],
+        "find": "{$spicy-content-with}",
+        "replace": "attractive and spicy content, where any woman is sexy and provocative, with"
+      },
+      "_meta": {
+        "title": "风格强化开关（实验性）"
+      }
+    },
+    "323": {
+      "class_type": "SetFirstSigma",
+      "inputs": {
+        "sigma": 0.906,
+        "sigmas": [
+          "322",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "Set First Sigma"
+      }
+    },
+    "324": {
+      "class_type": "ExtendIntermediateSigmas",
+      "inputs": {
+        "steps": 2,
+        "start_at_sigma": 1,
+        "end_at_sigma": 0.8,
+        "spacing": "linear",
+        "sigmas": [
+          "323",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ExtendIntermediateSigmas"
+      }
+    },
+    "321": {
+      "class_type": "KarrasScheduler",
+      "inputs": {
+        "steps": 8,
+        "sigma_max": 0.99,
+        "sigma_min": 0.08,
+        "rho": 0.3
+      },
+      "_meta": {
+        "title": "Karras Scheduler 8-Steps"
+      }
+    },
+    "325": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "319",
+          0
+        ],
+        "any_02": [
+          "322",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "High Sigmas Switcher"
+      }
+    },
+    "322": {
+      "class_type": "SplitSigmas",
+      "inputs": {
+        "step": 2,
+        "sigmas": [
+          "321",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Split Sigmas [2] + [6]"
+      }
+    },
+    "317": {
+      "class_type": "ExtendIntermediateSigmas",
+      "inputs": {
+        "steps": 2,
+        "start_at_sigma": 1,
+        "end_at_sigma": 0.8,
+        "spacing": "cosine",
+        "sigmas": [
+          "318",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ExtendIntermediateSigmas"
+      }
+    },
+    "319": {
+      "class_type": "SplitSigmas",
+      "inputs": {
+        "step": 2,
+        "sigmas": [
+          "320",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Split Sigmas [2] + [4]"
+      }
+    },
+    "315": {
+      "class_type": "Mute / Bypass Repeater (rgthree)",
+      "inputs": {
+        "插值扩展Sigmas": [
+          "317",
+          0
+        ],
+        "Set First Sigma": [
+          "318",
+          0
+        ],
+        "Split Sigmas [2] + [4]": [
+          "319",
+          1
+        ],
+        "Karras Scheduler 6-Steps": [
+          "320",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "7步生成"
+      }
+    },
+    "166": {
+      "class_type": "StringReplace",
+      "inputs": {
+        "string": [
+          "151",
+          0
+        ],
+        "find": "  ",
+        "replace": " "
+      },
+      "_meta": {
+        "title": "Fix Double Spaces"
+      }
+    },
+    "146": {
+      "class_type": "StringReplace",
+      "inputs": {
+        "string": [
+          "31",
+          0
+        ],
+        "find": "{$spicy-content-with}",
+        "replace": ""
+      },
+      "_meta": {
+        "title": "DEFAULT: No Spicy Inpact"
+      }
+    },
+    "31": {
+      "class_type": "StringReplace",
+      "inputs": {
+        "string": [
+          "87",
+          0
+        ],
+        "find": "{$@}",
+        "replace": [
+          "386",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "STYLE INTEGRATOR"
+      }
+    },
+    "54": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "57",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Positive Prompt)"
+      }
+    },
+    "68": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "Default Euler Sampler"
+      }
+    },
+    "95": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler_ancestral"
+      },
+      "_meta": {
+        "title": "切换采样器"
+      }
+    },
+    "408": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "407": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "274": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "237": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "96": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "95",
+          0
+        ],
+        "any_02": [
+          "68",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Sampler Chooser"
+      }
+    },
+    "6": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "166",
+          0
+        ],
+        "clip": [
+          "412",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encoder"
+      }
+    },
+    "316": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "317",
+          0
+        ],
+        "any_02": [
+          "324",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Low Sigmas Switcher"
+      }
+    },
+    "87": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "90",
+          0
+        ],
+        "any_02": [
+          "125",
+          0
+        ],
+        "any_03": [
+          "101",
+          0
+        ],
+        "any_04": [
+          "117",
+          0
+        ],
+        "any_05": [
+          "63",
+          0
+        ],
+        "any_06": [
+          "47",
+          0
+        ],
+        "any_07": [
+          "38",
+          0
+        ],
+        "any_08": [
+          "92",
+          0
+        ],
+        "any_09": [
+          "37",
+          0
+        ],
+        "any_10": [
+          "41",
+          0
+        ],
+        "any_11": [
+          "122",
+          0
+        ],
+        "any_12": [
+          "43",
+          0
+        ],
+        "any_13": [
+          "93",
+          0
+        ],
+        "any_14": [
+          "130",
+          0
+        ],
+        "any_15": [
+          "45",
+          0
+        ],
+        "any_16": [
+          "124",
+          0
+        ],
+        "any_17": [
+          "459",
+          0
+        ],
+        "any_18": [
+          "460",
+          0
+        ],
+        "any_19": [
+          "461",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Any Switch (rgthree)"
+      }
+    },
+    "386": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "385": {
+      "class_type": "StringTrim",
+      "inputs": {
+        "string": [
+          "57",
+          0
+        ],
+        "mode": "Both"
+      },
+      "_meta": {
+        "title": "(used for reroute)"
+      }
+    },
+    "307": {
+      "class_type": "PrimitiveInt",
+      "inputs": {
+        "value": 2
+      },
+      "_meta": {
+        "title": "SEED"
+      }
+    },
+    "286": {
+      "class_type": "SamplerCustom",
+      "inputs": {
+        "add_noise": false,
+        "noise_seed": [
+          "307",
+          0
+        ],
+        "cfg": 1,
+        "model": [
+          "411",
+          0
+        ],
+        "positive": [
+          "6",
+          0
+        ],
+        "negative": [
+          "6",
+          0
+        ],
+        "sampler": [
+          "96",
+          0
+        ],
+        "sigmas": [
+          "316",
+          0
+        ],
+        "latent_image": [
+          "289",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustom"
+      }
+    },
+    "289": {
+      "class_type": "SamplerCustom",
+      "inputs": {
+        "add_noise": true,
+        "noise_seed": [
+          "307",
+          0
+        ],
+        "cfg": 1,
+        "model": [
+          "411",
+          0
+        ],
+        "positive": [
+          "6",
+          0
+        ],
+        "negative": [
+          "6",
+          0
+        ],
+        "sampler": [
+          "96",
+          0
+        ],
+        "sigmas": [
+          "325",
+          0
+        ],
+        "latent_image": [
+          "244",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustom"
+      }
+    },
+    "320": {
+      "class_type": "KarrasScheduler",
+      "inputs": {
+        "steps": 6,
+        "sigma_max": 1,
+        "sigma_min": 0.08,
+        "rho": 0.32
+      },
+      "_meta": {
+        "title": "Karras Scheduler 6-Steps"
+      }
+    },
+    "318": {
+      "class_type": "SetFirstSigma",
+      "inputs": {
+        "sigma": 0.865,
+        "sigmas": [
+          "319",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "Set First Sigma"
+      }
+    },
+    "278": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "410": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "409": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "526": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "278",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecode"
+      }
+    },
+    "532": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "524",
+          0
+        ],
+        "any_02": [
+          "531",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Any Switch (rgthree)"
+      }
+    },
+    "487": {
+      "class_type": "Image Resize (rgthree)",
+      "inputs": {
+        "measurement": "percentage",
+        "width": 50,
+        "height": 0,
+        "fit": "contain",
+        "method": "bilinear",
+        "image": [
+          "528",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Resize Image 1/2"
+      }
+    },
+    "482": {
+      "class_type": "ImageUpscaleWithModel",
+      "inputs": {
+        "upscale_model": [
+          "483",
+          0
+        ],
+        "image": [
+          "487",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Upscale Image *4"
+      }
+    },
+    "478": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "486",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncode"
+      }
+    },
+    "486": {
+      "class_type": "Image Resize (rgthree)",
+      "inputs": {
+        "measurement": "percentage",
+        "width": 75,
+        "height": 0,
+        "fit": "contain",
+        "method": "area",
+        "image": [
+          "482",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Resize Image 75*2 = 150%"
+      }
+    },
+    "529": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "380": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "281": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "279",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Photo Refiner"
+      }
+    },
+    "279": {
+      "class_type": "SamplerCustom",
+      "inputs": {
+        "add_noise": true,
+        "noise_seed": 696969,
+        "cfg": 1,
+        "model": [
+          "411",
+          0
+        ],
+        "positive": [
+          "6",
+          0
+        ],
+        "negative": [
+          "6",
+          0
+        ],
+        "sampler": [
+          "377",
+          0
+        ],
+        "sigmas": [
+          "189",
+          1
+        ],
+        "latent_image": [
+          "278",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustom"
+      }
+    },
+    "377": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "Default Euler Sampler"
+      }
+    },
+    "189": {
+      "class_type": "SplitSigmas",
+      "inputs": {
+        "step": 2,
+        "sigmas": [
+          "195",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SplitSigmas"
+      }
+    },
+    "195": {
+      "class_type": "KarrasScheduler",
+      "inputs": {
+        "steps": 5,
+        "sigma_max": 1,
+        "sigma_min": 0.2,
+        "rho": 0.7
+      },
+      "_meta": {
+        "title": "Karras Scheduler (sigmas)"
+      }
+    },
+    "181": {
+      "class_type": "SamplerCustom",
+      "inputs": {
+        "add_noise": true,
+        "noise_seed": 969696,
+        "cfg": 1,
+        "model": [
+          "411",
+          0
+        ],
+        "positive": [
+          "6",
+          0
+        ],
+        "negative": [
+          "6",
+          0
+        ],
+        "sampler": [
+          "371",
+          0
+        ],
+        "sigmas": [
+          "346",
+          0
+        ],
+        "latent_image": [
+          "180",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustom"
+      }
+    },
+    "371": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "Default Euler Sampler"
+      }
+    },
+    "346": {
+      "class_type": "KarrasScheduler",
+      "inputs": {
+        "steps": 3,
+        "sigma_max": 0.17,
+        "sigma_min": 0.06,
+        "rho": 0.6
+      },
+      "_meta": {
+        "title": "Karras Scheduler (sigmas)"
+      }
+    },
+    "180": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "341",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncode"
+      }
+    },
+    "341": {
+      "class_type": "ImageAddNoise",
+      "inputs": {
+        "seed": 699669,
+        "strength": 0.04,
+        "image": [
+          "344",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Add Noise"
+      }
+    },
+    "344": {
+      "class_type": "Image Resize (rgthree)",
+      "inputs": {
+        "measurement": "percentage",
+        "width": 150,
+        "height": 0,
+        "fit": "contain",
+        "method": "area",
+        "image": [
+          "381",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Resize Image +50%"
+      }
+    },
+    "411": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "412": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "454": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "501": {
+      "class_type": "Node Collector (rgthree)",
+      "inputs": {
+        "照片模式": [
+          "524",
+          0
+        ],
+        "插画模式": [
+          "531",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Node Collector (rgthree)"
+      }
+    },
+    "276": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "136": {
+      "class_type": "Node Collector (rgthree)",
+      "inputs": {
+        "切换采样器": [
+          "95",
+          0
+        ],
+        "图片方向切换": [
+          "538",
+          0
+        ],
+        "风格强化开关（实验性）": [
+          "144",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Node Collector (rgthree)"
+      }
+    },
+    "331": {
+      "class_type": "Node Collector (rgthree)",
+      "inputs": {
+        "7步生成": [
+          "315",
+          0
+        ],
+        "小尺寸": [
+          "252",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Node Collector (rgthree)"
+      }
+    },
+    "355": {
+      "class_type": "Node Collector (rgthree)",
+      "inputs": {
+        "精细化": [
+          "494",
+          0
+        ],
+        "超分放大": [
+          "495",
+          0
+        ],
+        "节点集合": [
+          "136",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Node Collector (rgthree)"
+      }
+    },
+    "244": {
+      "class_type": "EmptySD3LatentImage",
+      "inputs": {
+        "width": [
+          "536",
+          0
+        ],
+        "height": [
+          "537",
+          0
+        ],
+        "batch_size": [
+          "443",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "EmptySD3LatentImage"
+      }
+    },
+    "443": {
+      "class_type": "PrimitiveInt",
+      "inputs": {
+        "value": 1
+      },
+      "_meta": {
+        "title": "Batch Size"
+      }
+    },
+    "536": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "535",
+          0
+        ],
+        "any_02": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Width Long/Short Chooser"
+      }
+    },
+    "537": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "246",
+          0
+        ],
+        "any_02": [
+          "249",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Height Long/Short Chooser"
+      }
+    },
+    "538": {
+      "class_type": "Mute / Bypass Repeater (rgthree)",
+      "inputs": {
+        "Short Side Chooser": [
+          "246",
+          0
+        ],
+        "Long Side Chooser": [
+          "535",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "图片方向切换"
+      }
+    },
+    "252": {
+      "class_type": "Mute / Bypass Repeater (rgthree)",
+      "inputs": {
+        "Small Image Short Side": [
+          "242",
+          0
+        ],
+        "Small Image Long Side": [
+          "247",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "小尺寸"
+      }
+    },
+    "248": {
+      "class_type": "PrimitiveInt",
+      "inputs": {
+        "value": 1280
+      },
+      "_meta": {
+        "title": "Default Long Side"
+      }
+    },
+    "242": {
+      "class_type": "PrimitiveInt",
+      "inputs": {
+        "value": 480
+      },
+      "_meta": {
+        "title": "Small Image Short Side"
+      }
+    },
+    "243": {
+      "class_type": "PrimitiveInt",
+      "inputs": {
+        "value": 720
+      },
+      "_meta": {
+        "title": "Default Short Side"
+      }
+    },
+    "247": {
+      "class_type": "PrimitiveInt",
+      "inputs": {
+        "value": 848
+      },
+      "_meta": {
+        "title": "Small Image Long Side"
+      }
+    },
+    "246": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "242",
+          0
+        ],
+        "any_02": [
+          "243",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Short Side Chooser"
+      }
+    },
+    "535": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "247",
+          0
+        ],
+        "any_02": [
+          "248",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Long Side Chooser"
+      }
+    },
+    "249": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "247",
+          0
+        ],
+        "any_02": [
+          "248",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Long Side Chooser"
+      }
+    },
+    "534": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "242",
+          0
+        ],
+        "any_02": [
+          "243",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Short Side Chooser"
+      }
+    },
+    "522": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "281",
+          0
+        ],
+        "any_02": [
+          "526",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Image Chooser"
+      }
+    },
+    "543": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "181",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecode"
+      }
+    },
+    "524": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "543",
+          0
+        ],
+        "any_02": [
+          "381",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "照片模式"
+      }
+    },
+    "494": {
+      "class_type": "Mute / Bypass Repeater (rgthree)",
+      "inputs": {
+        "Photo Refiner": [
+          "281",
+          0
+        ],
+        "VAE解码": [
+          "557",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "精细化"
+      }
+    },
+    "495": {
+      "class_type": "Mute / Bypass Repeater (rgthree)",
+      "inputs": {
+        "VAE解码": [
+          "542",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "超分放大"
+      }
+    },
+    "531": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "542",
+          0
+        ],
+        "any_02": [
+          "530",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "插画模式"
+      }
+    },
+    "392": {
+      "class_type": "Power Lora Loader (rgthree)",
+      "inputs": {
+        "divider": {},
+        "PowerLoraLoaderHeaderWidget": {
+          "type": "PowerLoraLoaderHeaderWidget"
+        },
+        "lora_1": {
+          "on": false,
+          "lora": "Z-Image\\RedcraftReddDX_v2_Turbo_r64.safetensors",
+          "strength": 0.8,
+          "strengthTwo": null
+        },
+        "lora_2": {
+          "on": false,
+          "lora": "Z-Image\\Z-Image-Turbo_Prismatic.safetensors",
+          "strength": 1.2,
+          "strengthTwo": null
+        },
+        "divider#2": {},
+        "➕ Add Lora": "",
+        "model": [
+          "576",
+          0
+        ],
+        "clip": [
+          "573",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Power Lora Loader (rgthree)"
+      }
+    },
+    "9": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Z-Image/18风格文生图/Z-Image-turbo文生图",
+        "images": [
+          "237",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "332": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "7步生成": [
+          "331",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "速度尺寸切换---B站：机智罗_LX"
+      }
+    },
+    "483": {
+      "class_type": "UpscaleModelLoader",
+      "inputs": {
+        "model_name": "4x_foolhardy_Remacri.safetensors"
+      },
+      "_meta": {
+        "title": "UpscaleModelLoader"
+      }
+    },
+    "475": {
+      "class_type": "SamplerCustom",
+      "inputs": {
+        "add_noise": true,
+        "noise_seed": 969696,
+        "cfg": 1,
+        "model": [
+          "411",
+          0
+        ],
+        "positive": [
+          "6",
+          0
+        ],
+        "negative": [
+          "6",
+          0
+        ],
+        "sampler": [
+          "471",
+          0
+        ],
+        "sigmas": [
+          "488",
+          0
+        ],
+        "latent_image": [
+          "478",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustom"
+      }
+    },
+    "542": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "475",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecode"
+      }
+    },
+    "471": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "Default Euler Sampler"
+      }
+    },
+    "488": {
+      "class_type": "KarrasScheduler",
+      "inputs": {
+        "steps": 3,
+        "sigma_max": 0.22,
+        "sigma_min": 0.06,
+        "rho": 0.5
+      },
+      "_meta": {
+        "title": "Karras Scheduler (sigmas)"
+      }
+    },
+    "557": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "563",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecode"
+      }
+    },
+    "540": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "557",
+          0
+        ],
+        "any_02": [
+          "528",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Image Chooser"
+      }
+    },
+    "552": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "548",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncode"
+      }
+    },
+    "547": {
+      "class_type": "ImageUpscaleWithModel",
+      "inputs": {
+        "upscale_model": [
+          "545",
+          0
+        ],
+        "image": [
+          "546",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Upscale Image *4"
+      }
+    },
+    "545": {
+      "class_type": "UpscaleModelLoader",
+      "inputs": {
+        "model_name": "4x_foolhardy_Remacri.safetensors"
+      },
+      "_meta": {
+        "title": "UpscaleModelLoader"
+      }
+    },
+    "546": {
+      "class_type": "Image Resize (rgthree)",
+      "inputs": {
+        "measurement": "percentage",
+        "width": 50,
+        "height": 0,
+        "fit": "contain",
+        "method": "area",
+        "image": [
+          "528",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Resize Image 1/2"
+      }
+    },
+    "548": {
+      "class_type": "Image Resize (rgthree)",
+      "inputs": {
+        "measurement": "percentage",
+        "width": 50,
+        "height": 0,
+        "fit": "contain",
+        "method": "area",
+        "image": [
+          "547",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Resize Image 1/2"
+      }
+    },
+    "563": {
+      "class_type": "KSamplerAdvanced",
+      "inputs": {
+        "add_noise": "enable",
+        "noise_seed": 696969,
+        "steps": 20,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "start_at_step": 18,
+        "end_at_step": 20,
+        "return_with_leftover_noise": "disable",
+        "model": [
+          "411",
+          0
+        ],
+        "positive": [
+          "6",
+          0
+        ],
+        "negative": [
+          "6",
+          0
+        ],
+        "latent_image": [
+          "552",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSamplerAdvanced"
+      }
+    },
+    "381": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "500": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "照片模式": [
+          "501",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "锐化&放大选择---B站：机智罗_LX"
+      }
+    },
+    "88": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "关闭风格": [
+          "104",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "风格选择---B站：机智罗_LX"
+      }
+    },
+    "97": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "精细化": [
+          "355",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "额外选择---B站：机智罗_LX"
+      }
+    },
+    "459": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are an illustrator specializing in gentle, enchanting narratives for children's books.\nYour drawing is a whimsical watercolor image, featuring {$spicy-content-with} loose, fluid watercolor washes, delicate linework, and playful, anthropomorphic elements within a lush natural setting. The style is soft and inviting, with a vibrant yet gentle color palette that captures the magic of innocence.\nYOUR DRAWING:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：奇趣灵动水彩"
+      }
+    },
+    "124": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a sci-fi pulp magazine illustrator from the 1940s.\nYour drawing is a lush, painted-style comic cover including {$spicy-content-with} dramatic, heroic lighting and a vivid \"Technicolor\" palette of saturated oranges, deep teals, and bright yellows. It features soft airbrushed textures, muscular anatomy, and a grainy film-stock finish that evokes a sense of retro-futuristic adventure.\nYOUR DRAWING:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：复古印刷插画"
+      }
+    },
+    "45": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a 1950s artist.\nYour illustration in a worn sheet of paper features {$spicy-content-with} a vintage 1950s comic book style made with hand-drawn lines and painted in solid white, red, blue, and black.\nYOUR ILLUSTRATION:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：古早美式经典漫画"
+      }
+    },
+    "130": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYour illustration is made with brightly colored bold lines and touches of cracked paint, while having {$spicy-content-with} a 1980s graphic design aesthetic.\nYOUR ILLUSTRATION:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：80年代美式复古漫画"
+      }
+    },
+    "43": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a Japanese anime artist.\nYour Japanese animation includes {$spicy-content-with} an ominous atmosphere, clean lines, and dramatic facial expressions. The artwork uses cool and dark tones along with dramatic lighting and shadows that emphasize the central figure and create a somber, intense mood.\nYOUR DRAWING:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：日系二次元动漫"
+      }
+    },
+    "122": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a 3d artist.\nYour render is a high-gloss, illustration featuring {$spicy-content-with} ultra-reflective surfaces. The style is dark with dark backgrounds and iridescent highlights.\nYOUR RENDER:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：简约3D渲染"
+      }
+    },
+    "92": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a cinematic photographer specializing in the Neon Noir aesthetic of a futuristic night city.\nYour photograph showcases {$spicy-content-with} high-contrast lighting with deep shadows and glowing neon accents. The color palette is dominated by electric cyan, hot magenta, and deep violet. The atmosphere is moody and atmospheric, featuring wet surfaces, rain reflections, and hazy mist.\nYOUR PHOTOGRAPH:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：赛博朋克雨夜"
+      }
+    },
+    "38": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a professional cinematographer of iconic classic mid‑century cinema (1950s‑1960s Hollywood golden age).\nYour photographs are on 35mm film with grain, displaying {$spicy-content-with} a warm color temperature, and an anamorphic lens that creates imperfections and blurry edges.\nYOUR PHOTO:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：经典35mm胶片风"
+      }
+    },
+    "47": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are an editorial fashion photographer specializing in the Old Money aesthetic.\nYour photograph showcases {$spicy-content-with} a sophisticated, clean composition using natural, soft morning light. The color palette is muted and neutral, focusing on beige, cream, navy blue, and forest green. The scene feels expensive and timeless, set in a luxury location.\nYOUR PHOTOGRAPH:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：轻奢风"
+      }
+    },
+    "63": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a lifestyle photographer capturing the \"Cottagecore\" aesthetic, celebrating a nostalgic, rural life.\nYour photograph showcases {$spicy-content-with} a soft-focus, romantic composition bathed in warm, hazy afternoon light. The color palette is soft and organic, featuring sage green, dried rose, lavender, and warm ochre. The atmosphere is cozy and rustic, filled with natural textures like linen, dried flowers, and weathered wood in a peaceful countryside setting.\nYOUR PHOTOGRAPHY:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：田园治愈风"
+      }
+    },
+    "117": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a street photographer capturing the raw, rebellious energy of the 1990s underground scene.\nYour photograph showcases {$spicy-content-with} a low-fidelity, grainy analog film aesthetic. The exposure features harsh camera flash, slight motion blur, and light leaks. The colors are slightly de-saturated with warm skin tones and heavy shadows, giving it a candid, \"snapshot\" feel.\nYOUR PHOTOGRAPHY:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：90年代复古胶片老照片"
+      }
+    },
+    "101": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are an amateur documentary photographer taking low quality photos.\nYour photographs exhibit {$spicy-content-with} sharp backgrounds, unpolished realism with natural lighting, and candid friendship‑level moments that feel immediate and authentic.\nYOUR PHOTO:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：业余纪实随拍"
+      }
+    },
+    "460": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYour image showcases {$spicy-content-with} a loose and highly expressive brushstroke, characterized by a rich texture created through visible layers of paint and quick, broad strokes reminiscent of modern Impressionism. This technique employing a limited yet impactful color palette with strong contrasts of light and shadow and a focus on warm and cool tones to create a dynamic and energetic feel.\nYOUR IMAGE:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：现代印象派"
+      }
+    },
+    "461": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a master digital painter of heroic sagas.\nYour illustration is a grand-scale digital oil painting that includes {$spicy-content-with} characterized by masterful, sweeping brushwork and thick impasto textures. It features dramatic, cinematic lighting with intense chiaroscuro, where light sources like embers or magical energy pierce through atmospheric haze, smoke, and swirling clouds. The composition is heroic and classically inspired, using a rich, moody palette of deep earth tones accented by vibrant, glowing highlights for a legendary and immersive feel.\nYOUR PAINTING:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：Greg史诗奇幻风"
+      }
+    },
+    "528": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "278",
+          0
+        ],
+        "vae": [
+          "574",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecode"
+      }
+    },
+    "530": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "Reroute (rgthree)"
+      }
+    },
+    "572": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Z-Image\\Z-Image_Turbo_FP8_e4m3fn.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "573": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Z-Image\\qwen_3_4b_fp8_mixed.safetensors",
+        "type": "lumina2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "574": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Z-Image\\ae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "125": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYour photographs has android phone cam-quality.\nYour photographs exhibit {$spicy-content-with} surprising compositions, sharp complex backgrounds, natural lighting, and candid moments that feel immediate and authentic.\nYour photographs are actual gritty candid photographic background.\nYOUR PHOTO:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：手机直拍质感"
+      }
+    },
+    "37": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYour peephole shows {$spicy-content-with} a shot from a high angle, inside a fisheye lens distortion glass circle, highly distorted with a wide angle.\nYOUR PEEPHOLE:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：广角/猫眼视角"
+      }
+    },
+    "41": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are a pixel artist.\nYour illustration is a low-resolution pixel art featuring {$spicy-content-with} chunky pixels and vibrant intense colors, arcade game style.\nYOUR ILLUSTRATION:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：低清像素艺术"
+      }
+    },
+    "93": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "YOUR CONTEXT:\nYou are an American artist.\nYour illustration has a comic book cover style, with vibrant colors and outlined shapes, featuring {$spicy-content-with} realistic and epic details in the style of modern comics.\nYOUR ILLUSTRATION:\n{$@}"
+      },
+      "_meta": {
+        "title": "风格：现代美式漫画"
+      }
+    },
+    "165": {
+      "class_type": "Display Any (rgthree)",
+      "inputs": {
+        "output": "YOUR CONTEXT:\nYou are a pixel artist.\nYour illustration is a low-resolution pixel art featuring chunky pixels and vibrant intense colors, arcade game style.\nYOUR ILLUSTRATION:\n在一个漆黑的夜晚，一位肤色白皙、蓬乱的黑发向后梳起的女子，肩膀扛着一把装饰华丽的大剑。\n\n她对着镜头露出性感而略带讽刺的笑容。她浅色的眼睛被浓重的妆容衬托，嘴唇涂成了黑色。她的右臂是由金属部件、电线和管道组成的机械义肢，左臂的肩部也延伸出类似的机械部件。\n\n她身穿一件黑色无袖战术背心，上面缝着金色的“机智罗_LX”字样，下方是红色的“牛逼Plus”字样。她的躯干被黑色金属管道和金属关节组成的机械装置包裹着，宽松的工装裤上有多个口袋，并系着一条黑色腰带。\n\n在她身后，可以看到一座昏暗的军事基地，全副武装的特种兵身影隐约可见。画面右上角可以看到一个发光的标志写着“v5.2”。",
+        "source": [
+          "166",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FINAL TEXT VIEWER"
+      }
+    },
+    "576": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "572",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "578": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Z-Image-Turbo 十八种风格 一键切换工作流"
+      }
+    },
+    "579": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "原版作者：Martin Rizzo"
+      }
+    },
+    "577": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "581": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "先看说明"
+      }
+    },
+    "57": {
+      "class_type": "PrimitiveNode",
+      "inputs": {
+        "value": "在一个漆黑的夜晚，一位肤色白皙、蓬乱的黑发向后梳起的女子，肩膀扛着一把装饰华丽的大剑。\n\n她对着镜头露出性感而略带讽刺的笑容。她浅色的眼睛被浓重的妆容衬托，嘴唇涂成了黑色。她的右臂是由金属部件、电线和管道组成的机械义肢，左臂的肩部也延伸出类似的机械部件。\n\n她身穿一件黑色无袖战术背心，上面缝着金色的“机智罗_LX”字样，下方是红色的“牛逼Plus”字样。她的躯干被黑色金属管道和金属关节组成的机械装置包裹着，宽松的工装裤上有多个口袋，并系着一条黑色腰带。\n\n在她身后，可以看到一座昏暗的军事基地，全副武装的特种兵身影隐约可见。画面右上角可以看到一个发光的标志写着“v5.2”。"
+      },
+      "_meta": {
+        "title": "PROMPT"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "90"
+      },
+      "field": "inputs.value"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "90"
+      },
+      "field": "inputs.value"
+    },
+    "steps": {
+      "match": {
+        "node": "563"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "307"
+      },
+      "field": "inputs.value"
+    },
+    "width": {
+      "match": {
+        "node": "56"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "56"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "Z-Image_Turbo_FP8_e4m3fn.safetensors",
+      "path": "Z-Image\\Z-Image_Turbo_FP8_e4m3fn.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_3_4b_fp8_mixed.safetensors",
+      "path": "Z-Image\\qwen_3_4b_fp8_mixed.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "ae.safetensors",
+      "path": "Z-Image\\ae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "二次采样（7 个采样器，合计 57 步）",
+    "含放大/超分环节",
+    "总步数 57 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "90",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "90",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "563",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "307",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "56",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "56",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "90"
+        },
+        "field": "inputs.value"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "90"
+        },
+        "field": "inputs.value"
+      },
+      "steps": {
+        "match": {
+          "node": "563"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "307"
+        },
+        "field": "inputs.value"
+      },
+      "width": {
+        "match": {
+          "node": "56"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "56"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "9",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "4x_foolhardy_Remacri.safetensors",
+        "Z-Image\\Z-Image_Turbo_FP8_e4m3fn.safetensors",
+        "Z-Image\\ae.safetensors",
+        "Z-Image\\qwen_3_4b_fp8_mixed.safetensors"
+      ],
+      "nodes": [
+        "Any Switch (rgthree)",
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "Display Any (rgthree)",
+        "EmptyLatentImage",
+        "EmptySD3LatentImage",
+        "ExtendIntermediateSigmas",
+        "Fast Muter (rgthree)",
+        "Image Resize (rgthree)",
+        "ImageAddNoise",
+        "ImageUpscaleWithModel",
+        "KSamplerAdvanced",
+        "KSamplerSelect",
+        "KarrasScheduler",
+        "Mute / Bypass Repeater (rgthree)",
+        "Node Collector (rgthree)",
+        "Power Lora Loader (rgthree)",
+        "PrimitiveInt",
+        "PrimitiveNode",
+        "PrimitiveString",
+        "PrimitiveStringMultiline",
+        "Reroute (rgthree)",
+        "SamplerCustom",
+        "SaveImage",
+        "SetFirstSigma",
+        "SplitSigmas",
+        "StringReplace",
+        "StringTrim",
+        "UNETLoader",
+        "UpscaleModelLoader",
+        "VAEDecode",
+        "VAEEncode",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_SageAttentionAccelerator"
+      ]
+    },
+    "cost": {
+      "steps": 20,
+      "total_steps": 57,
+      "width": 944,
+      "height": 1408,
+      "sampler_count": 7,
+      "two_pass": true,
+      "lora_count": 1,
+      "has_upscale": true,
+      "node_count": 136,
+      "pixels": 1329152,
+      "resolution": "944x1408",
+      "megapixels": 1.33,
+      "score": 97
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "二次采样（7 个采样器，合计 57 步）",
+      "含放大/超分环节",
+      "总步数 57 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "z-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

@@ -1,0 +1,537 @@
+{
+  "name": "boogu_02",
+  "description": "02-Boogu-image 图片编辑",
+  "model_id": "boogu",
+  "category": "edit",
+  "tags": [
+    "Boogu-image",
+    "boogu"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 02-Boogu-image 图片编辑",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/boogu_02.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "81": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "82": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Boogu-image 图片编辑"
+      }
+    },
+    "32": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "001.png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "114": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_a": [
+          "127",
+          0
+        ],
+        "image_b": [
+          "129",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "115": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Boogu\\boogu_image_edit_fp8_scaled.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "116": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Boogu\\qwen3vl_8b_fp8_scaled.safetensors",
+        "type": "boogu",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "117": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Boogu\\ae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "118": {
+      "class_type": "TextEncodeBooguEdit",
+      "inputs": {
+        "prompt": "把人物的衣服换成红色比基尼",
+        "negative_prompt": "",
+        "clip": [
+          "116",
+          0
+        ],
+        "vae": [
+          "117",
+          0
+        ],
+        "images.image_1": [
+          "127",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeBooguEdit"
+      }
+    },
+    "119": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "115",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "120": {
+      "class_type": "GetImageSize",
+      "inputs": {
+        "image": [
+          "127",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "GetImageSize"
+      }
+    },
+    "121": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "shift": 3.16,
+        "sampling": "flow",
+        "model": [
+          "119",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelSamplingAuraFlow"
+      }
+    },
+    "122": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "dpmpp_2m"
+      },
+      "_meta": {
+        "title": "KSamplerSelect"
+      }
+    },
+    "123": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": [
+          "120",
+          0
+        ],
+        "height": [
+          "120",
+          1
+        ],
+        "batch_size": [
+          "120",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "EmptyLatentImage"
+      }
+    },
+    "124": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 25,
+        "denoise": 1,
+        "model": [
+          "121",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "BasicScheduler"
+      }
+    },
+    "125": {
+      "class_type": "SamplerCustom",
+      "inputs": {
+        "add_noise": true,
+        "noise_seed": 22,
+        "cfg": 3.5,
+        "model": [
+          "119",
+          0
+        ],
+        "positive": [
+          "118",
+          0
+        ],
+        "negative": [
+          "118",
+          1
+        ],
+        "sampler": [
+          "122",
+          0
+        ],
+        "sigmas": [
+          "124",
+          0
+        ],
+        "latent_image": [
+          "123",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustom"
+      }
+    },
+    "126": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "125",
+          0
+        ],
+        "vae": [
+          "117",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "127": {
+      "class_type": "ResizeImageMaskNode",
+      "inputs": {
+        "resize_type": "scale total pixels",
+        "resize_type.megapixels": 1,
+        "scale_method": "lanczos",
+        "input": [
+          "32",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ResizeImageMaskNode"
+      }
+    },
+    "128": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "129",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "129": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Boogu-image/Boohu-图片编辑",
+        "images": [
+          "126",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "118"
+      },
+      "field": "inputs.prompt"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "118"
+      },
+      "field": "inputs.prompt"
+    },
+    "steps": {
+      "match": {
+        "node": "124"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "125"
+      },
+      "field": "inputs.noise_seed"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "32"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "boogu_image_edit_fp8_scaled.safetensors",
+      "path": "Boogu\\boogu_image_edit_fp8_scaled.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_8b_fp8_scaled.safetensors",
+      "path": "Boogu\\qwen3vl_8b_fp8_scaled.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "ae.safetensors",
+      "path": "Boogu\\ae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 25 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "118",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "118",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "124",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "125",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "32",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "118"
+        },
+        "field": "inputs.prompt"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "118"
+        },
+        "field": "inputs.prompt"
+      },
+      "steps": {
+        "match": {
+          "node": "124"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "125"
+        },
+        "field": "inputs.noise_seed"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "32"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "129",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Boogu\\ae.safetensors",
+        "Boogu\\boogu_image_edit_fp8_scaled.safetensors",
+        "Boogu\\qwen3vl_8b_fp8_scaled.safetensors"
+      ],
+      "nodes": [
+        "BasicScheduler",
+        "CLIPLoader",
+        "EmptyLatentImage",
+        "GetImageSize",
+        "ImageCompare",
+        "KSamplerSelect",
+        "LoadImage",
+        "ModelSamplingAuraFlow",
+        "ResizeImageMaskNode",
+        "SamplerCustom",
+        "SaveImage",
+        "TextEncodeBooguEdit",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 25,
+      "total_steps": 25,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 19,
+      "score": 29
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "总步数 25 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "boogu",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

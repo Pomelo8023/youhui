@@ -1,0 +1,31 @@
+{
+  "id": "template_dialogue_scene",
+  "name": "对话场景",
+  "description": "两人对话场景模板，正反打镜头",
+  "category": "drama",
+  "tags": [
+    "对话",
+    "正反打",
+    "短剧"
+  ],
+  "shots": [
+    {
+      "index": 1,
+      "shotSize": "中景",
+      "prompt": "两人对话场景，中景展示双方",
+      "duration": 5
+    },
+    {
+      "index": 2,
+      "shotSize": "近景",
+      "prompt": "角色A说话，近景",
+      "duration": 3
+    },
+    {
+      "index": 3,
+      "shotSize": "近景",
+      "prompt": "角色B回应，近景",
+      "duration": 3
+    }
+  ]
+}

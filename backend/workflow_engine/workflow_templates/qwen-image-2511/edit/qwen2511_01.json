@@ -1,0 +1,574 @@
+{
+  "name": "qwen2511_01",
+  "description": "01-Qwen-Image-2511 图片编辑",
+  "model_id": "qwen-image",
+  "category": "edit",
+  "tags": [
+    "Qwen-image-2511",
+    "qwen-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 01-Qwen-Image-2511 图片编辑",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/qwen2511_01.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "198": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "197": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Qwen-Image-2511 单图编辑"
+      }
+    },
+    "220": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "Qwen2511-图片编辑_00006_.png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "261": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_a": [
+          "279",
+          0
+        ],
+        "image_b": [
+          "274",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "271": {
+      "class_type": "TextEncodeQwenImageEditPlus",
+      "inputs": {
+        "prompt": "一、背景替换\n将原背景替换为沉浸式欧式复古玫瑰花园：\n画面两侧及背景深处铺满层层盛放的红、粉、奶白三色重瓣玫瑰，翠绿叶片饱满鲜亮，花间点缀细碎观叶植物，一条浅灰色石板小径从人物身后蜿蜒延伸至花园深处，远景是修剪整齐的墨绿色树篱与朦胧的乔木树冠。午后暖金色阳光从左上方向柔和洒落，在花瓣、叶片上形成通透的自然高光，地面投下柔和的花叶阴影，空气中带有极淡的薄雾丁达尔效应，景深自然虚化，突出中心人物，整体氛围浪漫明媚，写实感强烈。\n二、广告级悬浮立体艺术字（替代生硬横幅）\n在画面下半区域、人物身前位置，悬浮一行巨型高端广告级 3D 立体艺术字，文字内容：机智罗 Qwen2511 工作流\n排版与字体：整行文字居中排布，字号巨大醒目，占据画面下方约 1/4 视觉宽度；中文采用厚重典雅的粗黑艺术字形，英文与数字采用现代简约粗无衬线体，字重均匀，笔画利落，整体视觉平衡协调。\n材质质感：字体主体为哑光奶白色基底，表面覆盖细腻的铂金光影渐变，笔画边缘镶嵌极细的鎏金描边，笔画转角与凸起处有自然的阳光高光反射，质感温润高级，无廉价塑料感。\n\n清晰度要求：所有文字笔画锐利清晰，无模糊、无乱码、无错位变形，中英文数字排版工整。",
+        "clip": [
+          "286",
+          0
+        ],
+        "vae": [
+          "287",
+          0
+        ],
+        "image1": [
+          "279",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeQwenImageEditPlus (Positive)"
+      }
+    },
+    "272": {
+      "class_type": "FluxKontextMultiReferenceLatentMethod",
+      "inputs": {
+        "reference_latents_method": "index_timestep_zero",
+        "conditioning": [
+          "271",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextMultiReferenceLatentMethod"
+      }
+    },
+    "273": {
+      "class_type": "FluxKontextMultiReferenceLatentMethod",
+      "inputs": {
+        "reference_latents_method": "index_timestep_zero",
+        "conditioning": [
+          "275",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextMultiReferenceLatentMethod"
+      }
+    },
+    "274": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 640,
+        "overlap": 32,
+        "cleanup": "不做任何清理",
+        "samples": [
+          "280",
+          0
+        ],
+        "vae": [
+          "287",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "275": {
+      "class_type": "TextEncodeQwenImageEditPlus",
+      "inputs": {
+        "prompt": "模糊，水印，多手指，五官变形，",
+        "clip": [
+          "286",
+          0
+        ],
+        "vae": [
+          "287",
+          0
+        ],
+        "image1": [
+          "279",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeQwenImageEditPlus"
+      }
+    },
+    "276": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Qwen-image-2511/文生图/Qwen-2511",
+        "images": [
+          "274",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "277": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "279",
+          0
+        ],
+        "vae": [
+          "287",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncode"
+      }
+    },
+    "278": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "274",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "279": {
+      "class_type": "FluxKontextImageScale",
+      "inputs": {
+        "image": [
+          "220",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextImageScale"
+      }
+    },
+    "280": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 349045734328788,
+        "steps": 4,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "285",
+          0
+        ],
+        "positive": [
+          "272",
+          0
+        ],
+        "negative": [
+          "273",
+          0
+        ],
+        "latent_image": [
+          "277",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "281": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Qwen-Image\\2511\\qwen_image_edit_2511_fp8mixed.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "282": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "shift": 3.01,
+        "sampling": "flow",
+        "model": [
+          "281",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelSamplingAuraFlow"
+      }
+    },
+    "283": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Qwen\\2511\\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "strength_model": 1,
+        "model": [
+          "284",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "284": {
+      "class_type": "CFGNorm",
+      "inputs": {
+        "strength": 1,
+        "pre_cfg": false,
+        "model": [
+          "282",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CFGNorm"
+      }
+    },
+    "285": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 32,
+        "model": [
+          "283",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "286": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Qwen-Image\\qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "type": "qwen_image",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "287": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Qwen-Image\\qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "271"
+      },
+      "field": "inputs.prompt"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "275"
+      },
+      "field": "inputs.prompt"
+    },
+    "steps": {
+      "match": {
+        "node": "280"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "280"
+      },
+      "field": "inputs.seed"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "220"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "qwen_image_edit_2511_fp8mixed.safetensors",
+      "path": "Qwen-Image\\2511\\qwen_image_edit_2511_fp8mixed.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "path": "Qwen\\2511\\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "path": "Qwen-Image\\qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_image_vae.safetensors",
+      "path": "Qwen-Image\\qwen_image_vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "271",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "275",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "280",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "280",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "220",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "271"
+        },
+        "field": "inputs.prompt"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "275"
+        },
+        "field": "inputs.prompt"
+      },
+      "steps": {
+        "match": {
+          "node": "280"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "280"
+        },
+        "field": "inputs.seed"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "220"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "276",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Qwen-Image\\2511\\qwen_image_edit_2511_fp8mixed.safetensors",
+        "Qwen-Image\\qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "Qwen-Image\\qwen_image_vae.safetensors",
+        "Qwen\\2511\\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+      ],
+      "nodes": [
+        "CFGNorm",
+        "CLIPLoader",
+        "FluxKontextImageScale",
+        "FluxKontextMultiReferenceLatentMethod",
+        "ImageCompare",
+        "KSampler",
+        "LoadImage",
+        "LoraLoaderModelOnly",
+        "ModelSamplingAuraFlow",
+        "SaveImage",
+        "TextEncodeQwenImageEditPlus",
+        "UNETLoader",
+        "VAEEncode",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_PlaySound",
+        "XB_Sage_BlockSwap",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 4,
+      "total_steps": 4,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": true,
+      "node_count": 21,
+      "score": 20
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "qwen-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

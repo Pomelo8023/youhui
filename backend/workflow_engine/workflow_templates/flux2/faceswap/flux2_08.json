@@ -1,0 +1,742 @@
+{
+  "name": "flux2_08",
+  "description": "08-Flux 2 Klein 换脸工作流",
+  "model_id": "flux2",
+  "category": "faceswap",
+  "tags": [
+    "Flux-2",
+    "flux2"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 08-Flux 2 Klein 换脸工作流",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/flux2_08.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "345": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "344",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "337": {
+      "class_type": "ReferenceLatent",
+      "inputs": {
+        "conditioning": [
+          "345",
+          0
+        ],
+        "latent": [
+          "342",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceLatent"
+      }
+    },
+    "338": {
+      "class_type": "ReferenceLatent",
+      "inputs": {
+        "conditioning": [
+          "337",
+          0
+        ],
+        "latent": [
+          "341",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceLatent"
+      }
+    },
+    "339": {
+      "class_type": "ReferenceLatent",
+      "inputs": {
+        "conditioning": [
+          "335",
+          0
+        ],
+        "latent": [
+          "341",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceLatent"
+      }
+    },
+    "106": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "221",
+          0
+        ],
+        "vae": [
+          "110",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecode"
+      }
+    },
+    "107": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Flux2-Klein/人物换脸/%date:yyyy-MM-dd%/人物换脸",
+        "images": [
+          "106",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "346": {
+      "class_type": "EmptyFlux2LatentImage",
+      "inputs": {
+        "width": [
+          "212",
+          0
+        ],
+        "height": [
+          "212",
+          1
+        ],
+        "batch_size": [
+          "212",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "EmptyFlux2LatentImage"
+      }
+    },
+    "344": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "参考图1和图2，将图1中的面部移除，并用图2中的头部进行替换，同时保留图1中人物原有的自然光影和肤色。",
+        "clip": [
+          "102",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Positive Prompt)"
+      }
+    },
+    "118": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Flux-2\\flux-2-klein-9b-fp8.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "102": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Flux-2\\qwen_3_8b_fp8_mixed.safetensors",
+        "type": "flux2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "110": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Flux-2\\flux2-vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "211": {
+      "class_type": "XB_UNetBlockSwap",
+      "inputs": {
+        "blocks_to_swap": 32,
+        "unet_model": [
+          "118",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_UNetBlockSwap"
+      }
+    },
+    "210": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "内置模式 A (128x128x32)",
+        "model": [
+          "211",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "212": {
+      "class_type": "XB_ImageParamsMaster",
+      "inputs": {
+        "aspect_ratio": "9:16",
+        "width": 720,
+        "height": 1280,
+        "batch_size": 1,
+        "strength_float": 1,
+        "strength_int": 1
+      },
+      "_meta": {
+        "title": "XB_ImageParamsMaster"
+      }
+    },
+    "103": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "Z-Image-文生图_00010_.png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "333": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "upscale_method": "lanczos",
+        "width": [
+          "212",
+          0
+        ],
+        "height": [
+          "212",
+          1
+        ],
+        "crop": "center",
+        "image": [
+          "103",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageScale"
+      }
+    },
+    "342": {
+      "class_type": "VAEEncodeTiled",
+      "inputs": {
+        "tile_size": 320,
+        "overlap": 64,
+        "temporal_size": 624,
+        "temporal_overlap": 4,
+        "pixels": [
+          "333",
+          0
+        ],
+        "vae": [
+          "110",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncodeTiled"
+      }
+    },
+    "335": {
+      "class_type": "ReferenceLatent",
+      "inputs": {
+        "conditioning": [
+          "344",
+          0
+        ],
+        "latent": [
+          "342",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceLatent"
+      }
+    },
+    "270": {
+      "class_type": "ResizeImagesByLongerEdge",
+      "inputs": {
+        "longer_edge": [
+          "212",
+          5
+        ],
+        "images": [
+          "252",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ResizeImagesByLongerEdge"
+      }
+    },
+    "116": {
+      "class_type": "easy imageRemBg",
+      "inputs": {
+        "rem_mode": "BEN2",
+        "image_output": "Hide",
+        "save_prefix": "ComfyUI",
+        "torchscript_jit": false,
+        "add_background": "white",
+        "refine_foreground": false,
+        "images": [
+          "287",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "easy imageRemBg"
+      }
+    },
+    "126": {
+      "class_type": "AutoCropFaces",
+      "inputs": {
+        "number_of_faces": 1,
+        "scale_factor": 3.6,
+        "shift_factor": 0.51,
+        "start_index": 0,
+        "max_faces_per_image": 8,
+        "aspect_ratio": "3:4",
+        "image": [
+          "116",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Auto Crop Faces(Head/头)"
+      }
+    },
+    "341": {
+      "class_type": "VAEEncodeTiled",
+      "inputs": {
+        "tile_size": 320,
+        "overlap": 64,
+        "temporal_size": 1436,
+        "temporal_overlap": 4,
+        "pixels": [
+          "126",
+          0
+        ],
+        "vae": [
+          "110",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncodeTiled"
+      }
+    },
+    "221": {
+      "class_type": "XB_ROCmKSampler",
+      "inputs": {
+        "seed": 935068381553748,
+        "steps": 4,
+        "cfg": 1,
+        "sampler": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "cleanup": "卸载显存模型",
+        "model": [
+          "210",
+          0
+        ],
+        "positive": [
+          "339",
+          0
+        ],
+        "negative": [
+          "338",
+          0
+        ],
+        "latent": [
+          "346",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_ROCmKSampler"
+      }
+    },
+    "252": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "Z-Image-文生图_00007_.png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "287": {
+      "class_type": "ColorMatchV2",
+      "inputs": {
+        "method": "mvgd",
+        "strength": 1,
+        "multithread": true,
+        "image_target": [
+          "270",
+          0
+        ],
+        "image_ref": [
+          "103",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ColorMatchV2"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "344"
+      },
+      "field": "inputs.text"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "344"
+      },
+      "field": "inputs.text"
+    },
+    "steps": {
+      "match": {
+        "node": "221"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "221"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "212"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "212"
+      },
+      "field": "inputs.height"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "103"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    },
+    "ref_image_2": {
+      "match": {
+        "node": "252"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "flux-2-klein-9b-fp8.safetensors",
+      "path": "Flux-2\\flux-2-klein-9b-fp8.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_3_8b_fp8_mixed.safetensors",
+      "path": "Flux-2\\qwen_3_8b_fp8_mixed.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "flux2-vae.safetensors",
+      "path": "Flux-2\\flux2-vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 0.75,
+        "source": "inferred",
+        "needs_confirm": true,
+        "target": {
+          "node": "344",
+          "field": "inputs.text"
+        },
+        "note": "来自采样器 221 的 positive 输入"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 0.75,
+        "source": "inferred",
+        "needs_confirm": true,
+        "target": {
+          "node": "344",
+          "field": "inputs.text"
+        },
+        "note": "来自采样器 221 的 negative 输入"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 0.9,
+        "source": "inferred",
+        "needs_confirm": false,
+        "target": {
+          "node": "221",
+          "field": "inputs.steps"
+        },
+        "note": "取主采样器步数"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 0.85,
+        "source": "inferred",
+        "needs_confirm": false,
+        "target": {
+          "node": "221",
+          "field": "inputs.seed"
+        },
+        "note": "采样器种子"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 0.8,
+        "source": "inferred",
+        "needs_confirm": false,
+        "target": {
+          "node": "212",
+          "field": "inputs.width"
+        },
+        "note": "最大画布"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 0.8,
+        "source": "inferred",
+        "needs_confirm": false,
+        "target": {
+          "node": "212",
+          "field": "inputs.height"
+        },
+        "note": "最大画布"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 0.55,
+        "source": "inferred",
+        "needs_confirm": true,
+        "target": {
+          "node": "103",
+          "field": "inputs.image"
+        },
+        "note": "LoadImage 节点，可能是参考图也可能是首帧",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_2",
+        "type": "image",
+        "required": false,
+        "confidence": 0.55,
+        "source": "inferred",
+        "needs_confirm": true,
+        "target": {
+          "node": "252",
+          "field": "inputs.image"
+        },
+        "note": "LoadImage 节点，可能是参考图也可能是首帧",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "344"
+        },
+        "field": "inputs.text"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "344"
+        },
+        "field": "inputs.text"
+      },
+      "steps": {
+        "match": {
+          "node": "221"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "221"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "212"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "212"
+        },
+        "field": "inputs.height"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "103"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_2": {
+        "match": {
+          "node": "252"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "107",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Flux-2\\flux-2-klein-9b-fp8.safetensors",
+        "Flux-2\\flux2-vae.safetensors",
+        "Flux-2\\qwen_3_8b_fp8_mixed.safetensors"
+      ],
+      "nodes": [
+        "AutoCropFaces",
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "ColorMatchV2",
+        "ConditioningZeroOut",
+        "EmptyFlux2LatentImage",
+        "ImageScale",
+        "LoadImage",
+        "ReferenceLatent",
+        "ResizeImagesByLongerEdge",
+        "SaveImage",
+        "UNETLoader",
+        "VAEDecode",
+        "VAEEncodeTiled",
+        "VAELoader",
+        "XB_ImageParamsMaster",
+        "XB_ROCmKSampler",
+        "XB_SageAttentionAccelerator",
+        "XB_UNetBlockSwap",
+        "easy imageRemBg"
+      ]
+    },
+    "cost": {
+      "steps": 4,
+      "total_steps": 4,
+      "width": 720,
+      "height": 1280,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": true,
+      "node_count": 25,
+      "pixels": 921600,
+      "resolution": "720x1280",
+      "megapixels": 0.92,
+      "score": 37
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "flux2",
+    "needs_review": [
+      "prompt",
+      "negative_prompt",
+      "ref_image_1",
+      "ref_image_2"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

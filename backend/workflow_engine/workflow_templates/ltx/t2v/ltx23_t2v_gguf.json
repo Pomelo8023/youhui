@@ -1,0 +1,1433 @@
+{
+  "name": "ltx23_t2v_gguf",
+  "description": "ltx t2v 工作流",
+  "model_id": "ltx",
+  "category": "t2v",
+  "tags": [
+    "ltx",
+    "t2v"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {},
+  "workflow": {
+    "209": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "307",
+          3
+        ]
+      }
+    },
+    "227": {
+      "class_type": "ManualSigmas",
+      "inputs": {
+        "_widgets_values": [
+          "0.600, 0.580, 0.550, 0.000"
+        ]
+      }
+    },
+    "239": {
+      "class_type": "UnetLoaderGGUF",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.3\\ltx-2-3-22b-distilled-Q4_K_M.gguf"
+        ]
+      }
+    },
+    "240": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.3\\ltx-2.3-22b-ic-lora-motion-track-control-ref0.5.safetensors",
+          0.6
+        ],
+        "model": [
+          "239",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器"
+      }
+    },
+    "238": {
+      "class_type": "PathchSageAttentionKJ",
+      "inputs": {
+        "_widgets_values": [
+          "sageattn_qk_int8_pv_fp16_triton",
+          false
+        ],
+        "model": [
+          "240",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SAGE注意力补丁KJ"
+      }
+    },
+    "269": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "268",
+          0
+        ]
+      }
+    },
+    "267": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "265",
+          0
+        ]
+      }
+    },
+    "266": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "263",
+          0
+        ]
+      }
+    },
+    "188": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "241",
+          0
+        ]
+      }
+    },
+    "207": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "215",
+          0
+        ]
+      }
+    },
+    "216": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "209",
+          0
+        ]
+      }
+    },
+    "235": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "264",
+          0
+        ]
+      }
+    },
+    "265": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "243",
+          0
+        ]
+      }
+    },
+    "160": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "subtitles, captions, lyrics, watermarks, text, typography, distorted letters, overlay, UI elements, 字幕，中文字幕，blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, excessive noise, grainy texture, poor lighting, flickering, motion blur, distorted proportions, unnatural skin tones, deformed facial features, asymmetrical face, missing facial features, extra limbs, disfigured hands, wrong hand count, artifacts around text, unreadable text on shirt or hat, incorrect lettering on cap (“PNTR”), incorrect t-shirt slogan (“JUST DO IT”), missing microphone, misplaced microphone, inconsistent perspective, camera shake, incorrect depth of field, background too sharp, background clutter, distracting reflections, harsh shadows, inconsistent lighting direction, color banding, cartoonish rendering, 3D CGI look, unrealistic materials, uncanny valley effect, incorrect ethnicity, wrong gender, exaggerated expressions, smiling, laughing, exaggerated sadness, wrong gaze direction, eyes looking at camera, mismatched lip sync, silent or muted audio, distorted voice, robotic voice, echo, background noise, off-sync audio, missing sniff sounds, incorrect dialogue, added dialogue, repetitive speech, jittery movement, awkward pauses, incorrect timing, unnatural transitions, inconsistent framing, tilted camera, missing door or shelves, missing shallow depth of field, flat lighting, inconsistent tone, cinematic oversaturation, stylized filters, or AI artifacts."
+        ],
+        "clip": [
+          "188",
+          0
+        ]
+      }
+    },
+    "143": {
+      "class_type": "LTXVConditioning",
+      "inputs": {
+        "_widgets_values": [
+          25
+        ],
+        "positive": [
+          "173",
+          0
+        ],
+        "negative": [
+          "160",
+          0
+        ],
+        "frame_rate": [
+          "281",
+          0
+        ]
+      }
+    },
+    "281": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "282",
+          0
+        ]
+      }
+    },
+    "258": {
+      "class_type": "ResizeImageMaskNode",
+      "inputs": {
+        "_widgets_values": [
+          "scale by multiplier",
+          0.5,
+          "area"
+        ],
+        "input": [
+          "302",
+          0
+        ]
+      }
+    },
+    "255": {
+      "class_type": "GetImageSize",
+      "inputs": {
+        "image": [
+          "258",
+          0
+        ]
+      }
+    },
+    "208": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "307",
+          2
+        ]
+      }
+    },
+    "282": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "215",
+          0
+        ]
+      }
+    },
+    "284": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "307",
+          1
+        ]
+      }
+    },
+    "285": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "307",
+          0
+        ]
+      }
+    },
+    "215": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "307",
+          4
+        ]
+      }
+    },
+    "197": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "143",
+          1
+        ]
+      }
+    },
+    "196": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "143",
+          0
+        ]
+      }
+    },
+    "185": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "269",
+          0
+        ]
+      }
+    },
+    "186": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "267",
+          0
+        ]
+      }
+    },
+    "187": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "266",
+          0
+        ]
+      }
+    },
+    "195": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "208",
+          0
+        ]
+      }
+    },
+    "232": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "_widgets_values": [
+          "euler_ancestral"
+        ]
+      }
+    },
+    "231": {
+      "class_type": "CFGGuider",
+      "inputs": {
+        "_widgets_values": [
+          1
+        ],
+        "model": [
+          "270",
+          0
+        ],
+        "positive": [
+          "196",
+          0
+        ],
+        "negative": [
+          "197",
+          0
+        ]
+      }
+    },
+    "230": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "_widgets_values": [
+          79328885293394,
+          "randomize"
+        ]
+      }
+    },
+    "279": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "197",
+          0
+        ]
+      }
+    },
+    "278": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "196",
+          0
+        ]
+      }
+    },
+    "202": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "185",
+          0
+        ]
+      }
+    },
+    "206": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "186",
+          0
+        ]
+      }
+    },
+    "201": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "187",
+          0
+        ]
+      }
+    },
+    "226": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "_widgets_values": [
+          "euler_ancestral"
+        ]
+      }
+    },
+    "225": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "_widgets_values": [
+          12345,
+          "fixed"
+        ]
+      }
+    },
+    "270": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "235",
+          0
+        ]
+      }
+    },
+    "200": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "270",
+          0
+        ]
+      }
+    },
+    "268": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "244",
+          0
+        ]
+      }
+    },
+    "294": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "206",
+          0
+        ]
+      }
+    },
+    "293": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "201",
+          0
+        ]
+      }
+    },
+    "228": {
+      "class_type": "LTXVConcatAVLatent",
+      "inputs": {
+        "video_latent": [
+          "223",
+          0
+        ],
+        "audio_latent": [
+          "221",
+          1
+        ]
+      }
+    },
+    "237": {
+      "class_type": "LTXVChunkFeedForward",
+      "inputs": {
+        "_widgets_values": [
+          4,
+          4096
+        ],
+        "model": [
+          "238",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LTXV Chunk FeedForward (optional)"
+      }
+    },
+    "224": {
+      "class_type": "CFGGuider",
+      "inputs": {
+        "_widgets_values": [
+          1
+        ],
+        "model": [
+          "200",
+          0
+        ],
+        "positive": [
+          "278",
+          0
+        ],
+        "negative": [
+          "279",
+          0
+        ]
+      }
+    },
+    "168": {
+      "class_type": "VHS_VideoCombine",
+      "inputs": {
+        "_widgets_values": {
+          "frame_rate": 25,
+          "loop_count": 0,
+          "filename_prefix": "Video/%date:yyyy-MM-dd%/%date:hhmmss%",
+          "format": "video/h264-mp4",
+          "pix_fmt": "yuv420p",
+          "crf": 19,
+          "save_metadata": true,
+          "trim_to_audio": false,
+          "pingpong": false,
+          "save_output": true,
+          "videopreview": {
+            "hidden": false,
+            "paused": false,
+            "params": {
+              "filename": "060919_00001-audio.mp4",
+              "subfolder": "Video\\2026-05-10",
+              "type": "output",
+              "format": "video/h264-mp4",
+              "frame_rate": 24,
+              "workflow": "060919_00001.png",
+              "fullpath": "C:\\AI_Work\\ComfyUI\\output\\Video\\2026-05-10\\060919_00001-audio.mp4"
+            }
+          }
+        },
+        "images": [
+          "179",
+          0
+        ],
+        "audio": [
+          "159",
+          0
+        ],
+        "frame_rate": [
+          "292",
+          0
+        ]
+      }
+    },
+    "292": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "291",
+          0
+        ]
+      }
+    },
+    "302": {
+      "class_type": "EmptyImage",
+      "inputs": {
+        "_widgets_values": [
+          512,
+          512,
+          1,
+          0
+        ],
+        "width": [
+          "285",
+          0
+        ],
+        "height": [
+          "284",
+          0
+        ]
+      }
+    },
+    "256": {
+      "class_type": "EmptyLTXVLatentVideo",
+      "inputs": {
+        "_widgets_values": [
+          704,
+          512,
+          121,
+          1
+        ],
+        "width": [
+          "255",
+          0
+        ],
+        "height": [
+          "255",
+          1
+        ],
+        "length": [
+          "195",
+          0
+        ]
+      }
+    },
+    "149": {
+      "class_type": "LTXVEmptyLatentAudio",
+      "inputs": {
+        "_widgets_values": [
+          121,
+          25,
+          1
+        ],
+        "audio_vae": [
+          "186",
+          0
+        ],
+        "frames_number": [
+          "195",
+          0
+        ],
+        "frame_rate": [
+          "216",
+          0
+        ]
+      }
+    },
+    "199": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "207",
+          0
+        ]
+      }
+    },
+    "291": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "199",
+          0
+        ]
+      }
+    },
+    "263": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "242",
+          0
+        ]
+      }
+    },
+    "303": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "275",
+          0
+        ]
+      }
+    },
+    "233": {
+      "class_type": "LTXVScheduler",
+      "inputs": {
+        "_widgets_values": [
+          8,
+          2.05,
+          0.95,
+          true,
+          0.1
+        ],
+        "latent": [
+          "275",
+          0
+        ]
+      }
+    },
+    "159": {
+      "class_type": "LTXVAudioVAEDecode",
+      "inputs": {
+        "samples": [
+          "154",
+          1
+        ],
+        "audio_vae": [
+          "294",
+          0
+        ]
+      }
+    },
+    "154": {
+      "class_type": "LTXVSeparateAVLatent",
+      "inputs": {
+        "av_latent": [
+          "229",
+          0
+        ]
+      }
+    },
+    "229": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "225",
+          0
+        ],
+        "guider": [
+          "224",
+          0
+        ],
+        "sampler": [
+          "226",
+          0
+        ],
+        "sigmas": [
+          "227",
+          0
+        ],
+        "latent_image": [
+          "228",
+          0
+        ]
+      }
+    },
+    "223": {
+      "class_type": "LTXVLatentUpsampler",
+      "inputs": {
+        "samples": [
+          "221",
+          0
+        ],
+        "upscale_model": [
+          "202",
+          0
+        ],
+        "vae": [
+          "201",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "spatial"
+      }
+    },
+    "221": {
+      "class_type": "LTXVSeparateAVLatent",
+      "inputs": {
+        "av_latent": [
+          "234",
+          0
+        ]
+      }
+    },
+    "234": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "230",
+          0
+        ],
+        "guider": [
+          "231",
+          0
+        ],
+        "sampler": [
+          "232",
+          0
+        ],
+        "sigmas": [
+          "233",
+          0
+        ],
+        "latent_image": [
+          "303",
+          0
+        ]
+      }
+    },
+    "275": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "123",
+          0
+        ]
+      }
+    },
+    "123": {
+      "class_type": "LTXVConcatAVLatent",
+      "inputs": {
+        "video_latent": [
+          "256",
+          0
+        ],
+        "audio_latent": [
+          "149",
+          0
+        ]
+      }
+    },
+    "179": {
+      "class_type": "VAEDecodeTiled",
+      "inputs": {
+        "_widgets_values": [
+          352,
+          64,
+          92,
+          4
+        ],
+        "samples": [
+          "154",
+          0
+        ],
+        "vae": [
+          "293",
+          0
+        ]
+      }
+    },
+    "307": {
+      "class_type": "XB_VideoParamsMaster",
+      "inputs": {
+        "_widgets_values": [
+          "16:9",
+          "视频时长: 5.00 秒",
+          1280,
+          720,
+          121,
+          24,
+          24
+        ]
+      }
+    },
+    "264": {
+      "class_type": "Reroute (rgthree)",
+      "inputs": {
+        "": [
+          "309",
+          0
+        ]
+      }
+    },
+    "309": {
+      "class_type": "XB_UNetBlockSwap",
+      "inputs": {
+        "_widgets_values": [
+          48
+        ],
+        "unet_model": [
+          "237",
+          0
+        ]
+      }
+    },
+    "241": {
+      "class_type": "DualCLIPLoaderGGUF",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.3\\gemma-3-12b-it-Q4_K_M.gguf",
+          "Ltx-2.3\\ltx-2.3_text_projection_bf16.safetensors",
+          "ltxv"
+        ]
+      },
+      "_meta": {
+        "title": "双重CLIP加载器 (GGUF)"
+      }
+    },
+    "242": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.3\\LTX23_video_vae_bf16.safetensors"
+        ]
+      },
+      "_meta": {
+        "title": "Load VAE (video VAE)"
+      }
+    },
+    "243": {
+      "class_type": "VAELoaderKJ",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.3\\LTX23_audio_vae_bf16.safetensors",
+          "main_device",
+          "bf16"
+        ]
+      },
+      "_meta": {
+        "title": "VAELoader KJ (audio VAE)"
+      }
+    },
+    "244": {
+      "class_type": "LatentUpscaleModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.3\\ltx-2.3-spatial-upscaler-x2-1.0.safetensors"
+        ]
+      }
+    },
+    "310": {
+      "class_type": "Label (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "教程B站抖音搜：机智罗_LX"
+      }
+    },
+    "311": {
+      "class_type": "Label (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "LTX-2.3 文生视频基础工作流"
+      }
+    },
+    "173": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "一段连续、高张力的电影长镜头，场景设定在烟雾缭绕的黑色沙龙中。镜头从腰部高度开始，快速流畅地环绕一位二十出头的优雅年轻女子。她身着黑色丝绸紧身晚礼服，裙摆高开衩，一头秀发如丝般柔顺地垂落在一侧肩头。\n起初，她静立不动，腰间别着一把精致的手枪，随后动作一转。她保持着完美的躯干挺直和高贵的姿态，冷峻而精准地举起武器。她伸直手臂，枪口直指镜头，摆出专业瞄准的姿势。她的声音冰冷而柔和，带着致命的威压说到：“是时候结束这一切了，你说呢？”镜头跟随她的动作，从快速的弧线镜头过渡到稳定的正面上半身镜头（腰部以上）。最终稳定的画面清晰地展现了她挺拔的上半身、伸直的手臂以及直指前方的手枪，没有面部特写。灰色的烟雾在琥珀色的灯光下摇曳，在木质装饰和天鹅绒家具上投下戏剧性的阴影。\n"
+        ],
+        "clip": [
+          "188",
+          0
+        ]
+      }
+    },
+    "313": {
+      "class_type": "Label (rgthree)",
+      "inputs": {},
+      "_meta": {
+        "title": "先看说明"
+      }
+    },
+    "312": {
+      "class_type": "MarkdownNote",
+      "inputs": {
+        "_widgets_values": [
+          "# LTX2.3 文生/图生视频工作流\n\n---\n\n# **🎬 工作流简介：** \n\n本工作流为最基础的生视频工作流，主模型为Ltx2.3，主模型仓库提供有：FP8、GGUF-Q4、两种体积模型，可根据自己需求和配置切换模型！\n\n## **💻小白工具箱:** \n\n- [小白工具箱官方网站](https://github.com/wjluoxiao/XB_ToolBox)  ⬅️ 点击访问 ✅ \n\n## **📂模型传送门:** \n\n- [机制罗的模型总仓库](https://pan.quark.cn/s/6a56ffe475a6)  ⬅️ 点击访问 ✅\n\n## **🌟教程传送门:** \n\n-  [机制罗的保姆级教程](https://space.bilibili.com/302329373)  ⬅️ 点击访问 ✅\n\n---\n\n# 模型位置示意图 & 所需模型名称\n\n```\n📂 ComfyUI/\n│ \n├── 📂 models/\n│   │ \n│   ├── 📂 diffusion_models/\n│   │      └── ltx-2.3-22b-distilled.safetensors/GGUF\n│   │      \n│   ├── 📂 text_encoders/\n│   │      └── gemma_3_12B_it.safetensors/GGUF\n│   │      │ \n│   │      └── ltx-2.3_text_projection_bf16.safetensors\n│   │      \n│   ├── 📂 vae/\n│   │      └── LTX23_video_vae_bf16.safetensors\n│   │      │ \n│   │      └── LTX23_audio_vae_bf16.safetensors\n│   │      \n│   ├── 📂 loras/ \n│   │      └── Ltx2.3_lora.safetensors\n│   │      \n│   └── 📂 latent_upscale_models/ \n│          └── ltx-2.3-spatial-upscaler-x2-1.0.safetensors\n│ \n```\n\n\n---\n## **📝模型说明书:** \n\n**Ltx2.3**：它是由 Lightricks 团队开发的 **22B（220 亿参数）** 超大规模视频生成模型。其核心身份是一个 **音视频原生同步的扩散变换器（Native Audio-Video DiT）**。\n\n---\n\n🧠 1. 核心架构：“大语言模型”驱动的影像大脑\n\n- **大脑中枢**：它内置了 **Gemma 3 (12B)** 作为文本编码器。\n- **逻辑深度**：这意味着它不再只是识别“猫”或“狗”，而是能理解复杂的剧本分镜。例如：“摄像机从远景拉近，光影随人物转头而变化”，这种带有**因果关系**和**时序逻辑**的指令，只有 LTX-2.3 能精准执行。\n\n---\n\n🔊 2. 核心突破：音视频原生同步 (Native AV Sync)\n\n这是 LTX-2.3 统领 2026 年市场的杀手锏。\n- **非后期合成**：它不是先生成视频再配音，而是在同一个 **Latent Space（潜在空间）** 里同时扩散像素和声波。\n- **物理一致性**：你在视频里看到玻璃破碎的瞬间，声音会精准地同步出现。这种“像素与频率”的底层耦合，消除了传统视频生成模型最头疼的音画不同步问题。\n\n---\n"
+        ]
+      },
+      "_meta": {
+        "title": "工作流说明书"
+      }
+    }
+  },
+  "param_mapping": {
+    "loraloadermodelonly_lora_name": {
+      "node_id": "240",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "lora_name",
+      "label": "LoRA模型",
+      "default": "Ltx-2.3\\ltx-2.3-22b-ic-lora-motion-track-control-ref0.5.safetensors"
+    },
+    "loraloadermodelonly_strength_model": {
+      "node_id": "240",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "strength_model",
+      "label": "模型强度",
+      "default": 0.6
+    },
+    "cliptextencode_text": {
+      "node_id": "160",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "subtitles, captions, lyrics, watermarks, text, typography, distorted letters, overlay, UI elements, 字幕，中文字幕，blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, excessive noise, grainy texture, poor lighting, flickering, motion blur, distorted proportions, unnatural skin tones, deformed facial features, asymmetrical face, missing facial features, extra limbs, disfigured hands, wrong hand count, artifacts around text, unreadable text on shirt or hat, incorrect lettering on cap (“PNTR”), incorrect t-shirt slogan (“JUST DO IT”), missing microphone, misplaced microphone, inconsistent perspective, camera shake, incorrect depth of field, background too sharp, background clutter, distracting reflections, harsh shadows, inconsistent lighting direction, color banding, cartoonish rendering, 3D CGI look, unrealistic materials, uncanny valley effect, incorrect ethnicity, wrong gender, exaggerated expressions, smiling, laughing, exaggerated sadness, wrong gaze direction, eyes looking at camera, mismatched lip sync, silent or muted audio, distorted voice, robotic voice, echo, background noise, off-sync audio, missing sniff sounds, incorrect dialogue, added dialogue, repetitive speech, jittery movement, awkward pauses, incorrect timing, unnatural transitions, inconsistent framing, tilted camera, missing door or shelves, missing shallow depth of field, flat lighting, inconsistent tone, cinematic oversaturation, stylized filters, or AI artifacts."
+    },
+    "ksamplerselect_sampler_name": {
+      "node_id": "232",
+      "node_type": "KSamplerSelect",
+      "field": "sampler_name",
+      "label": "采样器",
+      "default": "euler_ancestral"
+    },
+    "randomnoise_noise_seed": {
+      "node_id": "230",
+      "node_type": "RandomNoise",
+      "field": "noise_seed",
+      "label": "随机种子",
+      "default": 79328885293394
+    },
+    "ksamplerselect_226_sampler_name": {
+      "node_id": "226",
+      "node_type": "KSamplerSelect",
+      "field": "sampler_name",
+      "label": "采样器",
+      "default": "euler_ancestral"
+    },
+    "randomnoise_225_noise_seed": {
+      "node_id": "225",
+      "node_type": "RandomNoise",
+      "field": "noise_seed",
+      "label": "随机种子",
+      "default": 12345
+    },
+    "vhs_videocombine_frame_rate": {
+      "node_id": "168",
+      "node_type": "VHS_VideoCombine",
+      "field": "frame_rate",
+      "label": "帧率",
+      "default": 25
+    },
+    "vhs_videocombine_loop_count": {
+      "node_id": "168",
+      "node_type": "VHS_VideoCombine",
+      "field": "loop_count",
+      "label": "循环次数",
+      "default": 0
+    },
+    "vhs_videocombine_filename_prefix": {
+      "node_id": "168",
+      "node_type": "VHS_VideoCombine",
+      "field": "filename_prefix",
+      "label": "文件名前缀",
+      "default": "Video/%date:yyyy-MM-dd%/%date:hhmmss%"
+    },
+    "vhs_videocombine_format": {
+      "node_id": "168",
+      "node_type": "VHS_VideoCombine",
+      "field": "format",
+      "label": "输出格式",
+      "default": "video/h264-mp4"
+    },
+    "vhs_videocombine_pix_fmt": {
+      "node_id": "168",
+      "node_type": "VHS_VideoCombine",
+      "field": "pix_fmt",
+      "label": "像素格式",
+      "default": "yuv420p"
+    },
+    "vhs_videocombine_crf": {
+      "node_id": "168",
+      "node_type": "VHS_VideoCombine",
+      "field": "crf",
+      "label": "CRF质量",
+      "default": 19
+    },
+    "vaeloader_vae_name": {
+      "node_id": "242",
+      "node_type": "VAELoader",
+      "field": "vae_name",
+      "label": "VAE模型",
+      "default": "Ltx-2.3\\LTX23_video_vae_bf16.safetensors"
+    },
+    "cliptextencode_173_text": {
+      "node_id": "173",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "一段连续、高张力的电影长镜头，场景设定在烟雾缭绕的黑色沙龙中。镜头从腰部高度开始，快速流畅地环绕一位二十出头的优雅年轻女子。她身着黑色丝绸紧身晚礼服，裙摆高开衩，一头秀发如丝般柔顺地垂落在一侧肩头。\n起初，她静立不动，腰间别着一把精致的手枪，随后动作一转。她保持着完美的躯干挺直和高贵的姿态，冷峻而精准地举起武器。她伸直手臂，枪口直指镜头，摆出专业瞄准的姿势。她的声音冰冷而柔和，带着致命的威压说到：“是时候结束这一切了，你说呢？”镜头跟随她的动作，从快速的弧线镜头过渡到稳定的正面上半身镜头（腰部以上）。最终稳定的画面清晰地展现了她挺拔的上半身、伸直的手臂以及直指前方的手枪，没有面部特写。灰色的烟雾在琥珀色的灯光下摇曳，在木质装饰和天鹅绒家具上投下戏剧性的阴影。\n"
+    },
+    "prompt": {
+      "match": {
+        "node": "160"
+      },
+      "field": "inputs.text"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "173"
+      },
+      "field": "inputs.text"
+    },
+    "seed": {
+      "match": {
+        "node": "230"
+      },
+      "field": "inputs.noise_seed"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "VHS_VideoCombine"
+    },
+    "field": "outputs.images"
+  },
+  "required_models": [],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [
+      "节点 238(PathchSageAttentionKJ) 的 _widgets_values 指向不存在的节点 sageattn_qk_int8_pv_fp16_triton",
+      "节点 237(LTXVChunkFeedForward) 的 _widgets_values 指向不存在的节点 4"
+    ],
+    "warnings": [
+      "节点 227(ManualSigmas) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 239(UnetLoaderGGUF) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 238(PathchSageAttentionKJ) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 143(LTXVConditioning) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 258(ResizeImageMaskNode) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 231(CFGGuider) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 237(LTXVChunkFeedForward) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 224(CFGGuider) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 302(EmptyImage) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 256(EmptyLTXVLatentVideo) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 149(LTXVEmptyLatentAudio) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 233(LTXVScheduler) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 179(VAEDecodeTiled) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 307(XB_VideoParamsMaster) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 309(XB_UNetBlockSwap) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 241(DualCLIPLoaderGGUF) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 243(VAELoaderKJ) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 244(LatentUpscaleModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 312(MarkdownNote) 使用位置式控件，但没有内置映射表，保持原样"
+    ],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "160",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "173",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "230",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "loraloadermodelonly_lora_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "lora_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_strength_model",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "strength_model"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliptextencode_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksamplerselect_sampler_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "sampler_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "randomnoise_noise_seed",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "noise_seed"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksamplerselect_226_sampler_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "sampler_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "randomnoise_225_noise_seed",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "noise_seed"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_frame_rate",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "frame_rate"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_loop_count",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "loop_count"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_filename_prefix",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "filename_prefix"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_format",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "format"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_pix_fmt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "pix_fmt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_crf",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "crf"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vaeloader_vae_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "vae_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliptextencode_173_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "160"
+        },
+        "field": "inputs.text"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "173"
+        },
+        "field": "inputs.text"
+      },
+      "seed": {
+        "match": {
+          "node": "230"
+        },
+        "field": "inputs.noise_seed"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "168",
+        "class_type": "VHS_VideoCombine",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "VHS_VideoCombine"
+      },
+      "field": "outputs.images"
+    },
+    "requirements": {
+      "models": [
+        "Ltx-2.3\\LTX23_video_vae_bf16.safetensors",
+        "Ltx-2.3\\ltx-2.3-22b-ic-lora-motion-track-control-ref0.5.safetensors"
+      ],
+      "nodes": [
+        "CFGGuider",
+        "CLIPTextEncode",
+        "DualCLIPLoaderGGUF",
+        "EmptyImage",
+        "EmptyLTXVLatentVideo",
+        "GetImageSize",
+        "KSamplerSelect",
+        "LTXVAudioVAEDecode",
+        "LTXVChunkFeedForward",
+        "LTXVConcatAVLatent",
+        "LTXVConditioning",
+        "LTXVEmptyLatentAudio",
+        "LTXVLatentUpsampler",
+        "LTXVScheduler",
+        "LTXVSeparateAVLatent",
+        "Label (rgthree)",
+        "LatentUpscaleModelLoader",
+        "LoraLoaderModelOnly",
+        "ManualSigmas",
+        "MarkdownNote",
+        "PathchSageAttentionKJ",
+        "RandomNoise",
+        "Reroute",
+        "Reroute (rgthree)",
+        "ResizeImageMaskNode",
+        "SamplerCustomAdvanced",
+        "UnetLoaderGGUF",
+        "VAEDecodeTiled",
+        "VAELoader",
+        "VAELoaderKJ",
+        "VHS_VideoCombine",
+        "XB_UNetBlockSwap",
+        "XB_VideoParamsMaster"
+      ]
+    },
+    "cost": {
+      "sampler_count": 3,
+      "two_pass": true,
+      "lora_count": 1,
+      "has_upscale": true,
+      "node_count": 78,
+      "score": 33
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "ltx",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

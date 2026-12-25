@@ -1,0 +1,855 @@
+{
+  "name": "qwen2511_06",
+  "description": "06-Qwen-Image-2511 多Lora切换 - GGUF",
+  "model_id": "qwen-image",
+  "category": "lora",
+  "tags": [
+    "Qwen-image-2511",
+    "qwen-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 06-Qwen-Image-2511 多Lora切换 - GGUF",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/qwen2511_06.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "108": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Qwen\\2511\\Qwen-2511-透明人.safetensors",
+        "strength_model": 1,
+        "model": [
+          "273",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器（透明人）"
+      }
+    },
+    "110": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Qwen\\2511\\Qwen-2511-胸部优化.safetensors",
+        "strength_model": 0.3,
+        "model": [
+          "273",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器（增大胸部）"
+      }
+    },
+    "112": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Qwen\\2511\\Qwen-2511-动漫转真人.safetensors",
+        "strength_model": 1,
+        "model": [
+          "273",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器（动漫转真人）"
+      }
+    },
+    "84": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Qwen-Image\\qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "198": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "197": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Qwen-Image-2511 多Lora切换"
+      }
+    },
+    "203": {
+      "class_type": "CFGNorm",
+      "inputs": {
+        "strength": 1,
+        "pre_cfg": false,
+        "model": [
+          "266",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CFGNorm"
+      }
+    },
+    "208": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Qwen\\2511\\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "strength_model": 1,
+        "model": [
+          "203",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "207": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Qwen\\2511\\Qwen-2511-3D手办.safetensors",
+        "strength_model": 1,
+        "model": [
+          "273",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器（3D手办）"
+      }
+    },
+    "220": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "Qwen2511-图片编辑_00006_.png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "260": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 32,
+        "model": [
+          "208",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "261": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_a": [
+          "296",
+          0
+        ],
+        "image_b": [
+          "291",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "265": {
+      "class_type": "XB_AnyIndexSwitch",
+      "inputs": {
+        "index": [
+          "286",
+          0
+        ],
+        "value0": [
+          "207",
+          0
+        ],
+        "value1": [
+          "108",
+          0
+        ],
+        "value2": [
+          "110",
+          0
+        ],
+        "value3": [
+          "112",
+          0
+        ],
+        "value4": [
+          "273",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_AnyIndexSwitch"
+      }
+    },
+    "266": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "shift": 3.01,
+        "sampling": "flow",
+        "model": [
+          "265",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelSamplingAuraFlow"
+      }
+    },
+    "273": {
+      "class_type": "UnetLoaderGGUF",
+      "inputs": {
+        "unet_name": "Qwen-Image\\2511\\qwen-image-edit-2511-Q4_K_M.gguf"
+      },
+      "_meta": {
+        "title": "Unet 加载器 (GGUF)"
+      }
+    },
+    "274": {
+      "class_type": "CLIPLoaderGGUF",
+      "inputs": {
+        "clip_name": "Qwen-Image\\Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+        "type": "qwen_image"
+      },
+      "_meta": {
+        "title": "CLIP加载器 (GGUF)"
+      }
+    },
+    "275": {
+      "class_type": "easy int",
+      "inputs": {
+        "value": 0
+      },
+      "_meta": {
+        "title": "3D手办"
+      }
+    },
+    "276": {
+      "class_type": "easy int",
+      "inputs": {
+        "value": 1
+      },
+      "_meta": {
+        "title": "透明人"
+      }
+    },
+    "277": {
+      "class_type": "easy int",
+      "inputs": {
+        "value": 2
+      },
+      "_meta": {
+        "title": "增大胸部"
+      }
+    },
+    "278": {
+      "class_type": "easy int",
+      "inputs": {
+        "value": 3
+      },
+      "_meta": {
+        "title": "动漫转真人"
+      }
+    },
+    "279": {
+      "class_type": "easy int",
+      "inputs": {
+        "value": 4
+      },
+      "_meta": {
+        "title": "手动提示词"
+      }
+    },
+    "280": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "\n一、背景替换\n将原背景替换为沉浸式欧式复古玫瑰花园：\n画面两侧及背景深处铺满层层盛放的红、粉、奶白三色重瓣玫瑰，翠绿叶片饱满鲜亮，花间点缀细碎观叶植物，一条浅灰色石板小径从人物身后蜿蜒延伸至花园深处，远景是修剪整齐的墨绿色树篱与朦胧的乔木树冠。午后暖金色阳光从左上方向柔和洒落，在花瓣、叶片上形成通透的自然高光，地面投下柔和的花叶阴影，空气中带有极淡的薄雾丁达尔效应，景深自然虚化，突出中心人物，整体氛围浪漫明媚，写实感强烈。\n二、广告级悬浮立体艺术字（替代生硬横幅）\n在画面下半区域、人物身前位置，悬浮一行巨型高端广告级 3D 立体艺术字，文字内容：机智罗 Qwen2511 工作流\n排版与字体：整行文字居中排布，字号巨大醒目，占据画面下方约 1/4 视觉宽度；中文采用厚重典雅的粗黑艺术字形，英文与数字采用现代简约粗无衬线体，字重均匀，笔画利落，整体视觉平衡协调。\n材质质感：字体主体为哑光奶白色基底，表面覆盖细腻的铂金光影渐变，笔画边缘镶嵌极细的鎏金描边，笔画转角与凸起处有自然的阳光高光反射，质感温润高级，无廉价塑料感。\n\n清晰度要求：所有文字笔画锐利清晰，无模糊、无乱码、无错位变形，中英文数字排版工整。"
+      },
+      "_meta": {
+        "title": "手动提示词"
+      }
+    },
+    "281": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "action the character"
+      },
+      "_meta": {
+        "title": "3D手办"
+      }
+    },
+    "282": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "图中的人物变成invisible,只看得到漂浮着的{REPLACE HERE},和原版织物形状细节材质完全一致,仿佛被空气般的填充贴合着看不见的身体保持原有的身体曲线.完全看不到身体,4K高清图片,高清晰的织物细节,衣物3D完整性,一致的姿态,一致的光影"
+      },
+      "_meta": {
+        "title": "透明人"
+      }
+    },
+    "283": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "Make your breasts bigger"
+      },
+      "_meta": {
+        "title": "增大胸部"
+      }
+    },
+    "284": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "convert the image into a realistic style\n"
+      },
+      "_meta": {
+        "title": "动漫转真人"
+      }
+    },
+    "285": {
+      "class_type": "XB_ReferenceAny",
+      "inputs": {
+        "选择": "透明人",
+        "3D手办": [
+          "275",
+          0
+        ],
+        "透明人": [
+          "276",
+          0
+        ],
+        "增大胸部": [
+          "277",
+          0
+        ],
+        "动漫转真人": [
+          "278",
+          0
+        ],
+        "手动提示词": [
+          "279",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_ReferenceAny"
+      }
+    },
+    "286": {
+      "class_type": "XB_AnySwitch",
+      "inputs": {
+        "any_01": [
+          "275",
+          0
+        ],
+        "any_02": [
+          "276",
+          0
+        ],
+        "any_03": [
+          "277",
+          0
+        ],
+        "any_04": [
+          "278",
+          0
+        ],
+        "any_05": [
+          "279",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_AnySwitch"
+      }
+    },
+    "287": {
+      "class_type": "XB_AnyIndexSwitch",
+      "inputs": {
+        "index": [
+          "286",
+          0
+        ],
+        "value0": [
+          "281",
+          0
+        ],
+        "value1": [
+          "282",
+          0
+        ],
+        "value2": [
+          "283",
+          0
+        ],
+        "value3": [
+          "284",
+          0
+        ],
+        "value4": [
+          "280",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_AnyIndexSwitch"
+      }
+    },
+    "288": {
+      "class_type": "TextEncodeQwenImageEditPlus",
+      "inputs": {
+        "prompt": [
+          "287",
+          0
+        ],
+        "image1": [
+          "296",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeQwenImageEditPlus (Positive)"
+      }
+    },
+    "289": {
+      "class_type": "FluxKontextMultiReferenceLatentMethod",
+      "inputs": {
+        "reference_latents_method": "index_timestep_zero",
+        "conditioning": [
+          "288",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextMultiReferenceLatentMethod"
+      }
+    },
+    "290": {
+      "class_type": "FluxKontextMultiReferenceLatentMethod",
+      "inputs": {
+        "reference_latents_method": "index_timestep_zero",
+        "conditioning": [
+          "292",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextMultiReferenceLatentMethod"
+      }
+    },
+    "291": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 32,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "297",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "292": {
+      "class_type": "TextEncodeQwenImageEditPlus",
+      "inputs": {
+        "prompt": "模糊，水印，多手指，五官变形，",
+        "clip": [
+          "274",
+          0
+        ],
+        "vae": [
+          "84",
+          0
+        ],
+        "image1": [
+          "296",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeQwenImageEditPlus"
+      }
+    },
+    "293": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Qwen-image-2511/单图编辑/Qwen-2511",
+        "images": [
+          "291",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "294": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "296",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncode"
+      }
+    },
+    "295": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "291",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "296": {
+      "class_type": "FluxKontextImageScale",
+      "inputs": {
+        "image": [
+          "220",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextImageScale"
+      }
+    },
+    "297": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 990622442620114,
+        "steps": 4,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "260",
+          0
+        ],
+        "positive": [
+          "289",
+          0
+        ],
+        "negative": [
+          "290",
+          0
+        ],
+        "latent_image": [
+          "294",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "281"
+      },
+      "field": "inputs.value"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "292"
+      },
+      "field": "inputs.prompt"
+    },
+    "steps": {
+      "match": {
+        "node": "297"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "297"
+      },
+      "field": "inputs.seed"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "220"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "Qwen-2511-透明人.safetensors",
+      "path": "Qwen\\2511\\Qwen-2511-透明人.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "Qwen-2511-胸部优化.safetensors",
+      "path": "Qwen\\2511\\Qwen-2511-胸部优化.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "Qwen-2511-动漫转真人.safetensors",
+      "path": "Qwen\\2511\\Qwen-2511-动漫转真人.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_image_vae.safetensors",
+      "path": "Qwen-Image\\qwen_image_vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "path": "Qwen\\2511\\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "Qwen-2511-3D手办.safetensors",
+      "path": "Qwen\\2511\\Qwen-2511-3D手办.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节",
+    "叠加 5 个 LoRA"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "281",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "292",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "297",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "297",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "220",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "281"
+        },
+        "field": "inputs.value"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "292"
+        },
+        "field": "inputs.prompt"
+      },
+      "steps": {
+        "match": {
+          "node": "297"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "297"
+        },
+        "field": "inputs.seed"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "220"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "293",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Qwen-Image\\2511\\qwen-image-edit-2511-Q4_K_M.gguf",
+        "Qwen-Image\\Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+        "Qwen-Image\\qwen_image_vae.safetensors",
+        "Qwen\\2511\\Qwen-2511-3D手办.safetensors",
+        "Qwen\\2511\\Qwen-2511-动漫转真人.safetensors",
+        "Qwen\\2511\\Qwen-2511-胸部优化.safetensors",
+        "Qwen\\2511\\Qwen-2511-透明人.safetensors",
+        "Qwen\\2511\\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+      ],
+      "nodes": [
+        "CFGNorm",
+        "CLIPLoaderGGUF",
+        "FluxKontextImageScale",
+        "FluxKontextMultiReferenceLatentMethod",
+        "ImageCompare",
+        "KSampler",
+        "LoadImage",
+        "LoraLoaderModelOnly",
+        "ModelSamplingAuraFlow",
+        "PrimitiveStringMultiline",
+        "SaveImage",
+        "TextEncodeQwenImageEditPlus",
+        "UnetLoaderGGUF",
+        "VAEEncode",
+        "VAELoader",
+        "XB_AnyIndexSwitch",
+        "XB_AnySwitch",
+        "XB_CanvasLabel",
+        "XB_PlaySound",
+        "XB_ReferenceAny",
+        "XB_Sage_BlockSwap",
+        "XB_VAEDecodeTiledImage",
+        "easy int"
+      ]
+    },
+    "cost": {
+      "steps": 4,
+      "total_steps": 4,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 5,
+      "has_upscale": true,
+      "node_count": 39,
+      "score": 32
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节",
+      "叠加 5 个 LoRA"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "qwen-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

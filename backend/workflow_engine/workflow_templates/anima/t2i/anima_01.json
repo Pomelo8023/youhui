@@ -1,0 +1,466 @@
+{
+  "name": "anima_01",
+  "description": "01-Anima-文生图基础工作流",
+  "model_id": "anima",
+  "category": "t2i",
+  "tags": [
+    "Anima",
+    "anima"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 01-Anima-文生图基础工作流",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/anima_01.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "7": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "9": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Anima 文生图工作流"
+      }
+    },
+    "20": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Anima/文生图/Anima-文生图",
+        "images": [
+          "77",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "45": {
+      "class_type": "XB_ImagePromptPreset",
+      "inputs": {
+        "latent_kind": "Anima",
+        "output_lang": "中文 [ZH]",
+        "preset_mode": "无预设",
+        "three_view_text": "",
+        "aspect_ratio": "1:1",
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1,
+        "internal_prompt": "(masterpiece, best quality, very aesthetic, ultra detailed), intricate details, 4k, aausagi, long hair, double bun, twintails, parted bangs, tiara, earrings, blue eyes, red choker, blue sailor collar, red bow, white shirt, elbow gloves, white gloves, blue skirt, standing, cowboy shot, city, outdoors, night, moon, milky way, reaching out, smile",
+        "manager_settings": "",
+        "xb_image_preset": ""
+      },
+      "_meta": {
+        "title": "XB_ImagePromptPreset"
+      }
+    },
+    "68": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Anima\\anima-preview3-base.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "69": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "Anima\\anima-turbo-lora-v0.2.safetensors",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "68",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "70": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "45",
+          0
+        ],
+        "clip": [
+          "72",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Positive Prompt)"
+      }
+    },
+    "71": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "69",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "72": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Anima\\qwen_3_06b_base.safetensors",
+        "type": "stable_diffusion",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "73": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia",
+        "clip": [
+          "72",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Negative Prompt)"
+      }
+    },
+    "74": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Anima\\qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "75": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 411641410098074,
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "res_multistep",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "71",
+          0
+        ],
+        "positive": [
+          "70",
+          0
+        ],
+        "negative": [
+          "73",
+          0
+        ],
+        "latent_image": [
+          "45",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "76": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "77",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "77": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "75",
+          0
+        ],
+        "vae": [
+          "74",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    }
+  },
+  "param_mapping": {
+    "negative_prompt": {
+      "match": {
+        "node": "73"
+      },
+      "field": "inputs.text"
+    },
+    "steps": {
+      "match": {
+        "node": "75"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "75"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "45"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "45"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "anima-preview3-base.safetensors",
+      "path": "Anima\\anima-preview3-base.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_3_06b_base.safetensors",
+      "path": "Anima\\qwen_3_06b_base.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_image_vae.safetensors",
+      "path": "Anima\\qwen_image_vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "步数 8",
+    "分辨率 1024x1024"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "73",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "75",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "75",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "45",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "45",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "negative_prompt": {
+        "match": {
+          "node": "73"
+        },
+        "field": "inputs.text"
+      },
+      "steps": {
+        "match": {
+          "node": "75"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "75"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "45"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "45"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "20",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Anima\\anima-preview3-base.safetensors",
+        "Anima\\qwen_3_06b_base.safetensors",
+        "Anima\\qwen_image_vae.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "KSampler",
+        "SaveImage",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImagePromptPreset",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 8,
+      "total_steps": 8,
+      "width": 1024,
+      "height": 1024,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 14,
+      "pixels": 1048576,
+      "resolution": "1024x1024",
+      "megapixels": 1.05,
+      "score": 35
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "步数 8",
+      "分辨率 1024x1024"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "anima",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

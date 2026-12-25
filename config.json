@@ -1,0 +1,36 @@
+{
+  "comfyui": {
+    "path": "./comfyui/ComfyUI",
+    "python_path": "./comfyui/python_embeded/python.exe",
+    "models_path": "./comfyui/models",
+    "output_path": "./comfyui/output",
+    "temp_path": "./comfyui/temp",
+    "host": "127.0.0.1",
+    "port": 8188,
+    "auto_start": true,
+    "extra_args": [
+      "--windows-standalone-build",
+      "--force-fp16",
+      "--cache-classic"
+    ]
+  },
+  "backend": {
+    "host": "127.0.0.1",
+    "port": 8001,
+    "auto_start": true
+  },
+  "frontend": {
+    "dev_port": 1420
+  },
+  "models": {
+    "default_model": "minimax-h3-local",
+    "auto_download": false,
+    "download_path": "./comfyui/models"
+  },
+  "ui": {
+    "theme": "light",
+    "primary_color": "#8AAE3C",
+    "danger_color": "#C25E1A",
+    "language": "zh-CN"
+  }
+}

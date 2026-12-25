@@ -1,0 +1,428 @@
+{
+  "name": "boogu_01",
+  "description": "01-Boogu-image 文生图",
+  "model_id": "boogu",
+  "category": "t2i",
+  "tags": [
+    "Boogu-image",
+    "boogu"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 01-Boogu-image 文生图",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/boogu_01.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "33": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Boogu-image/Boohu-文生图",
+        "images": [
+          "67",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "53": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Boogu-image 文生图"
+      }
+    },
+    "54": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "58": {
+      "class_type": "XB_ImagePromptPreset",
+      "inputs": {
+        "latent_kind": "Boogu",
+        "output_lang": "中文 [ZH]",
+        "preset_mode": "无预设",
+        "three_view_text": "",
+        "aspect_ratio": "1:1",
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1,
+        "internal_prompt": "这是一张具有极强视觉张力和左右对称构图的史诗级概念艺术插画。画面被严格地从正中央一分为二，展现出绝对的物理与时间落差。\n\n【左半部分：绝对零度的未来科技】\n背景是暴风雪肆虐的废弃赛博朋克重工业冰原，巨大的冰川尖刺穿透了生锈的金属反应堆。前景站立着一台战损级的重型装甲机甲战士。机甲表面覆盖着厚厚的冰霜与积雪，深灰色的非反射涂层上有着清晰的划痕。机甲肩部和膝盖的复杂液压关节暴露在外，头部面罩亮起刺骨的冰蓝色冷光。空气中弥漫着冰冷的白雾。\n\n【右半部分：烈焰焚天的远古神话】\n背景是燃烧崩塌的古代东方木制神庙，天空中飘浮着巨大的火星，地面流淌着滚烫的熔岩。前景站立着一位极其空灵、面容清冷的古代中国仙女。她穿着由赤红色与暗金色交织的复杂丝绸汉服，丝绸材质极度轻盈，裙摆与长长的披帛在热浪中剧烈飞舞。她的周围环绕着金色的火粉、余烬与流光，皮肤映照出火焰的暖红色环境光。\n\n【画面正中央：跨维度的绝对隔离】\n在冰与火的物理交界线正中央，悬浮着一块高科技的透明全息投影屏幕（UI界面）。屏幕正中央用巨大、发光且极具科幻感的无衬线字体写着完美的中文“奇点”。在中文正下方，用较小但极其清晰的英文写着“LOCAL DEPLOYMENT”。\n全息屏幕的左半边边缘结着复杂的六角形冰晶，右半边边缘则正在被高温扭曲并带有火光反光。\n\n极度真实的电影级光影，8k分辨率。机甲绝不能带有任何丝绸或火焰特征，仙女绝不能带有任何机械或冰雪特征，特征绝对物理隔离。",
+        "manager_settings": "",
+        "xb_image_preset": ""
+      },
+      "_meta": {
+        "title": "XB_ImagePromptPreset"
+      }
+    },
+    "61": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Boogu\\boogu_image_turbo_fp8_scaled.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "62": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Boogu\\qwen3vl_8b_fp8_scaled.safetensors",
+        "type": "boogu",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "63": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "69",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "64": {
+      "class_type": "XB_CLIPTextEdit",
+      "inputs": {
+        "text": [
+          "58",
+          0
+        ],
+        "clip": [
+          "62",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_CLIPTextEdit"
+      }
+    },
+    "65": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Boogu\\ae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "66": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 351808015326742,
+        "steps": 4,
+        "cfg": 1,
+        "sampler_name": "lcm",
+        "scheduler": "sgm_uniform",
+        "denoise": 1,
+        "model": [
+          "63",
+          0
+        ],
+        "positive": [
+          "64",
+          0
+        ],
+        "negative": [
+          "64",
+          1
+        ],
+        "latent_image": [
+          "58",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "67": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "66",
+          0
+        ],
+        "vae": [
+          "65",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "68": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "67",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "69": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "61",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    }
+  },
+  "param_mapping": {
+    "steps": {
+      "match": {
+        "node": "66"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "66"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "58"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "58"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "boogu_image_turbo_fp8_scaled.safetensors",
+      "path": "Boogu\\boogu_image_turbo_fp8_scaled.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_8b_fp8_scaled.safetensors",
+      "path": "Boogu\\qwen3vl_8b_fp8_scaled.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "ae.safetensors",
+      "path": "Boogu\\ae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "fast",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 4 ≤ 6",
+    "分辨率 1024x1024 ≤ 1.1MP"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "66",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "66",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "58",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "58",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "66"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "66"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "58"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "58"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "33",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Boogu\\ae.safetensors",
+        "Boogu\\boogu_image_turbo_fp8_scaled.safetensors",
+        "Boogu\\qwen3vl_8b_fp8_scaled.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "KSampler",
+        "SaveImage",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CLIPTextEdit",
+        "XB_CanvasLabel",
+        "XB_ImagePromptPreset",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 4,
+      "total_steps": 4,
+      "width": 1024,
+      "height": 1024,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 13,
+      "pixels": 1048576,
+      "resolution": "1024x1024",
+      "megapixels": 1.05,
+      "score": 30
+    },
+    "tier": "fast",
+    "tier_reason": [
+      "总步数 4 ≤ 6",
+      "分辨率 1024x1024 ≤ 1.1MP"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "boogu",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

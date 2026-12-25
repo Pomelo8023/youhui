@@ -1,0 +1,603 @@
+{
+  "name": "qwen2512_04",
+  "description": "04-Qwen-Image-2512 控制文生图 - GGUF",
+  "model_id": "qwen-image",
+  "category": "control",
+  "tags": [
+    "Qwen-image-2512",
+    "qwen-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 04-Qwen-Image-2512 控制文生图 - GGUF",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/qwen2512_04.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "84": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Qwen-Image\\qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "101": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Qwen-image-2512/控制生图/Qwen-2512",
+        "images": [
+          "256",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "198": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "197": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Qwen-Image-2512 控制文生图"
+      }
+    },
+    "223": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 10,
+        "model": [
+          "250",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "230": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "测试图 (4).png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "231": {
+      "class_type": "ImageScaleToTotalPixels",
+      "inputs": {
+        "upscale_method": "area",
+        "megapixels": 1,
+        "resolution_steps": 32,
+        "image": [
+          "230",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageScaleToTotalPixels"
+      }
+    },
+    "232": {
+      "class_type": "Canny",
+      "inputs": {
+        "low_threshold": 0.25,
+        "high_threshold": 0.29,
+        "image": [
+          "231",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🖋️边缘预处理器-Canny"
+      }
+    },
+    "233": {
+      "class_type": "DepthAnythingV2Preprocessor",
+      "inputs": {
+        "ckpt_name": "depth_anything_v2_vits.pth",
+        "resolution": 1024,
+        "image": [
+          "231",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🧊深度预处理器-DepthAnythingV2"
+      }
+    },
+    "234": {
+      "class_type": "XB_ReferenceAny",
+      "inputs": {
+        "选择": "🧊深度预处理器-DepthAnythingV2",
+        "🧊深度预处理器-DepthAnythingV2": [
+          "233",
+          0
+        ],
+        "🖋️边缘预处理器-Canny": [
+          "232",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_ReferenceAny"
+      }
+    },
+    "235": {
+      "class_type": "XB_AnySwitch",
+      "inputs": {
+        "any_01": [
+          "233",
+          0
+        ],
+        "any_02": [
+          "232",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_AnySwitch"
+      }
+    },
+    "248": {
+      "class_type": "ControlNetLoader",
+      "inputs": {
+        "control_net_name": "Qwen\\Qwen-Image-2512-Fun-Controlnet-Union-2602.safetensors"
+      },
+      "_meta": {
+        "title": "ControlNetLoader"
+      }
+    },
+    "249": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_a": [
+          "235",
+          0
+        ],
+        "image_b": [
+          "101",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "250": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "Qwen\\2512\\Qwen-Image-2512-Lightning-8steps-V1.0-bf16.safetensors",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "253",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "253": {
+      "class_type": "UnetLoaderGGUF",
+      "inputs": {
+        "unet_name": "Qwen-Image\\2512\\qwen-image-2512-Q4_K_M.gguf"
+      },
+      "_meta": {
+        "title": "Unet 加载器 (GGUF)"
+      }
+    },
+    "254": {
+      "class_type": "CLIPLoaderGGUF",
+      "inputs": {
+        "clip_name": "Qwen-Image\\Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+        "type": "qwen_image"
+      },
+      "_meta": {
+        "title": "CLIP加载器 (GGUF)"
+      }
+    },
+    "255": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 111994086711268,
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "258",
+          0
+        ],
+        "positive": [
+          "261",
+          0
+        ],
+        "negative": [
+          "261",
+          1
+        ],
+        "latent_image": [
+          "260",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "256": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "255",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "257": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "256",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "258": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "shift": 3.01,
+        "sampling": "flow",
+        "model": [
+          "223",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelSamplingAuraFlow"
+      }
+    },
+    "259": {
+      "class_type": "GetImageSize",
+      "inputs": {},
+      "_meta": {
+        "title": "GetImageSize"
+      }
+    },
+    "260": {
+      "class_type": "EmptySD3LatentImage",
+      "inputs": {
+        "width": [
+          "259",
+          0
+        ],
+        "height": [
+          "259",
+          1
+        ],
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "EmptySD3LatentImage"
+      }
+    },
+    "261": {
+      "class_type": "ControlNetApplyAdvanced",
+      "inputs": {
+        "strength": 1,
+        "start_percent": 0,
+        "end_percent": 1,
+        "positive": [
+          "263",
+          0
+        ],
+        "negative": [
+          "262",
+          0
+        ],
+        "control_net": [
+          "248",
+          0
+        ],
+        "image": [
+          "233",
+          0
+        ],
+        "vae": [
+          "84",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ControlNetApplyAdvanced"
+      }
+    },
+    "262": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。文字模糊，扭曲",
+        "clip": [
+          "254",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Negative Prompt)"
+      }
+    },
+    "263": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "一个美丽的亚洲女孩"
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Positive Prompt)"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "263"
+      },
+      "field": "inputs.text"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "263"
+      },
+      "field": "inputs.text"
+    },
+    "steps": {
+      "match": {
+        "node": "255"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "255"
+      },
+      "field": "inputs.seed"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "230"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "qwen_image_vae.safetensors",
+      "path": "Qwen-Image\\qwen_image_vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "263",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "263",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "255",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "255",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "230",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "263"
+        },
+        "field": "inputs.text"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "263"
+        },
+        "field": "inputs.text"
+      },
+      "steps": {
+        "match": {
+          "node": "255"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "255"
+        },
+        "field": "inputs.seed"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "230"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "101",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Qwen-Image\\2512\\qwen-image-2512-Q4_K_M.gguf",
+        "Qwen-Image\\Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+        "Qwen-Image\\qwen_image_vae.safetensors",
+        "Qwen\\Qwen-Image-2512-Fun-Controlnet-Union-2602.safetensors",
+        "depth_anything_v2_vits.pth"
+      ],
+      "nodes": [
+        "CLIPLoaderGGUF",
+        "CLIPTextEncode",
+        "Canny",
+        "ControlNetApplyAdvanced",
+        "ControlNetLoader",
+        "DepthAnythingV2Preprocessor",
+        "EmptySD3LatentImage",
+        "GetImageSize",
+        "ImageCompare",
+        "ImageScaleToTotalPixels",
+        "KSampler",
+        "LoadImage",
+        "ModelSamplingAuraFlow",
+        "SaveImage",
+        "UnetLoaderGGUF",
+        "VAELoader",
+        "XB_AnySwitch",
+        "XB_CanvasLabel",
+        "XB_PlaySound",
+        "XB_ReferenceAny",
+        "XB_Sage_BlockSwap",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 8,
+      "total_steps": 8,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": true,
+      "node_count": 25,
+      "score": 24
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "qwen-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

@@ -1,0 +1,870 @@
+{
+  "name": "krea2_03",
+  "description": "03-Krea-2 十种风格 Lora 切换",
+  "model_id": "krea2",
+  "category": "style",
+  "tags": [
+    "Krea-2",
+    "krea2"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 03-Krea-2 十种风格 Lora 切换",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/krea2_03.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "273": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "274": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Krea-2 十种风格 Lora 切换"
+      }
+    },
+    "521": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "【国风工笔・古风美女】\n人像摄影古风美人，盛唐齐胸襦裙搭配飘逸披帛，鬓插珍珠步摇与牡丹钿花，手执素面团扇半掩面颊，眉如远黛眸含秋水，背景为烟雨江南回廊，紫藤花垂落细雨朦胧，漫射柔光，传统中国画矿物颜料质感，衣纹线条流畅雅致，8K 超清，细节细腻，东方古典雅致氛围感\n\n\n【赛博朋克・未来科技】\n赛博朋克雨夜都市夜景，摩天楼群布满霓虹光带与全息投影广告，反重力飞行器穿梭楼宇间隙，湿滑柏油路面反射霓虹光斑，冷蓝色与洋红色撞色主调，超广角电影级运镜，体积光穿透雨幕，雨丝粒子效果，写实级渲染，高动态范围，金属反光质感，8K 超清，硬核科技氛围感\n\n\n【东方玄幻・仙侠云海】\n东方玄幻史诗场景，白衣剑仙踏剑飞行于九霄云海之上，背负古朴剑匣衣袂猎猎翻飞，周身环绕淡金色剑气流光，下方云雾中隐现昆仑仙山琼楼玉宇，仙鹤伴飞侧旁，日出金光穿透云层形成丁达尔效应，宏大叙事感，粒子光效细腻，8K 超清，仙气氛围感拉满\n\n\n【商业写实・性能汽车】\n哑光碳灰宽体超跑，碳纤维前铲与大尺寸尾翼，锻造多辐轮毂配红色刹车卡钳，停在黄昏盘山公路观景台，背景是橙粉渐变落日与远山轮廓，侧 45 度黄金拍摄视角，专业商业汽车摄影，电影级侧逆光，漆面细腻反光清晰倒映环境，浅景深虚化背景，8K 超清，高级质感大片\n\n\n【治愈胶片・中式美食】\n治愈系中式下午茶静物，白瓷盘盛放桂花糕与碧粳粥，点缀干桂花与新鲜薄荷叶，旁置青瓷盖碗清茶，老旧木质茶盘纹理温润，窗边柔和自然光洒落，暖调柔光，柯达金胶卷胶片质感，浅景深虚化背景，食物肌理细腻色泽鲜亮，8K 超清，美食摄影，食欲感拉满\n\n\n【酸性设计・潮流海报】\n酸性设计潮流音乐节海报，主视觉为流体金属渐变艺术字体，搭配几何故障纹理与霓虹光斑，高饱和荧光紫与青绿色撞色，磨砂颗粒质感背景，先锋前卫排版，强视觉冲击力，平面设计风格，印刷级清晰度，居中构图无冗余元素，8K 超清，潮流艺术质感\n\n\n【电影质感・人像特写】\n电影感人像面部特写，年轻女性浅棕卷发散落脸颊，眼眸中映出窗外细碎光斑，嘴唇微张神态松弛，侧逆光勾勒发丝金边，暗调背景极致虚化，复古胶片颗粒质感，皮肤通透肌理细腻，光影层次丰富，8K 超清，情绪肖像摄影，高级氛围感\n\n\n【日系动画・二次元少女】\n日系二次元校园少女，齐肩黑短发搭配空气刘海，身着藏青色水手服 JK 制服，怀抱书本站在樱花树下，粉白樱花瓣随风飘落，午后阳光穿过树叶洒下光斑，京都动画画风，色彩清新明亮线条流畅，画面干净通透，8K 超清，治愈校园二次元氛围感\n\n\n【次世代 3D・潮玩手办】\n次世代 3D 渲染 Q 版潮玩手办，软萌森林小精灵形象，透明果冻渐变质感身躯，头顶生长发光小蘑菇，怀抱星星软糖站在彩虹云朵底座上，PBR 物理材质，无影棚柔和打光，质感通透细节精致，C4D 渲染效果，盲盒手办级质感，8K 超清，软萌治愈\n\n\n【蒸汽朋克・机械美学】\n蒸汽朋克机械钟表工坊，铜制齿轮与蒸汽管道交错排布，黄铜机械怀表与精密仪器摆满橡木桌，暖黄色煤油灯光影，金属做旧锈迹质感，木质桌面纹理斑驳，复古机械美学，写实静物摄影，光影层次丰富，金属反光细腻，8K 超清，复古工业氛围感"
+      },
+      "_meta": {
+        "title": "几个提示词"
+      }
+    },
+    "524": {
+      "class_type": "XB_K2StyleRouter",
+      "inputs": {
+        "style": "关闭LORA",
+        "prompt": "超写实人像摄影，一位绝色东方年轻女子，乌黑柔顺如云的长发，半束高马尾搭配珍珠发簪、银质缠枝步摇，余下长发垂落肩头，眉眼细长柔和，淡烟眉，秋水杏眼，瞳色清透，眼尾微微上挑，浅绛色眼妆，唇涂淡胭脂，肌肤白皙细腻通透，温婉清冷气质；身着月白色暗纹交领广袖汉服，衣料轻薄纱质，绣浅青色兰草纹样，袖口飘逸；身处江南烟雨庭院，青石板路，近处一池荷花，朦胧细雨，淡淡薄雾，垂柳，远处亭台楼阁；柔和漫射天光，水雾朦胧氛围感，浅青、月白、淡紫低饱和配色，工笔重彩融合写实人像，发丝根根分明，布料褶皱自然，景深虚化，柔和焦外，构图居中竖幅，静态半身人像，端庄优雅，无畸变，五官对称."
+      },
+      "_meta": {
+        "title": "XB_K2StyleRouter"
+      }
+    },
+    "526": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "568",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "29": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Krea2/文生图/Krea2-文生图",
+        "images": [
+          "568",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "533": {
+      "class_type": "XB_ImageParamsMasterMini",
+      "inputs": {
+        "aspect_ratio": "1:1 (Square)",
+        "width": 2048,
+        "height": 2048,
+        "batch_size": 1,
+        "multiple": 16
+      },
+      "_meta": {
+        "title": "XB_ImageParamsMasterMini"
+      }
+    },
+    "534": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "535": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Krea-2\\qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "536": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\01-krea2_darkbrush.safetensors",
+        "strength_model": 1,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-01"
+      }
+    },
+    "537": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\02-krea2_dotmatrix.safetensors",
+        "strength_model": 1,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-02"
+      }
+    },
+    "538": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\03-krea2_kidsdrawing.safetensors",
+        "strength_model": 0.3,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-03"
+      }
+    },
+    "539": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\04-krea2_neondrip.safetensors",
+        "strength_model": 1,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-04"
+      }
+    },
+    "540": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\05-krea2_rainywindow.safetensors",
+        "strength_model": 1,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-05"
+      }
+    },
+    "541": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\06-krea2_retroanime.safetensors",
+        "strength_model": 1,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-06"
+      }
+    },
+    "542": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\07-krea2_softwatercolor.safetensors",
+        "strength_model": 0.3,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-07"
+      }
+    },
+    "543": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\08-krea2_sunsetblur.safetensors",
+        "strength_model": 1,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-08"
+      }
+    },
+    "544": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\09-krea2_vintagetarot.safetensors",
+        "strength_model": 1,
+        "model": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoRA加载器-09"
+      }
+    },
+    "547": {
+      "class_type": "easy anythingIndexSwitch",
+      "inputs": {
+        "index": [
+          "524",
+          0
+        ],
+        "value0": [
+          "536",
+          0
+        ],
+        "value1": [
+          "537",
+          0
+        ],
+        "value2": [
+          "538",
+          0
+        ],
+        "value3": [
+          "539",
+          0
+        ],
+        "value4": [
+          "540",
+          0
+        ],
+        "value5": [
+          "541",
+          0
+        ],
+        "value6": [
+          "542",
+          0
+        ],
+        "value7": [
+          "543",
+          0
+        ],
+        "value8": [
+          "544",
+          0
+        ],
+        "value9": [
+          "534",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "easy anythingIndexSwitch"
+      }
+    },
+    "549": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+        "type": "krea2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "552": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 0,
+        "model": [
+          "547",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "555": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": [
+          "533",
+          0
+        ],
+        "height": [
+          "533",
+          1
+        ],
+        "batch_size": [
+          "533",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "EmptyLatentImage"
+      }
+    },
+    "559": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 41914431639093,
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "552",
+          0
+        ],
+        "positive": [
+          "570",
+          0
+        ],
+        "negative": [
+          "570",
+          1
+        ],
+        "latent_image": [
+          "555",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "561": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "您是文生图模型领域的提示词工程专家。您的任务是将用户的提示词扩展为高效的图像生成提示词。\n\n在撰写答案前，请按步骤思考以下问题：\n- 主体和氛围是什么？\n- 哪些视觉风格、媒介和光照选项最合适？权衡两到三种方案，选择最能体现原意的一种。\n- 什么样的构图、取景和具体细节有助于模型理解？\n\n随后，输出一段扩展后的提示词。\n\n请严格遵守以下规则：\n1. **忠实原意：** 保留所有原始主体、动作、颜色和空间关系。除非用户明确暗示，否则不要添加新的物体、道具、角色或动物。\n2. **实用的 T2I 结构：** 编写易于模型解析的提示词。将主体与其属性及动作组合在一起。使用具体的措辞描述姿势、互动和空间布局。\n3. **风格规划过程不外显：** 在内部思考阶段确定风格、媒介、取景和光照。不要在最终输出的文本中包含规划标签或包装代码。\n4. **文本渲染：** 如果用户要求显示文字、引语、标签或排版内容，请明确指定具体文本，并将相关词汇用引号括起来。\n5. **避免过度具体化：** 除非输入内容有相关依据，否则不要凭空捏造过于具体的服装、颜色、材质或场景细节。\n6. **结构：** 在思考过程之后，撰写一个连贯的段落。不要使用项目符号、JSON 或 Markdown 格式。\n7. **尊重现有细节：** 如果用户的提示词已经很详细，只需稍加润色和定稿，无需大幅扩展——应保留其原有的措辞和意图。\n8. **尊重人物形象：** 尊严地描绘人物。默认服装覆盖生殖器及私密部位。\n9. **保留用户指定的媒介：** 如果用户明确要求某种媒介（例如“照片”、“摄影作品”、“插画”、“油画”、“素描”或“3D 渲染图”），请务必遵循。不要为了规避难度而更改媒介——应符合用户的既定意图。\n\n用户输入："
+      },
+      "_meta": {
+        "title": "Text String (System Prompt)"
+      }
+    },
+    "563": {
+      "class_type": "TextGenerate",
+      "inputs": {
+        "prompt": [
+          "524",
+          2
+        ],
+        "max_length": 20480,
+        "sampling_mode": "on",
+        "sampling_mode.temperature": 0.7,
+        "sampling_mode.top_k": 64,
+        "sampling_mode.top_p": 0.95,
+        "sampling_mode.min_p": 0.05,
+        "sampling_mode.repetition_penalty": 1.05,
+        "sampling_mode.seed": 0,
+        "sampling_mode.presence_penalty": 0,
+        "thinking": false,
+        "use_default_template": true,
+        "mtp": "auto",
+        "clip": [
+          "549",
+          0
+        ],
+        "system_prompt": [
+          "561",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextGenerate"
+      }
+    },
+    "564": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "566",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "PreviewAny"
+      }
+    },
+    "565": {
+      "class_type": "StringConcatenate",
+      "inputs": {
+        "string_a": [
+          "524",
+          1
+        ],
+        "string_b": [
+          "564",
+          0
+        ],
+        "delimiter": ", "
+      },
+      "_meta": {
+        "title": "Concatenate Text (LoRA Trigger Word)"
+      }
+    },
+    "566": {
+      "class_type": "ComfySwitchNode",
+      "inputs": {
+        "switch": false,
+        "on_false": [
+          "524",
+          2
+        ],
+        "on_true": [
+          "563",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ComfySwitchNode"
+      }
+    },
+    "568": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 4096,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "559",
+          0
+        ],
+        "vae": [
+          "535",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "569": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "568",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "570": {
+      "class_type": "XB_CLIPTextEdit",
+      "inputs": {
+        "text": [
+          "565",
+          0
+        ],
+        "clip": [
+          "549",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_CLIPTextEdit"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "524"
+      },
+      "field": "inputs.prompt"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "524"
+      },
+      "field": "inputs.prompt"
+    },
+    "steps": {
+      "match": {
+        "node": "559"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "559"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "533"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "533"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "krea2_turbo_int8_convrot.safetensors",
+      "path": "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_image_vae.safetensors",
+      "path": "Krea-2\\qwen_image_vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "01-krea2_darkbrush.safetensors",
+      "path": "Krea-2\\01-krea2_darkbrush.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "02-krea2_dotmatrix.safetensors",
+      "path": "Krea-2\\02-krea2_dotmatrix.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "03-krea2_kidsdrawing.safetensors",
+      "path": "Krea-2\\03-krea2_kidsdrawing.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "04-krea2_neondrip.safetensors",
+      "path": "Krea-2\\04-krea2_neondrip.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "05-krea2_rainywindow.safetensors",
+      "path": "Krea-2\\05-krea2_rainywindow.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "06-krea2_retroanime.safetensors",
+      "path": "Krea-2\\06-krea2_retroanime.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "07-krea2_softwatercolor.safetensors",
+      "path": "Krea-2\\07-krea2_softwatercolor.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "08-krea2_sunsetblur.safetensors",
+      "path": "Krea-2\\08-krea2_sunsetblur.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "09-krea2_vintagetarot.safetensors",
+      "path": "Krea-2\\09-krea2_vintagetarot.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "path": "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "分辨率 2048x2048 ≥ 1080p",
+    "叠加 9 个 LoRA"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "524",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "524",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "559",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "559",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "533",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "533",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "524"
+        },
+        "field": "inputs.prompt"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "524"
+        },
+        "field": "inputs.prompt"
+      },
+      "steps": {
+        "match": {
+          "node": "559"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "559"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "533"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "533"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "29",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Krea-2\\01-krea2_darkbrush.safetensors",
+        "Krea-2\\02-krea2_dotmatrix.safetensors",
+        "Krea-2\\03-krea2_kidsdrawing.safetensors",
+        "Krea-2\\04-krea2_neondrip.safetensors",
+        "Krea-2\\05-krea2_rainywindow.safetensors",
+        "Krea-2\\06-krea2_retroanime.safetensors",
+        "Krea-2\\07-krea2_softwatercolor.safetensors",
+        "Krea-2\\08-krea2_sunsetblur.safetensors",
+        "Krea-2\\09-krea2_vintagetarot.safetensors",
+        "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+        "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+        "Krea-2\\qwen_image_vae.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "ComfySwitchNode",
+        "EmptyLatentImage",
+        "KSampler",
+        "LoraLoaderModelOnly",
+        "PreviewAny",
+        "PrimitiveStringMultiline",
+        "SaveImage",
+        "StringConcatenate",
+        "TextGenerate",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CLIPTextEdit",
+        "XB_CanvasLabel",
+        "XB_ImageParamsMasterMini",
+        "XB_K2StyleRouter",
+        "XB_PlaySound",
+        "XB_Sage_BlockSwap",
+        "XB_VAEDecodeTiledImage",
+        "easy anythingIndexSwitch"
+      ]
+    },
+    "cost": {
+      "steps": 8,
+      "total_steps": 8,
+      "width": 2048,
+      "height": 2048,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 9,
+      "has_upscale": false,
+      "node_count": 31,
+      "pixels": 4194304,
+      "resolution": "2048x2048",
+      "megapixels": 4.19,
+      "score": 54
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "分辨率 2048x2048 ≥ 1080p",
+      "叠加 9 个 LoRA"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "krea2",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

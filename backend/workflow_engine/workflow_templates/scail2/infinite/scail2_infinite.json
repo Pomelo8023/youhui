@@ -1,0 +1,1849 @@
+{
+  "name": "scail2_infinite",
+  "description": "scail2 infinite 工作流",
+  "model_id": "scail2",
+  "category": "infinite",
+  "tags": [
+    "scail2",
+    "infinite"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {},
+  "workflow": {
+    "335": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.1\\SCAIL\\wan2.1_14B_SCAIL_2_fp8_scaled.safetensors",
+          "default"
+        ]
+      }
+    },
+    "573": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.1\\wan2.1_SCAIL_2_DPO_lora_bf16.safetensors",
+          1
+        ],
+        "model": [
+          "557",
+          0
+        ]
+      }
+    },
+    "601": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "579",
+          0
+        ]
+      }
+    },
+    "599": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "584",
+          0
+        ]
+      }
+    },
+    "308": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "683",
+          0
+        ]
+      }
+    },
+    "592": {
+      "class_type": "XB_MasterParameter",
+      "inputs": {
+        "_widgets_values": [
+          "Free Mode",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "人数控制"
+      }
+    },
+    "364": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "_widgets_values": [
+          "6673915C218F3179B834F487584AE51C.png",
+          "image"
+        ]
+      }
+    },
+    "574": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "569",
+          0
+        ]
+      }
+    },
+    "579": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "87",
+          0
+        ]
+      }
+    },
+    "595": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "592",
+          0
+        ]
+      }
+    },
+    "321": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "364",
+          0
+        ]
+      }
+    },
+    "315": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "652",
+          2
+        ]
+      }
+    },
+    "366": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "321",
+          0
+        ]
+      }
+    },
+    "327": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "652",
+          0
+        ]
+      }
+    },
+    "303": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "366",
+          0
+        ]
+      }
+    },
+    "324": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "323",
+          0
+        ]
+      }
+    },
+    "318": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "684",
+          0
+        ]
+      }
+    },
+    "600": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "574",
+          0
+        ]
+      }
+    },
+    "323": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "327",
+          0
+        ]
+      }
+    },
+    "85": {
+      "class_type": "SAM3_VideoTrack",
+      "inputs": {
+        "_widgets_values": [
+          0.5,
+          2,
+          1
+        ],
+        "images": [
+          "323",
+          0
+        ],
+        "model": [
+          "600",
+          0
+        ],
+        "conditioning": [
+          "601",
+          0
+        ],
+        "max_objects": [
+          "599",
+          0
+        ]
+      }
+    },
+    "91": {
+      "class_type": "SAM3_VideoTrack",
+      "inputs": {
+        "_widgets_values": [
+          0.5,
+          2,
+          1
+        ],
+        "images": [
+          "585",
+          0
+        ],
+        "model": [
+          "600",
+          0
+        ],
+        "conditioning": [
+          "601",
+          0
+        ],
+        "max_objects": [
+          "599",
+          0
+        ]
+      }
+    },
+    "654": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "686",
+          0
+        ]
+      }
+    },
+    "609": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "104",
+          0
+        ]
+      }
+    },
+    "104": {
+      "class_type": "SCAIL2ColoredMask",
+      "inputs": {
+        "_widgets_values": [
+          "",
+          "left_to_right",
+          true
+        ],
+        "driving_track_data": [
+          "85",
+          0
+        ],
+        "ref_track_data": [
+          "91",
+          0
+        ]
+      }
+    },
+    "657": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "104",
+          1
+        ]
+      }
+    },
+    "656": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "104",
+          0
+        ]
+      }
+    },
+    "610": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "104",
+          1
+        ]
+      }
+    },
+    "358": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "659",
+          0
+        ]
+      }
+    },
+    "659": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "307",
+          0
+        ]
+      }
+    },
+    "658": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "306",
+          0
+        ]
+      }
+    },
+    "644": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "303",
+          0
+        ]
+      }
+    },
+    "645": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "610",
+          0
+        ]
+      }
+    },
+    "646": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "324",
+          0
+        ]
+      }
+    },
+    "647": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "609",
+          0
+        ]
+      }
+    },
+    "334": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "658",
+          0
+        ]
+      }
+    },
+    "643": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "358",
+          0
+        ]
+      }
+    },
+    "642": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "334",
+          0
+        ]
+      }
+    },
+    "639": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "660",
+          0
+        ]
+      }
+    },
+    "584": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "595",
+          0
+        ]
+      }
+    },
+    "655": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "654",
+          0
+        ]
+      }
+    },
+    "564": {
+      "class_type": "PreviewAnimation",
+      "inputs": {
+        "_widgets_values": [
+          16
+        ],
+        "images": [
+          "656",
+          0
+        ],
+        "fps": [
+          "655",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Preview Animation 81x480x848"
+      }
+    },
+    "661": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "663",
+          0
+        ]
+      }
+    },
+    "306": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "315",
+          0
+        ]
+      }
+    },
+    "301": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "308",
+          0
+        ]
+      }
+    },
+    "302": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "318",
+          0
+        ]
+      }
+    },
+    "653": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "685",
+          0
+        ]
+      }
+    },
+    "307": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "654",
+          0
+        ]
+      }
+    },
+    "663": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "640",
+          0
+        ]
+      }
+    },
+    "660": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "666",
+          0
+        ]
+      }
+    },
+    "672": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "666",
+          1
+        ]
+      }
+    },
+    "673": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "672",
+          0
+        ]
+      }
+    },
+    "557": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+          1
+        ],
+        "model": [
+          "335",
+          0
+        ]
+      }
+    },
+    "372": {
+      "class_type": "XB_UNetBlockSwap",
+      "inputs": {
+        "_widgets_values": [
+          40
+        ],
+        "unet_model": [
+          "573",
+          0
+        ]
+      }
+    },
+    "336": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "_widgets_values": [
+          "自定模式 A (机智启动器)"
+        ],
+        "model": [
+          "372",
+          0
+        ]
+      }
+    },
+    "373": {
+      "class_type": "ModelSamplingSD3",
+      "inputs": {
+        "_widgets_values": [
+          5
+        ],
+        "model": [
+          "336",
+          0
+        ]
+      }
+    },
+    "374": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "wan",
+          "default"
+        ]
+      }
+    },
+    "375": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "_widgets_values": [
+          "Wan2.2\\wan_2.1_vae.safetensors"
+        ]
+      }
+    },
+    "376": {
+      "class_type": "CLIPVisionLoader",
+      "inputs": {
+        "_widgets_values": [
+          "clip_vision_h.safetensors"
+        ]
+      }
+    },
+    "569": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "_widgets_values": [
+          "sam3.1_multiplex_fp16.safetensors"
+        ]
+      }
+    },
+    "87": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "person"
+        ],
+        "clip": [
+          "569",
+          1
+        ]
+      }
+    },
+    "585": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "_widgets_values": [
+          "bicubic",
+          512,
+          512,
+          "center"
+        ],
+        "image": [
+          "366",
+          0
+        ],
+        "width": [
+          "308",
+          0
+        ],
+        "height": [
+          "318",
+          0
+        ]
+      }
+    },
+    "566": {
+      "class_type": "PreviewAnimation",
+      "inputs": {
+        "_widgets_values": [
+          16
+        ],
+        "images": [
+          "657",
+          0
+        ],
+        "fps": [
+          "655",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Preview Animation 1x480x848"
+      }
+    },
+    "640": {
+      "class_type": "ImageConcatMulti",
+      "inputs": {
+        "_widgets_values": [
+          4,
+          "down",
+          true,
+          null
+        ],
+        "image_1": [
+          "644",
+          0
+        ],
+        "image_2": [
+          "645",
+          0
+        ],
+        "image_3": [
+          "646",
+          0
+        ],
+        "image_4": [
+          "647",
+          0
+        ]
+      }
+    },
+    "665": {
+      "class_type": "XB_WanSCAIL_ParamBus_New",
+      "inputs": {
+        "_widgets_values": [
+          "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
+          512,
+          896,
+          0,
+          16,
+          1,
+          0,
+          1,
+          false,
+          "强制GPU",
+          320,
+          320,
+          64,
+          584,
+          8,
+          4,
+          1,
+          "euler",
+          "simple",
+          1864,
+          "randomize",
+          "不做任何清理",
+          "lanczos",
+          "center"
+        ],
+        "model": [
+          "681",
+          0
+        ],
+        "clip": [
+          "680",
+          0
+        ],
+        "vae": [
+          "679",
+          0
+        ],
+        "clip_vision": [
+          "682",
+          0
+        ],
+        "global_ref_image": [
+          "303",
+          0
+        ],
+        "reference_image_mask": [
+          "610",
+          0
+        ],
+        "pose_video": [
+          "324",
+          0
+        ],
+        "pose_video_mask": [
+          "609",
+          0
+        ],
+        "width": [
+          "301",
+          0
+        ],
+        "height": [
+          "302",
+          0
+        ],
+        "total_frames": [
+          "653",
+          0
+        ],
+        "fps": [
+          "307",
+          0
+        ]
+      }
+    },
+    "641": {
+      "class_type": "ImageConcatMulti",
+      "inputs": {
+        "_widgets_values": [
+          2,
+          "left",
+          true,
+          null
+        ],
+        "image_1": [
+          "673",
+          0
+        ],
+        "image_2": [
+          "661",
+          0
+        ]
+      }
+    },
+    "638": {
+      "class_type": "VHS_VideoCombine",
+      "inputs": {
+        "_widgets_values": {
+          "frame_rate": 16,
+          "loop_count": 0,
+          "filename_prefix": "视频/WAN2.2/动作迁移/%date:yyyy-MM-dd%/WAN2.2-动作迁移",
+          "format": "video/h264-mp4",
+          "pix_fmt": "yuv420p",
+          "crf": 19,
+          "save_metadata": true,
+          "trim_to_audio": false,
+          "pingpong": false,
+          "save_output": true,
+          "videopreview": {
+            "hidden": false,
+            "paused": false,
+            "params": {
+              "filename": "WAN2.2-动作迁移_00002-audio.mp4",
+              "subfolder": "视频\\WAN2.2\\动作迁移\\2026-06-29",
+              "type": "output",
+              "format": "video/h264-mp4",
+              "frame_rate": 16,
+              "workflow": "WAN2.2-动作迁移_00002.png",
+              "fullpath": "Z:\\ComfyUI_AMD\\ComfyUI\\output\\视频\\WAN2.2\\动作迁移\\2026-06-29\\WAN2.2-动作迁移_00002-audio.mp4"
+            },
+            "muted": false
+          }
+        },
+        "images": [
+          "641",
+          0
+        ],
+        "audio": [
+          "642",
+          0
+        ],
+        "frame_rate": [
+          "643",
+          0
+        ]
+      }
+    },
+    "666": {
+      "class_type": "XB_WanSCAIL_RelayNode_New",
+      "inputs": {
+        "_widgets_values": [
+          33,
+          "",
+          5,
+          10,
+          "285"
+        ],
+        "wan_scail_bus": [
+          "665",
+          0
+        ]
+      }
+    },
+    "377": {
+      "class_type": "XB_VideoParamsMaster",
+      "inputs": {
+        "_widgets_values": [
+          "9:16",
+          "视频时长: 5.00 秒",
+          656,
+          1168,
+          81,
+          16,
+          16
+        ]
+      }
+    },
+    "652": {
+      "class_type": "XB_VideoLoader",
+      "inputs": {
+        "_widgets_values": [
+          "发现更多精彩视频 - 抖音搜索(31).mp4",
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          "Wan",
+          "image",
+          {
+            "hidden": false,
+            "paused": false,
+            "params": {
+              "filename": "发现更多精彩视频 - 抖音搜索(31).mp4",
+              "type": "input",
+              "format": "video/mp4",
+              "custom_width": 656,
+              "custom_height": 1168,
+              "frame_load_cap": 656,
+              "force_rate": 16,
+              "skip_first_frames": 0,
+              "select_every_nth": 1
+            },
+            "muted": false
+          }
+        ],
+        "custom_width": [
+          "377",
+          0
+        ],
+        "custom_height": [
+          "377",
+          1
+        ],
+        "frame_load_cap": [
+          "377",
+          2
+        ],
+        "force_rate": [
+          "377",
+          4
+        ]
+      }
+    },
+    "379": {
+      "class_type": "VHS_VideoCombine",
+      "inputs": {
+        "_widgets_values": {
+          "frame_rate": 16,
+          "loop_count": 0,
+          "filename_prefix": "视频/WAN2.2/动作迁移/%date:yyyy-MM-dd%/WAN2.2-动作迁移",
+          "format": "video/h264-mp4",
+          "pix_fmt": "yuv420p",
+          "crf": 19,
+          "save_metadata": true,
+          "trim_to_audio": false,
+          "pingpong": false,
+          "save_output": true,
+          "videopreview": {
+            "hidden": false,
+            "paused": false,
+            "params": {
+              "filename": "WAN2.2-动作迁移_00001-audio.mp4",
+              "subfolder": "视频\\WAN2.2\\动作迁移\\2026-06-29",
+              "type": "output",
+              "format": "video/h264-mp4",
+              "frame_rate": 16,
+              "workflow": "WAN2.2-动作迁移_00001.png",
+              "fullpath": "Z:\\ComfyUI_AMD\\ComfyUI\\output\\视频\\WAN2.2\\动作迁移\\2026-06-29\\WAN2.2-动作迁移_00001-audio.mp4"
+            },
+            "muted": false
+          }
+        },
+        "images": [
+          "666",
+          1
+        ],
+        "audio": [
+          "334",
+          0
+        ],
+        "frame_rate": [
+          "358",
+          0
+        ]
+      }
+    },
+    "383": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {},
+      "_meta": {
+        "title": "Wan2.1 Scail-2 无限时长工作流"
+      }
+    },
+    "382": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {},
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "612": {
+      "class_type": "MarkdownNote",
+      "inputs": {
+        "_widgets_values": [
+          "#  Scail-2编码节点\n\n## 替换模式❌动画模式\n## 保留图片背景=动作迁移\n## 替换模式✅\n## 保留视频背景=人物替换"
+        ]
+      },
+      "_meta": {
+        "title": "工作流说明书"
+      }
+    },
+    "681": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "675",
+          0
+        ]
+      }
+    },
+    "679": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "677",
+          0
+        ]
+      }
+    },
+    "675": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "373",
+          0
+        ]
+      }
+    },
+    "676": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "374",
+          0
+        ]
+      }
+    },
+    "680": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "676",
+          0
+        ]
+      }
+    },
+    "677": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "375",
+          0
+        ]
+      }
+    },
+    "678": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "376",
+          0
+        ]
+      }
+    },
+    "682": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "678",
+          0
+        ]
+      }
+    },
+    "684": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "377",
+          1
+        ]
+      }
+    },
+    "685": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "377",
+          2
+        ]
+      }
+    },
+    "686": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "377",
+          4
+        ]
+      }
+    },
+    "683": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "377",
+          0
+        ]
+      }
+    }
+  },
+  "param_mapping": {
+    "unetloader_unet_name": {
+      "node_id": "335",
+      "node_type": "UNETLoader",
+      "field": "unet_name",
+      "label": "UNet模型",
+      "default": "Wan2.1\\SCAIL\\wan2.1_14B_SCAIL_2_fp8_scaled.safetensors"
+    },
+    "unetloader_weight_dtype": {
+      "node_id": "335",
+      "node_type": "UNETLoader",
+      "field": "weight_dtype",
+      "label": "精度",
+      "default": "default"
+    },
+    "loraloadermodelonly_lora_name": {
+      "node_id": "573",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "lora_name",
+      "label": "LoRA模型",
+      "default": "Wan2.1\\wan2.1_SCAIL_2_DPO_lora_bf16.safetensors"
+    },
+    "loraloadermodelonly_strength_model": {
+      "node_id": "573",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "strength_model",
+      "label": "模型强度",
+      "default": 1
+    },
+    "loadimage_image": {
+      "node_id": "364",
+      "node_type": "LoadImage",
+      "field": "image",
+      "label": "图片",
+      "default": "6673915C218F3179B834F487584AE51C.png"
+    },
+    "loadimage_upload": {
+      "node_id": "364",
+      "node_type": "LoadImage",
+      "field": "upload",
+      "label": "upload",
+      "default": "image"
+    },
+    "loraloadermodelonly_557_lora_name": {
+      "node_id": "557",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "lora_name",
+      "label": "LoRA模型",
+      "default": "Wan2.2\\lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors"
+    },
+    "loraloadermodelonly_557_strength_model": {
+      "node_id": "557",
+      "node_type": "LoraLoaderModelOnly",
+      "field": "strength_model",
+      "label": "模型强度",
+      "default": 1
+    },
+    "cliploader_clip_name": {
+      "node_id": "374",
+      "node_type": "CLIPLoader",
+      "field": "clip_name",
+      "label": "CLIP模型",
+      "default": "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+    },
+    "cliploader_type": {
+      "node_id": "374",
+      "node_type": "CLIPLoader",
+      "field": "type",
+      "label": "类型",
+      "default": "wan"
+    },
+    "vaeloader_vae_name": {
+      "node_id": "375",
+      "node_type": "VAELoader",
+      "field": "vae_name",
+      "label": "VAE模型",
+      "default": "Wan2.2\\wan_2.1_vae.safetensors"
+    },
+    "checkpointloadersimple_ckpt_name": {
+      "node_id": "569",
+      "node_type": "CheckpointLoaderSimple",
+      "field": "ckpt_name",
+      "label": "Checkpoint",
+      "default": "sam3.1_multiplex_fp16.safetensors"
+    },
+    "cliptextencode_text": {
+      "node_id": "87",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "person"
+    },
+    "imagescale_upscale_method": {
+      "node_id": "585",
+      "node_type": "ImageScale",
+      "field": "upscale_method",
+      "label": "放大方法",
+      "default": "bicubic"
+    },
+    "imagescale_width": {
+      "node_id": "585",
+      "node_type": "ImageScale",
+      "field": "width",
+      "label": "宽度",
+      "default": 512
+    },
+    "imagescale_height": {
+      "node_id": "585",
+      "node_type": "ImageScale",
+      "field": "height",
+      "label": "高度",
+      "default": 512
+    },
+    "imagescale_crop": {
+      "node_id": "585",
+      "node_type": "ImageScale",
+      "field": "crop",
+      "label": "裁剪",
+      "default": "center"
+    },
+    "vhs_videocombine_frame_rate": {
+      "node_id": "638",
+      "node_type": "VHS_VideoCombine",
+      "field": "frame_rate",
+      "label": "帧率",
+      "default": 16
+    },
+    "vhs_videocombine_loop_count": {
+      "node_id": "638",
+      "node_type": "VHS_VideoCombine",
+      "field": "loop_count",
+      "label": "循环次数",
+      "default": 0
+    },
+    "vhs_videocombine_filename_prefix": {
+      "node_id": "638",
+      "node_type": "VHS_VideoCombine",
+      "field": "filename_prefix",
+      "label": "文件名前缀",
+      "default": "视频/WAN2.2/动作迁移/%date:yyyy-MM-dd%/WAN2.2-动作迁移"
+    },
+    "vhs_videocombine_format": {
+      "node_id": "638",
+      "node_type": "VHS_VideoCombine",
+      "field": "format",
+      "label": "输出格式",
+      "default": "video/h264-mp4"
+    },
+    "vhs_videocombine_pix_fmt": {
+      "node_id": "638",
+      "node_type": "VHS_VideoCombine",
+      "field": "pix_fmt",
+      "label": "像素格式",
+      "default": "yuv420p"
+    },
+    "vhs_videocombine_crf": {
+      "node_id": "638",
+      "node_type": "VHS_VideoCombine",
+      "field": "crf",
+      "label": "CRF质量",
+      "default": 19
+    },
+    "vhs_videocombine_379_frame_rate": {
+      "node_id": "379",
+      "node_type": "VHS_VideoCombine",
+      "field": "frame_rate",
+      "label": "帧率",
+      "default": 16
+    },
+    "vhs_videocombine_379_loop_count": {
+      "node_id": "379",
+      "node_type": "VHS_VideoCombine",
+      "field": "loop_count",
+      "label": "循环次数",
+      "default": 0
+    },
+    "vhs_videocombine_379_filename_prefix": {
+      "node_id": "379",
+      "node_type": "VHS_VideoCombine",
+      "field": "filename_prefix",
+      "label": "文件名前缀",
+      "default": "视频/WAN2.2/动作迁移/%date:yyyy-MM-dd%/WAN2.2-动作迁移"
+    },
+    "vhs_videocombine_379_format": {
+      "node_id": "379",
+      "node_type": "VHS_VideoCombine",
+      "field": "format",
+      "label": "输出格式",
+      "default": "video/h264-mp4"
+    },
+    "vhs_videocombine_379_pix_fmt": {
+      "node_id": "379",
+      "node_type": "VHS_VideoCombine",
+      "field": "pix_fmt",
+      "label": "像素格式",
+      "default": "yuv420p"
+    },
+    "vhs_videocombine_379_crf": {
+      "node_id": "379",
+      "node_type": "VHS_VideoCombine",
+      "field": "crf",
+      "label": "CRF质量",
+      "default": 19
+    },
+    "prompt": {
+      "match": {
+        "node": "87"
+      },
+      "field": "inputs.text"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "364"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "VHS_VideoCombine"
+    },
+    "field": "outputs.images"
+  },
+  "required_models": [],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [
+      "节点 592(XB_MasterParameter) 的 _widgets_values 指向不存在的节点 Free Mode"
+    ],
+    "warnings": [
+      "节点 592(XB_MasterParameter) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 85(SAM3_VideoTrack) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 91(SAM3_VideoTrack) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 104(SCAIL2ColoredMask) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 564(PreviewAnimation) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 372(XB_UNetBlockSwap) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 336(XB_SageAttentionAccelerator) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 376(CLIPVisionLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 566(PreviewAnimation) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 640(ImageConcatMulti) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 665(XB_WanSCAIL_ParamBus_New) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 641(ImageConcatMulti) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 666(XB_WanSCAIL_RelayNode_New) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 377(XB_VideoParamsMaster) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 652(XB_VideoLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 612(MarkdownNote) 使用位置式控件，但没有内置映射表，保持原样"
+    ],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "87",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "364",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "unetloader_unet_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "unet_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_weight_dtype",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "weight_dtype"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_lora_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "lora_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_strength_model",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "strength_model"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loadimage_image",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "image"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loadimage_upload",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "upload"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_557_lora_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "lora_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "loraloadermodelonly_557_strength_model",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "strength_model"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliploader_clip_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "clip_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliploader_type",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "type"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vaeloader_vae_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "vae_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "checkpointloadersimple_ckpt_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "ckpt_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliptextencode_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "imagescale_upscale_method",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "upscale_method"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "imagescale_width",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "width"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "imagescale_height",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "height"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "imagescale_crop",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "crop"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_frame_rate",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "frame_rate"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_loop_count",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "loop_count"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_filename_prefix",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "filename_prefix"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_format",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "format"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_pix_fmt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "pix_fmt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_crf",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "crf"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_379_frame_rate",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "frame_rate"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_379_loop_count",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "loop_count"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_379_filename_prefix",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "filename_prefix"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_379_format",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "format"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_379_pix_fmt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "pix_fmt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_379_crf",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "crf"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "87"
+        },
+        "field": "inputs.text"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "364"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "379",
+        "class_type": "VHS_VideoCombine",
+        "priority": 0
+      },
+      {
+        "type": "video",
+        "node": "638",
+        "class_type": "VHS_VideoCombine",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "VHS_VideoCombine"
+      },
+      "field": "outputs.images"
+    },
+    "requirements": {
+      "models": [
+        "Wan2.1\\SCAIL\\wan2.1_14B_SCAIL_2_fp8_scaled.safetensors",
+        "Wan2.1\\wan2.1_SCAIL_2_DPO_lora_bf16.safetensors",
+        "Wan2.2\\lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+        "Wan2.2\\umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "Wan2.2\\wan_2.1_vae.safetensors",
+        "sam3.1_multiplex_fp16.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "CLIPVisionLoader",
+        "CheckpointLoaderSimple",
+        "ImageConcatMulti",
+        "ImageScale",
+        "LoadImage",
+        "LoraLoaderModelOnly",
+        "MarkdownNote",
+        "ModelSamplingSD3",
+        "PreviewAnimation",
+        "Reroute",
+        "SAM3_VideoTrack",
+        "SCAIL2ColoredMask",
+        "UNETLoader",
+        "VAELoader",
+        "VHS_VideoCombine",
+        "XB_CanvasLabel",
+        "XB_MasterParameter",
+        "XB_SageAttentionAccelerator",
+        "XB_UNetBlockSwap",
+        "XB_VideoLoader",
+        "XB_VideoParamsMaster",
+        "XB_WanSCAIL_ParamBus_New",
+        "XB_WanSCAIL_RelayNode_New"
+      ]
+    },
+    "cost": {
+      "sampler_count": 0,
+      "two_pass": false,
+      "lora_count": 2,
+      "has_upscale": true,
+      "node_count": 85,
+      "score": 18
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "scail2",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

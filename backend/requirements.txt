@@ -1,0 +1,41 @@
+# 柚绘 - Python依赖
+# 版本按 2026-10 实测可运行环境锁定（fastapi 0.141.x / python 3.12+）
+# 安装: pip install -r requirements.txt
+
+# 后端核心框架
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pydantic==2.13.5
+python-multipart==0.0.32
+
+# 限流
+slowapi==0.1.10
+
+# HTTP客户端
+httpx==0.28.1
+requests==2.34.2
+
+# 数据处理
+numpy==2.5.3
+pillow==13.0.0
+
+# 系统指标采集（/health 的 CPU/内存/GPU 数据）
+psutil==6.1.0
+
+# 数据库（标准库sqlite3，无需额外安装）
+
+# 工具库
+python-dotenv==1.2.4
+pyyaml==6.0.3
+tenacity==9.1.4
+segno>=1.6.0          # /connect-qr 生成手机配对二维码
+edge-tts>=7.0.0       # 本地配音（modules/tts/synth.py 运行时导入）
+
+# 视频处理（配音/抽帧/合成会用到）
+opencv-python>=4.8.0
+# 可选加速：decord 在 PyPI 仅提供旧版 Python 预编译包（Python 3.12 无 wheel，强制安装会卡在源码编译）；
+# 不装时 backend/adapters/cloud_client.py 的 except ImportError 分支会自动回退到 OpenCV 抽帧。
+# 若你的 Python 版本已有匹配 wheel，可手动取消注释安装：
+# decord>=0.6.0
+
+# 开发依赖见 requirements-dev.txt

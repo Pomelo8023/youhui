@@ -1,0 +1,166 @@
+{
+  "name": "AnimateDiff Lightning 图生视频（CPU 轻量）",
+  "display_name": "AnimateDiff Lightning (本地极速)",
+  "description": "轻量图生视频：把输入的首帧/参考图缩放为 256x256 后作为起始帧，用 DreamShaper 8 + AnimateDiff-Lightning 2-step 运动模型生成 5 秒 8fps 视频（denoise 0.8）。可在低配 CPU 上测试运镜与动作，画质有限。",
+  "model_id": "animatediff-lightning",
+  "category": "video",
+  "tags": ["video", "i2v", "cpu", "lightweight", "animatediff", "lightning"],
+  "version": "1.0.0",
+  "source": "youhui",
+  "purpose": "图生视频",
+  "tier": "fast",
+  "optimal_params": {
+    "width": 256,
+    "height": 256,
+    "frames": 40,
+    "fps": 8,
+    "steps": 3,
+    "cfg": 1.0,
+    "denoise": 0.8,
+    "sampler": "euler",
+    "scheduler": "sgm_uniform"
+  },
+  "workflow": {
+    "1": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {"ckpt_name": "DreamShaper_8_pruned.safetensors"},
+      "_meta": {"title": "底模 DreamShaper 8"}
+    },
+    "2": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {"text": "a young woman smiling gently, cinematic portrait, subtle natural motion", "clip": ["1", 1]},
+      "_meta": {"title": "Positive Prompt"}
+    },
+    "3": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {"text": "blurry, low quality, deformed, extra limbs, watermark, text", "clip": ["1", 1]},
+      "_meta": {"title": "Negative Prompt"}
+    },
+    "10": {
+      "class_type": "LoadImage",
+      "inputs": {"image": "example.png"},
+      "_meta": {"title": "First Frame"}
+    },
+    "13": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": ["10", 0],
+        "upscale_method": "bilinear",
+        "width": 256,
+        "height": 256,
+        "crop": "center"
+      },
+      "_meta": {"title": "Resize To 256"}
+    },
+    "11": {
+      "class_type": "VAEEncode",
+      "inputs": {"pixels": ["13", 0], "vae": ["1", 2]},
+      "_meta": {"title": "Encode First Frame"}
+    },
+    "12": {
+      "class_type": "RepeatLatentBatch",
+      "inputs": {"samples": ["11", 0], "amount": 40},
+      "_meta": {"title": "Repeat Latent To Frames"}
+    },
+    "5x": {
+      "class_type": "ADE_AnimateDiffUniformContextOptions",
+      "inputs": {
+        "context_length": 16,
+        "context_stride": 1,
+        "context_overlap": 4,
+        "context_schedule": "uniform",
+        "closed_loop": false
+      },
+      "_meta": {"title": "AnimateDiff Context Options"}
+    },
+    "5": {
+      "class_type": "ADE_AnimateDiffLoaderGen1",
+      "inputs": {
+        "model": ["1", 0],
+        "model_name": "animatediff_lightning_2step_comfyui.safetensors",
+        "beta_schedule": "sqrt_linear (AnimateDiff)",
+        "context_options": ["5x", 0]
+      },
+      "_meta": {"title": "AnimateDiff Lightning 2-step"}
+    },
+    "6": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 123456,
+        "steps": 3,
+        "cfg": 1.0,
+        "sampler_name": "euler",
+        "scheduler": "sgm_uniform",
+        "denoise": 0.8,
+        "model": ["5", 0],
+        "positive": ["2", 0],
+        "negative": ["3", 0],
+        "latent_image": ["12", 0]
+      },
+      "_meta": {"title": "Lightning Sampler 3-step"}
+    },
+    "7": {
+      "class_type": "VAEDecode",
+      "inputs": {"samples": ["6", 0], "vae": ["1", 2]},
+      "_meta": {"title": "VAE Decode"}
+    },
+    "8": {
+      "class_type": "CreateVideo",
+      "inputs": {"images": ["7", 0], "fps": 8.0},
+      "_meta": {"title": "Create Video 8fps"}
+    },
+    "9": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": ["8", 0],
+        "filename_prefix": "youhui/animatediff_lightning_i2v",
+        "format": "mp4",
+        "codec": "h264"
+      },
+      "_meta": {"title": "Save Video"}
+    }
+  },
+  "param_mapping": {
+    "prompt": {"match": {"node": "2", "type": "CLIPTextEncode"}, "field": "inputs.text"},
+    "seed": {"match": {"node": "6", "type": "KSampler"}, "field": "inputs.seed"},
+    "length": {"match": {"node": "12", "type": "RepeatLatentBatch"}, "field": "inputs.amount"},
+    "first_frame_image": {"match": {"node": "10", "type": "LoadImage"}, "field": "inputs.image"}
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {"type": "SaveVideo"}
+  },
+  "io": {
+    "prompt": true,
+    "negative_prompt": false,
+    "seed": true,
+    "steps": false,
+    "size": false,
+    "frames": true,
+    "duration": true,
+    "fps": 8,
+    "min_frames": 24,
+    "ref_images": 9,
+    "first_frame": true,
+    "last_frame": false,
+    "media": "frame_pair",
+    "output": "video",
+    "requires_input": false
+  },
+  "required_models": [
+    {
+      "name": "DreamShaper_8_pruned.safetensors",
+      "path": "checkpoints/DreamShaper_8_pruned.safetensors",
+      "comfyui_dir": "checkpoints",
+      "node_type": "CheckpointLoaderSimple",
+      "source": "huggingface/Lykon/DreamShaper"
+    },
+    {
+      "name": "animatediff_lightning_2step_comfyui.safetensors",
+      "path": "animatediff_models/animatediff_lightning_2step_comfyui.safetensors",
+      "comfyui_dir": "animatediff_models",
+      "node_type": "ADE_AnimateDiffLoaderGen1",
+      "source": "ModelScope/AnimateDiff-Lightning"
+    }
+  ]
+}

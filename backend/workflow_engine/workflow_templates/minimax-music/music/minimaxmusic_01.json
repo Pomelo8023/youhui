@@ -1,0 +1,409 @@
+{
+  "name": "minimaxmusic_01",
+  "description": "01-MiniMax-Music 歌曲创作（单人）",
+  "model_id": "minimax-music",
+  "category": "music",
+  "tags": [
+    "MiniMax-Music",
+    "minimax-music"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 01-MiniMax-Music 歌曲创作（单人）",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/minimaxmusic_01.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "103": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "102": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "MiniMax-Music 3 歌曲创作（单人）"
+      }
+    },
+    "108": {
+      "class_type": "SaveAudioAdvanced",
+      "inputs": {
+        "filename_prefix": "音乐/MiniMax-Music/MiniMax-Music-单人",
+        "format": "mp3",
+        "format.quality": "V0",
+        "audio": [
+          "157",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveAudioAdvanced"
+      }
+    },
+    "86": {
+      "class_type": "JZL_MiniMaxMusicLyricsEditor",
+      "inputs": {
+        "➕ 添加元素": null,
+        "lyrics_text": "[Intro]\n嗯…爱你爱你…\n喔…难忘难忘…\n\n[Verse]\n粉墨登场\n你的面具对我而言不太漂亮\n不经意间\n从你字里行间我看到一生苦寻的向往\n经历多少从不用刻意回想\n你的点滴足够我终身难忘\n\n[Instrumental]\n\n[Verse]\n爱你如登山\n回望来时路心生无尽力量\n可是这山巅尽头啊\n它在何方\n你说纠结的开始是无奈\n我怕看透的结局是不爱\n\n[Chorus]\n嗯……爱你如登山\n（慢慢来，慢慢来）\n喔……回望来时路心生无尽力量\n（再回望，再攀登）\n\n[Instrumental]\n\n[Bridge]\n可是这山巅尽头啊它在何方……\n你说纠结的开始是无奈……\n我怕看透的结局是不爱……\n\n[Chorus]\n嗯……爱你如登山\n（慢慢来，慢慢来）\n喔……回望来时路心生无尽力量\n（再回望，再攀登）\n\n[Instrumental]\n\n[Outro]\n嗯……\n（步步攀登）\n"
+      },
+      "_meta": {
+        "title": "JZL_MiniMaxMusicLyricsEditor"
+      }
+    },
+    "101": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "153",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "预览歌曲风格设定"
+      }
+    },
+    "153": {
+      "class_type": "JZL_MiniMaxMusicCaption",
+      "inputs": {
+        "配方": "🎤 华语流行金曲 / Mandopop Ballad",
+        "音乐风格": "[官方] 华语流行 / Mandopop",
+        "风格融合": "不指定 / Unspecified",
+        "速度": "慢速 60-75 / Slow 60-75 BPM",
+        "调式": "大调 / Major",
+        "调号": "F / F",
+        "拍号": "4/4",
+        "情绪氛围": "温暖 / Warm",
+        "情绪演变": "起承转合 / Rise-Fall-Rise",
+        "使用场景": "深夜耳机 / Late-night Headphones",
+        "段落结构": "标准流行 / Standard Pop",
+        "主奏乐器": "钢琴 / Piano",
+        "辅助乐器": "弦乐组 / Strings",
+        "制作质感": "干净数字 / Clean Digital",
+        "人声配置": "女声 / Female Vocal",
+        "合唱团": "无 / None",
+        "声部音区": "女中音 / Mezzo-Soprano",
+        "人声音色": "纯净 / Pure Clean",
+        "人声唱法": "流行/通俗 / Pop Vocal",
+        "和声伴唱": "双声部和声 / Double-Tracked Harmonies",
+        "人声效果": "暖混响 / Warm Reverb",
+        "自定义补充": ""
+      },
+      "_meta": {
+        "title": "JZL_MiniMaxMusicCaption"
+      }
+    },
+    "154": {
+      "class_type": "SeedNode",
+      "inputs": {
+        "seed": 662496195728589
+      },
+      "_meta": {
+        "title": "SeedNode"
+      }
+    },
+    "156": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax-Music\\minimax_music3_dav.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "157": {
+      "class_type": "VAEDecodeAudioTiled",
+      "inputs": {
+        "tile_size": 1536,
+        "overlap": 64,
+        "samples": [
+          "160",
+          0
+        ],
+        "vae": [
+          "156",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecodeAudioTiled"
+      }
+    },
+    "158": {
+      "class_type": "MiniMaxMusic3TextEncode",
+      "inputs": {
+        "caption": [
+          "153",
+          0
+        ],
+        "lyrics": [
+          "86",
+          0
+        ],
+        "seed": [
+          "154",
+          0
+        ],
+        "max_duration": 120,
+        "cfg_scale": 1.7,
+        "top_k": 50,
+        "clip": [
+          "161",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "MiniMaxMusic3TextEncode"
+      }
+    },
+    "159": {
+      "class_type": "EmptyMiniMaxMusic3LatentAudio",
+      "inputs": {
+        "seconds": [
+          "158",
+          1
+        ],
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "EmptyMiniMaxMusic3LatentAudio"
+      }
+    },
+    "160": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": [
+          "154",
+          0
+        ],
+        "steps": 30,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "163",
+          0
+        ],
+        "positive": [
+          "158",
+          0
+        ],
+        "negative": [
+          "162",
+          0
+        ],
+        "latent_image": [
+          "159",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "161": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "MiniMax-Music\\minimax_music3_text_encoder_pruned_bf16.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "162": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "158",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "163": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "MiniMax-Music\\minimax_music3_dit_fp16.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    }
+  },
+  "param_mapping": {
+    "steps": {
+      "match": {
+        "node": "160"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "154"
+      },
+      "field": "inputs.seed"
+    }
+  },
+  "output_mapping": {
+    "type": "audio",
+    "match": {
+      "type": "SaveAudioAdvanced"
+    }
+  },
+  "required_models": [
+    {
+      "name": "minimax_music3_dav.safetensors",
+      "path": "MiniMax-Music\\minimax_music3_dav.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "minimax_music3_text_encoder_pruned_bf16.safetensors",
+      "path": "MiniMax-Music\\minimax_music3_text_encoder_pruned_bf16.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "minimax_music3_dit_fp16.safetensors",
+      "path": "MiniMax-Music\\minimax_music3_dit_fp16.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 30 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "160",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "154",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "160"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "154"
+        },
+        "field": "inputs.seed"
+      }
+    },
+    "outputs": [
+      {
+        "type": "audio",
+        "node": "108",
+        "class_type": "SaveAudioAdvanced",
+        "priority": 2
+      }
+    ],
+    "output_mapping": {
+      "type": "audio",
+      "match": {
+        "type": "SaveAudioAdvanced"
+      }
+    },
+    "requirements": {
+      "models": [
+        "MiniMax-Music\\minimax_music3_dav.safetensors",
+        "MiniMax-Music\\minimax_music3_dit_fp16.safetensors",
+        "MiniMax-Music\\minimax_music3_text_encoder_pruned_bf16.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "ConditioningZeroOut",
+        "EmptyMiniMaxMusic3LatentAudio",
+        "JZL_MiniMaxMusicCaption",
+        "JZL_MiniMaxMusicLyricsEditor",
+        "KSampler",
+        "MiniMaxMusic3TextEncode",
+        "PreviewAny",
+        "SaveAudioAdvanced",
+        "SeedNode",
+        "UNETLoader",
+        "VAEDecodeAudioTiled",
+        "VAELoader",
+        "XB_CanvasLabel"
+      ]
+    },
+    "cost": {
+      "steps": 30,
+      "total_steps": 30,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 15,
+      "score": 35
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "总步数 30 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "minimax-music",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

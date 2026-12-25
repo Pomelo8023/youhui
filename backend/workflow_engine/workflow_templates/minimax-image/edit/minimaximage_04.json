@@ -1,0 +1,619 @@
+{
+  "name": "minimaximage_04",
+  "description": "04-MiniMax-H3-image 多图编辑",
+  "model_id": "minimax-image",
+  "category": "edit",
+  "tags": [
+    "MiniMax-image",
+    "minimax-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 04-MiniMax-H3-image 多图编辑",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/minimaximage_04.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "45": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "du_q90_hm.jpg"
+      },
+      "_meta": {
+        "title": "加载图像1"
+      }
+    },
+    "62": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_a": [
+          "82",
+          0
+        ],
+        "image_b": [
+          "85",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "69": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "MiniMax-H3-Image 多图编辑"
+      }
+    },
+    "70": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "72": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "du_q90_hm.jpg"
+      },
+      "_meta": {
+        "title": "加载图像4"
+      }
+    },
+    "73": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "0 (1).png"
+      },
+      "_meta": {
+        "title": "加载图像2"
+      }
+    },
+    "74": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "du_q90_hm.jpg"
+      },
+      "_meta": {
+        "title": "加载图像3"
+      }
+    },
+    "75": {
+      "class_type": "XB_DisableNodes",
+      "inputs": {
+        "xb_toggle_panel": ""
+      },
+      "_meta": {
+        "title": "XB_DisableNodes"
+      }
+    },
+    "76": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "MiniMax-image\\minimax_h3_image_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "77": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "MiniMax-H3\\qwen3vl_32b_minimax_h3_int4_convrot.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "78": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax-image\\minimax_h3_image_vae_fp16.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "79": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "76",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "80": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "86",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "81": {
+      "class_type": "GetImageSize",
+      "inputs": {
+        "image": [
+          "82",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "GetImageSize"
+      }
+    },
+    "82": {
+      "class_type": "XB_ImageScalePixels",
+      "inputs": {
+        "upscale_method": "lanczos",
+        "megapixels": 1,
+        "resolution_step": 32,
+        "image1": [
+          "45",
+          0
+        ],
+        "image2": [
+          "73",
+          0
+        ],
+        "image3": [
+          "74",
+          0
+        ],
+        "image4": [
+          "72",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_ImageScalePixels"
+      }
+    },
+    "83": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 672914747322957,
+        "steps": 6,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "79",
+          0
+        ],
+        "positive": [
+          "86",
+          0
+        ],
+        "negative": [
+          "80",
+          0
+        ],
+        "latent_image": [
+          "86",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "84": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 4096,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "83",
+          0
+        ],
+        "vae": [
+          "78",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "85": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/MiniMax-H3/minimax_h3_image_edit",
+        "images": [
+          "84",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "86": {
+      "class_type": "MiniMaxH3ImageConditioning",
+      "inputs": {
+        "prompt": "让图1的人物背着图2的人物在雪地上行走",
+        "width": [
+          "81",
+          0
+        ],
+        "height": [
+          "81",
+          1
+        ],
+        "clip": [
+          "77",
+          0
+        ],
+        "vae": [
+          "78",
+          0
+        ],
+        "images.image_0": [
+          "82",
+          0
+        ],
+        "images.image_1": [
+          "82",
+          1
+        ],
+        "images.image_2": [
+          "82",
+          2
+        ],
+        "images.image_3": [
+          "82",
+          3
+        ]
+      },
+      "_meta": {
+        "title": "MiniMaxH3ImageConditioning"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "86"
+      },
+      "field": "inputs.prompt"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "86"
+      },
+      "field": "inputs.prompt"
+    },
+    "steps": {
+      "match": {
+        "node": "83"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "83"
+      },
+      "field": "inputs.seed"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "45"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    },
+    "ref_image_2": {
+      "match": {
+        "node": "72"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    },
+    "ref_image_3": {
+      "match": {
+        "node": "73"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    },
+    "ref_image_4": {
+      "match": {
+        "node": "74"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "path": "MiniMax-image\\minimax_h3_image_pruned_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_32b_minimax_h3_int4_convrot.safetensors",
+      "path": "MiniMax-H3\\qwen3vl_32b_minimax_h3_int4_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "minimax_h3_image_vae_fp16.safetensors",
+      "path": "MiniMax-image\\minimax_h3_image_vae_fp16.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "86",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "86",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "83",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "83",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "45",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_2",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "72",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_3",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "73",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_4",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "74",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "86"
+        },
+        "field": "inputs.prompt"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "86"
+        },
+        "field": "inputs.prompt"
+      },
+      "steps": {
+        "match": {
+          "node": "83"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "83"
+        },
+        "field": "inputs.seed"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "45"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_2": {
+        "match": {
+          "node": "72"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_3": {
+        "match": {
+          "node": "73"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_4": {
+        "match": {
+          "node": "74"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "85",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "MiniMax-H3\\qwen3vl_32b_minimax_h3_int4_convrot.safetensors",
+        "MiniMax-image\\minimax_h3_image_pruned_int8_convrot.safetensors",
+        "MiniMax-image\\minimax_h3_image_vae_fp16.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "ConditioningZeroOut",
+        "GetImageSize",
+        "ImageCompare",
+        "KSampler",
+        "LoadImage",
+        "MiniMaxH3ImageConditioning",
+        "SaveImage",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_DisableNodes",
+        "XB_ImageScalePixels",
+        "XB_SageAttentionAccelerator",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 6,
+      "total_steps": 6,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": true,
+      "node_count": 19,
+      "score": 19
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "minimax-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

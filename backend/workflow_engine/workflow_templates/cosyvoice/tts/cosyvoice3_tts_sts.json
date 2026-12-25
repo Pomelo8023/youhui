@@ -1,0 +1,762 @@
+{
+  "name": "cosyvoice3_tts_sts",
+  "description": "cosyvoice tts 工作流",
+  "model_id": "cosyvoice",
+  "category": "tts",
+  "tags": [
+    "cosyvoice",
+    "tts"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {},
+  "workflow": {
+    "104": {
+      "class_type": "XB_AudioSlicerV2",
+      "inputs": {
+        "_widgets_values": [
+          "大当家试听.wav",
+          25,
+          0,
+          2.4,
+          "说得好像您带我以来我考好过几次一样.WAV",
+          0,
+          3,
+          25,
+          "161 帧 (6.40s)",
+          "image",
+          "image",
+          ""
+        ]
+      }
+    },
+    "102": {
+      "class_type": "XB_CosyVoice3_Dialog",
+      "inputs": {
+        "_widgets_values": [
+          "SPEAKER A:没错，我就是机智罗，找我做什么？\nSPEAKER B:我是你的粉丝。哇塞,哥哥你好帅啊！！！\nSPEAKER A:没办法，哥哥我洗头用飘柔的！\nSPEAKER B:我要给你生猴子，可不可以嘛？好不好嘛？\nSPEAKER A:你到底在干什么？我真的受够了！当然不可以！\nSPEAKER B:你这样子人家会伤心的啦！好不好嘛...好不好嘛！",
+          1.1,
+          2077970720,
+          "randomize"
+        ],
+        "model": [
+          "105",
+          0
+        ],
+        "speaker_A_Audio": [
+          "104",
+          3
+        ],
+        "speaker_B_Audio": [
+          "104",
+          5
+        ]
+      }
+    },
+    "103": {
+      "class_type": "SaveAudioMP3",
+      "inputs": {
+        "_widgets_values": [
+          "音频/文字转音频",
+          "V0"
+        ],
+        "audio": [
+          "102",
+          0
+        ]
+      }
+    },
+    "108": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          1,
+          "notify.mp3"
+        ],
+        "any": [
+          "102",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "105": {
+      "class_type": "XB_CosyVoice3_ModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Fun-CosyVoice3-0.5B",
+          "HuggingFace",
+          "auto",
+          false,
+          false
+        ]
+      }
+    },
+    "120": {
+      "class_type": "XB_AudioSlicerV2",
+      "inputs": {
+        "_widgets_values": [
+          "大当家试听.wav",
+          25,
+          0,
+          2.4,
+          "说得好像您带我以来我考好过几次一样.WAV",
+          0,
+          3,
+          25,
+          "161 帧 (6.40s)",
+          "image",
+          "image",
+          ""
+        ]
+      }
+    },
+    "122": {
+      "class_type": "SaveAudioMP3",
+      "inputs": {
+        "_widgets_values": [
+          "音频/文字转音频",
+          "V0"
+        ],
+        "audio": [
+          "111",
+          0
+        ]
+      }
+    },
+    "123": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          1,
+          "notify.mp3"
+        ],
+        "any": [
+          "111",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "124": {
+      "class_type": "XB_CosyVoice3_ModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Fun-CosyVoice3-0.5B",
+          "HuggingFace",
+          "auto",
+          false,
+          false
+        ]
+      }
+    },
+    "111": {
+      "class_type": "XB_CosyVoice3_VoiceConversion",
+      "inputs": {
+        "_widgets_values": [
+          1,
+          42,
+          "randomize"
+        ],
+        "model": [
+          "124",
+          0
+        ],
+        "source_audio": [
+          "120",
+          3
+        ],
+        "target_audio": [
+          "120",
+          5
+        ]
+      }
+    },
+    "96": {
+      "class_type": "XB_CosyVoice3_ModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Fun-CosyVoice3-0.5B",
+          "HuggingFace",
+          "auto",
+          false,
+          false
+        ]
+      }
+    },
+    "129": {
+      "class_type": "XB_AudioSlicerV1",
+      "inputs": {
+        "_widgets_values": [
+          "none",
+          25,
+          0,
+          10,
+          "0 帧",
+          "image",
+          ""
+        ]
+      }
+    },
+    "98": {
+      "class_type": "SaveAudioMP3",
+      "inputs": {
+        "_widgets_values": [
+          "音频/文字转音频",
+          "V0"
+        ],
+        "audio": [
+          "114",
+          0
+        ]
+      }
+    },
+    "100": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          1,
+          "notify.mp3"
+        ],
+        "any": [
+          "114",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "125": {
+      "class_type": "XB_CosyVoice3_ModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Fun-CosyVoice3-0.5B",
+          "HuggingFace",
+          "auto",
+          false,
+          false
+        ]
+      }
+    },
+    "132": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          1,
+          "notify.mp3"
+        ],
+        "any": [
+          "116",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "134": {
+      "class_type": "XB_CosyVoice3_ModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Fun-CosyVoice3-0.5B",
+          "HuggingFace",
+          "auto",
+          false,
+          false
+        ]
+      }
+    },
+    "136": {
+      "class_type": "XB_CosyVoice3_ModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Fun-CosyVoice3-0.5B",
+          "HuggingFace",
+          "auto",
+          false,
+          false
+        ]
+      }
+    },
+    "143": {
+      "class_type": "XB_CosyVoice3_ModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Fun-CosyVoice3-0.5B",
+          "HuggingFace",
+          "auto",
+          false,
+          false
+        ]
+      }
+    },
+    "139": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          1,
+          "notify.mp3"
+        ],
+        "any": [
+          "119",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "138": {
+      "class_type": "SaveAudioMP3",
+      "inputs": {
+        "_widgets_values": [
+          "音频/文字转音频",
+          "V0"
+        ],
+        "audio": [
+          "119",
+          0
+        ]
+      }
+    },
+    "156": {
+      "class_type": "XB_AudioSlicerV1",
+      "inputs": {
+        "_widgets_values": [
+          "纯欲狐狸精.wav",
+          25,
+          0,
+          2.32,
+          "61 帧 (2.32s)",
+          "image",
+          ""
+        ]
+      }
+    },
+    "153": {
+      "class_type": "XB_CosyVoice3_SaveSpeaker",
+      "inputs": {
+        "_widgets_values": [
+          "感谢大家观看视频，记得一键三联，关注我，后续会有更多精彩视频~！",
+          "小狐狸"
+        ],
+        "model": [
+          "157",
+          0
+        ],
+        "reference_audio": [
+          "156",
+          0
+        ]
+      }
+    },
+    "142": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          1,
+          "notify.mp3"
+        ],
+        "any": [
+          "118",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "118": {
+      "class_type": "XB_CosyVoice3_SpeakerInstruct2",
+      "inputs": {
+        "_widgets_values": [
+          "感谢大家观看视频，记得一键三联，关注我，后续会有更多精彩视频~！",
+          "请非常开心地说这句话。",
+          "小狐狸",
+          1,
+          42,
+          "randomize",
+          true
+        ],
+        "model": [
+          "143",
+          0
+        ]
+      }
+    },
+    "141": {
+      "class_type": "SaveAudioMP3",
+      "inputs": {
+        "_widgets_values": [
+          "音频/文字转音频",
+          "V0"
+        ],
+        "audio": [
+          "118",
+          0
+        ]
+      }
+    },
+    "133": {
+      "class_type": "XB_AudioSlicerV1",
+      "inputs": {
+        "_widgets_values": [
+          "纯欲狐狸精.wav",
+          25,
+          0,
+          2.32,
+          "61 帧 (2.32s)",
+          "image",
+          ""
+        ]
+      }
+    },
+    "131": {
+      "class_type": "SaveAudioMP3",
+      "inputs": {
+        "_widgets_values": [
+          "音频/文字转音频",
+          "V0"
+        ],
+        "audio": [
+          "116",
+          0
+        ]
+      }
+    },
+    "116": {
+      "class_type": "XB_CosyVoice3_CrossLingual",
+      "inputs": {
+        "_widgets_values": [
+          "Hello, this is cross-lingual speech synthesis.",
+          1,
+          "zh",
+          42,
+          "randomize",
+          true
+        ],
+        "model": [
+          "134",
+          0
+        ],
+        "reference_audio": [
+          "133",
+          0
+        ]
+      }
+    },
+    "119": {
+      "class_type": "XB_CosyVoice3_SpeakerClone",
+      "inputs": {
+        "_widgets_values": [
+          "感谢大家观看视频，记得一键三联，关注我，后续会有更多精彩视频~！",
+          "[none]",
+          1,
+          42,
+          "randomize",
+          true
+        ],
+        "model": [
+          "136",
+          0
+        ]
+      }
+    },
+    "114": {
+      "class_type": "XB_CosyVoice3_Instruct2",
+      "inputs": {
+        "_widgets_values": [
+          "感谢大家观看视频，记得一键三联，关注我，后续会有更多精彩视频~！",
+          "Speak in a warm and friendly tone.",
+          1,
+          42,
+          "randomize",
+          true
+        ],
+        "model": [
+          "96",
+          0
+        ],
+        "reference_audio": [
+          "129",
+          0
+        ]
+      }
+    },
+    "127": {
+      "class_type": "SaveAudioMP3",
+      "inputs": {
+        "_widgets_values": [
+          "音频/文字转音频",
+          "V0"
+        ],
+        "audio": [
+          "115",
+          0
+        ]
+      }
+    },
+    "128": {
+      "class_type": "PlaySound|pysssss",
+      "inputs": {
+        "_widgets_values": [
+          "always",
+          1,
+          "notify.mp3"
+        ],
+        "any": [
+          "115",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "提示音📢"
+      }
+    },
+    "115": {
+      "class_type": "XB_CosyVoice3_ZeroShot",
+      "inputs": {
+        "_widgets_values": [
+          "感谢大家观看视频，记得一键三联，关注我，后续会有更多精彩视频~！",
+          1,
+          42,
+          "randomize",
+          true
+        ],
+        "model": [
+          "125",
+          0
+        ],
+        "reference_audio": [
+          "130",
+          0
+        ]
+      }
+    },
+    "130": {
+      "class_type": "XB_AudioSlicerV1",
+      "inputs": {
+        "_widgets_values": [
+          "none",
+          25,
+          0,
+          10,
+          "0 帧",
+          "image",
+          ""
+        ]
+      }
+    },
+    "161": {
+      "class_type": "Fast Groups Bypasser (rgthree)",
+      "inputs": {}
+    },
+    "162": {
+      "class_type": "Fast Groups Bypasser (rgthree)",
+      "inputs": {}
+    },
+    "160": {
+      "class_type": "Fast Groups Bypasser (rgthree)",
+      "inputs": {}
+    },
+    "157": {
+      "class_type": "XB_CosyVoice3_ModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Fun-CosyVoice3-0.5B",
+          "HuggingFace",
+          "auto",
+          false,
+          false
+        ]
+      }
+    },
+    "166": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {},
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "165": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {},
+      "_meta": {
+        "title": "CosyVoice-3  TTS"
+      }
+    }
+  },
+  "param_mapping": {},
+  "output_mapping": {
+    "type": "audio",
+    "match": {
+      "type": "SaveAudioMP3"
+    },
+    "field": "outputs"
+  },
+  "required_models": [],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "成本指标不全，按默认档处理"
+  ],
+  "tier_confidence": "low",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [
+      "节点 103(SaveAudioMP3) 的 _widgets_values 指向不存在的节点 音频/文字转音频",
+      "节点 122(SaveAudioMP3) 的 _widgets_values 指向不存在的节点 音频/文字转音频",
+      "节点 98(SaveAudioMP3) 的 _widgets_values 指向不存在的节点 音频/文字转音频",
+      "节点 138(SaveAudioMP3) 的 _widgets_values 指向不存在的节点 音频/文字转音频",
+      "节点 153(XB_CosyVoice3_SaveSpeaker) 的 _widgets_values 指向不存在的节点 感谢大家观看视频，记得一键三联，关注我，后续会有更多精彩视频~！",
+      "节点 141(SaveAudioMP3) 的 _widgets_values 指向不存在的节点 音频/文字转音频",
+      "节点 131(SaveAudioMP3) 的 _widgets_values 指向不存在的节点 音频/文字转音频",
+      "节点 127(SaveAudioMP3) 的 _widgets_values 指向不存在的节点 音频/文字转音频"
+    ],
+    "warnings": [
+      "节点 104(XB_AudioSlicerV2) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 102(XB_CosyVoice3_Dialog) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 103(SaveAudioMP3) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 108(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 105(XB_CosyVoice3_ModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 120(XB_AudioSlicerV2) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 122(SaveAudioMP3) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 123(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 124(XB_CosyVoice3_ModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 111(XB_CosyVoice3_VoiceConversion) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 96(XB_CosyVoice3_ModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 129(XB_AudioSlicerV1) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 98(SaveAudioMP3) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 100(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 125(XB_CosyVoice3_ModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 132(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 134(XB_CosyVoice3_ModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 136(XB_CosyVoice3_ModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 143(XB_CosyVoice3_ModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 139(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 138(SaveAudioMP3) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 156(XB_AudioSlicerV1) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 153(XB_CosyVoice3_SaveSpeaker) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 142(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 118(XB_CosyVoice3_SpeakerInstruct2) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 141(SaveAudioMP3) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 133(XB_AudioSlicerV1) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 131(SaveAudioMP3) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 116(XB_CosyVoice3_CrossLingual) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 119(XB_CosyVoice3_SpeakerClone) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 114(XB_CosyVoice3_Instruct2) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 127(SaveAudioMP3) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 128(PlaySound|pysssss) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 115(XB_CosyVoice3_ZeroShot) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 130(XB_AudioSlicerV1) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 157(XB_CosyVoice3_ModelLoader) 使用位置式控件，但没有内置映射表，保持原样"
+    ],
+    "inputs": [],
+    "param_mapping": {},
+    "outputs": [
+      {
+        "type": "audio",
+        "node": "98",
+        "class_type": "SaveAudioMP3",
+        "priority": 2
+      },
+      {
+        "type": "audio",
+        "node": "103",
+        "class_type": "SaveAudioMP3",
+        "priority": 2
+      },
+      {
+        "type": "audio",
+        "node": "122",
+        "class_type": "SaveAudioMP3",
+        "priority": 2
+      },
+      {
+        "type": "audio",
+        "node": "127",
+        "class_type": "SaveAudioMP3",
+        "priority": 2
+      },
+      {
+        "type": "audio",
+        "node": "131",
+        "class_type": "SaveAudioMP3",
+        "priority": 2
+      },
+      {
+        "type": "audio",
+        "node": "138",
+        "class_type": "SaveAudioMP3",
+        "priority": 2
+      },
+      {
+        "type": "audio",
+        "node": "141",
+        "class_type": "SaveAudioMP3",
+        "priority": 2
+      }
+    ],
+    "output_mapping": {
+      "type": "audio",
+      "match": {
+        "type": "SaveAudioMP3"
+      },
+      "field": "outputs"
+    },
+    "requirements": {
+      "models": [],
+      "nodes": [
+        "Fast Groups Bypasser (rgthree)",
+        "PlaySound|pysssss",
+        "SaveAudioMP3",
+        "XB_AudioSlicerV1",
+        "XB_AudioSlicerV2",
+        "XB_CanvasLabel",
+        "XB_CosyVoice3_CrossLingual",
+        "XB_CosyVoice3_Dialog",
+        "XB_CosyVoice3_Instruct2",
+        "XB_CosyVoice3_ModelLoader",
+        "XB_CosyVoice3_SaveSpeaker",
+        "XB_CosyVoice3_SpeakerClone",
+        "XB_CosyVoice3_SpeakerInstruct2",
+        "XB_CosyVoice3_VoiceConversion",
+        "XB_CosyVoice3_ZeroShot"
+      ]
+    },
+    "cost": {
+      "sampler_count": 0,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 41,
+      "score": 0
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "成本指标不全，按默认档处理"
+    ],
+    "tier_confidence": "low",
+    "purpose": "基础生成",
+    "model_id_guess": "cosyvoice",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

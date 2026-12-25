@@ -1,0 +1,310 @@
+{
+  "name": "minimax_h3_t2va_simple",
+  "description": "MiniMax H3 文生视频简单模板（需要在ComfyUI中替换为真正的H3工作流）",
+  "version": "1.0.0",
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "type": "CLIPTextEncode",
+        "title": "Positive Prompt"
+      },
+      "field": "inputs.text"
+    },
+    "negative_prompt": {
+      "match": {
+        "type": "CLIPTextEncode",
+        "title": "Negative Prompt"
+      },
+      "field": "inputs.text"
+    },
+    "width": {
+      "match": {
+        "type": "EmptyLatentImage"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "type": "EmptyLatentImage"
+      },
+      "field": "inputs.height"
+    },
+    "steps": {
+      "match": {
+        "type": "KSampler"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "type": "KSampler"
+      },
+      "field": "inputs.seed"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    },
+    "field": "outputs.images"
+  },
+  "workflow": {
+    "3": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 0,
+        "steps": 20,
+        "cfg": 8.0,
+        "sampler_name": "euler",
+        "scheduler": "normal",
+        "denoise": 1.0,
+        "model": [
+          "4",
+          0
+        ],
+        "positive": [
+          "6",
+          0
+        ],
+        "negative": [
+          "7",
+          0
+        ],
+        "latent_image": [
+          "5",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "4": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "v1-5-pruned-emaonly.ckpt"
+      },
+      "_meta": {
+        "title": "Checkpoint Loader"
+      }
+    },
+    "5": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 512,
+        "height": 512,
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "Empty Latent Image"
+      }
+    },
+    "6": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "positive prompt",
+        "clip": [
+          "4",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "Positive Prompt"
+      }
+    },
+    "7": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "negative prompt",
+        "clip": [
+          "4",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "Negative Prompt"
+      }
+    },
+    "8": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "3",
+          0
+        ],
+        "vae": [
+          "4",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "VAE Decode"
+      }
+    },
+    "9": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "ComfyUI",
+        "images": [
+          "8",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Save Image"
+      }
+    }
+  },
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "步数 20",
+    "分辨率 512x512"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {},
+    "outputs": [
+      {
+        "type": "image",
+        "node": "9",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      },
+      "field": "outputs.images"
+    },
+    "requirements": {
+      "models": [
+        "v1-5-pruned-emaonly.ckpt"
+      ],
+      "nodes": [
+        "CLIPTextEncode",
+        "CheckpointLoaderSimple",
+        "EmptyLatentImage",
+        "KSampler",
+        "SaveImage",
+        "VAEDecode"
+      ]
+    },
+    "cost": {
+      "steps": 20,
+      "total_steps": 20,
+      "width": 512,
+      "height": 512,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 7,
+      "pixels": 262144,
+      "resolution": "512x512",
+      "megapixels": 0.26,
+      "score": 29
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "步数 20",
+      "分辨率 512x512"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "custom",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

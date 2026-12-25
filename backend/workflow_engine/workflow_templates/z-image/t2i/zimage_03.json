@@ -1,0 +1,507 @@
+{
+  "name": "zimage_03",
+  "description": "03-Z_image_Base-文生图",
+  "model_id": "z-image",
+  "category": "t2i",
+  "tags": [
+    "Z-image",
+    "z-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 03-Z_image_Base-文生图",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/zimage_03.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "63": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "人脸畸形，五官错位，眼睛不对称，睫毛杂乱，皮肤塑料感，画面模糊，低分辨率，噪点，颗粒感，过曝，欠曝，高对比度，色彩溢出，脏污，水印，文字，logo，多余肢体，手指畸形",
+        "clip": [
+          "70",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Positive Prompt)"
+      }
+    },
+    "68": {
+      "class_type": "EmptySD3LatentImage",
+      "inputs": {
+        "width": [
+          "71",
+          0
+        ],
+        "height": [
+          "71",
+          1
+        ],
+        "batch_size": [
+          "71",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "EmptySD3LatentImage"
+      }
+    },
+    "70": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Z-Image\\qwen_3_4b_fp8_mixed.safetensors",
+        "type": "lumina2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "71": {
+      "class_type": "XB_ImageParamsMaster",
+      "inputs": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "width": 720,
+        "height": 1280,
+        "batch_size": 1,
+        "strength_float": 1,
+        "strength_int": 1,
+        "multiple": 16
+      },
+      "_meta": {
+        "title": "XB_ImageParamsMaster"
+      }
+    },
+    "74": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Z-Image\\ae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "79": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "80": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Z-Image-Base 文生图基础工作流"
+      }
+    },
+    "82": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "先看说明"
+      }
+    },
+    "65": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "这是一幅高度写实、充满未来科技感的数字插画，描绘了一位身着赛车风格战斗装甲的女性角色。她拥有健康的小麦色肌肤，线条紧致的腹肌与腰线清晰可见，展现出极强的力量感与运动美感。她的棕色中长发自然垂落，部分被头盔遮挡，蓝色眼眸深邃锐利，直视观者，表情冷静而自信。\n\n她身穿一套以白色为主、搭配黑色与橙色点缀的紧身机甲战衣。上半身是露脐式设计，胸甲两侧饰有红色十字医疗标志，暗示其可能兼具救援或医疗职能。腰部系有一条宽大的黑色战术腰带，配有金属扣具和复杂机械结构。下装为高腰短裤，侧边印有醒目的橙色大写字母“JZL”，字体粗犷有力，明确指向B站著名UP主（机智罗）的品牌标识。腿部装备了带有护板与管线的机械外骨骼，强化了科幻战斗氛围。\n\n头部佩戴全覆式赛车头盔，镜片呈紫色反光，头盔侧面亦有红十字图案。她双臂抬起置于脑后，姿态放松却充满张力，仿佛刚结束一场激烈竞速或战斗。整体画风融合了日系动漫的精致人物比例与西方CG的光影质感，背景为纯白，突出主体，营造出干净、聚焦、充满动感的视觉效果。此角色虽无官方命名，但其造型与“JZL”字样强烈暗示其为某款游戏或动画中的原创机甲女战士形象。",
+        "clip": [
+          "70",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Positive Prompt)"
+      }
+    },
+    "64": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Z-Image\\Z-Image_Base_bf16.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "62": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "shift": 3,
+        "sampling": "flow",
+        "model": [
+          "87",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelSamplingAuraFlow"
+      }
+    },
+    "78": {
+      "class_type": "XB_KSampler",
+      "inputs": {
+        "seed": 476863780748453,
+        "steps": 30,
+        "cfg": 3,
+        "sampler_name": "res_multistep",
+        "scheduler": "simple",
+        "denoise": 1,
+        "cleanup": "不做任何清理",
+        "model": [
+          "62",
+          0
+        ],
+        "positive": [
+          "65",
+          0
+        ],
+        "negative": [
+          "63",
+          0
+        ],
+        "latent_image": [
+          "68",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_KSampler"
+      }
+    },
+    "76": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "78",
+          0
+        ],
+        "vae": [
+          "74",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "75": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Z-Image/文生图base/Z-Image-base文生图",
+        "images": [
+          "76",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "85": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "76",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "87": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "64",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "65"
+      },
+      "field": "inputs.text"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "63"
+      },
+      "field": "inputs.text"
+    },
+    "steps": {
+      "match": {
+        "node": "78"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "78"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "71"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "71"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "qwen_3_4b_fp8_mixed.safetensors",
+      "path": "Z-Image\\qwen_3_4b_fp8_mixed.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "ae.safetensors",
+      "path": "Z-Image\\ae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "Z-Image_Base_bf16.safetensors",
+      "path": "Z-Image\\Z-Image_Base_bf16.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 30 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "65",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "63",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "78",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "78",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "71",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "71",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "65"
+        },
+        "field": "inputs.text"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "63"
+        },
+        "field": "inputs.text"
+      },
+      "steps": {
+        "match": {
+          "node": "78"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "78"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "71"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "71"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "75",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Z-Image\\Z-Image_Base_bf16.safetensors",
+        "Z-Image\\ae.safetensors",
+        "Z-Image\\qwen_3_4b_fp8_mixed.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "EmptySD3LatentImage",
+        "ModelSamplingAuraFlow",
+        "SaveImage",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImageParamsMaster",
+        "XB_KSampler",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 30,
+      "total_steps": 30,
+      "width": 720,
+      "height": 1280,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 16,
+      "pixels": 921600,
+      "resolution": "720x1280",
+      "megapixels": 0.92,
+      "score": 55
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "总步数 30 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "z-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

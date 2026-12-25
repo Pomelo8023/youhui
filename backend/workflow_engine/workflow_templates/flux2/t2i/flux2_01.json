@@ -1,0 +1,564 @@
+{
+  "name": "flux2_01",
+  "description": "01-Flux2-klein 文生图",
+  "model_id": "flux2",
+  "category": "t2i",
+  "tags": [
+    "Flux-2",
+    "flux2"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 01-Flux2-klein 文生图",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/flux2_01.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "183": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "先看说明"
+      }
+    },
+    "185": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Flux-2-klein 文生图"
+      }
+    },
+    "205": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Flux2/文生图/Flux2-Klein文生图",
+        "images": [
+          "219",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "206": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "210": {
+      "class_type": "XB_Text2ImagePromptPreset",
+      "inputs": {
+        "output_lang": "中文 [ZH]",
+        "preset_mode": "无预设",
+        "three_view_text": "",
+        "internal_prompt": "一张极具真实感的微距静物摄影。阳光透过百叶窗照在粗糙的胡桃木桌面上。桌面上放着一个透明的纯手工水晶玻璃杯，杯中装有半杯冒着密集气泡的苏打水，水面上漂浮着一片纹理清晰的青柠片。阳光穿过玻璃杯，在木桌上投射出极其逼真、绚丽的彩虹色焦散光斑（Caustics）。杯子左侧躺着一只由长绒马海毛手工缝制的小狐狸毛绒玩具，带有真实的毛刺和略微不均匀的内部填充感。狐狸脖子上挂着一块拉丝黄铜做成的复古怀表。玻璃、液体、木材、毛绒和金属的材质质感被完美分离，光影极其逼真。",
+        "manager_settings": "",
+        "xb_image_preset": ""
+      },
+      "_meta": {
+        "title": "XB_Text2ImagePromptPreset"
+      }
+    },
+    "211": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Flux-2\\flux-2-klein-9b-kv-fp8.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "212": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "211",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "213": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "210",
+          0
+        ],
+        "clip": [
+          "215",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Positive Prompt)"
+      }
+    },
+    "214": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 0,
+        "model": [
+          "212",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "215": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Flux-2\\qwen_3_8b_fp8_mixed.safetensors",
+        "type": "flux2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "216": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "KSamplerSelect"
+      }
+    },
+    "217": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 513122085264129
+      },
+      "_meta": {
+        "title": "RandomNoise"
+      }
+    },
+    "218": {
+      "class_type": "CFGGuider",
+      "inputs": {
+        "cfg": 1,
+        "model": [
+          "214",
+          0
+        ],
+        "positive": [
+          "213",
+          0
+        ],
+        "negative": [
+          "225",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CFGGuider"
+      }
+    },
+    "219": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "224",
+          0
+        ],
+        "vae": [
+          "226",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "220": {
+      "class_type": "Flux2Scheduler",
+      "inputs": {
+        "steps": 4,
+        "width": [
+          "222",
+          0
+        ],
+        "height": [
+          "222",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "Flux2Scheduler"
+      }
+    },
+    "221": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "219",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "222": {
+      "class_type": "XB_ImageParamsMasterMini",
+      "inputs": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "width": 720,
+        "height": 1280,
+        "batch_size": 1,
+        "multiple": 16
+      },
+      "_meta": {
+        "title": "XB_ImageParamsMasterMini"
+      }
+    },
+    "223": {
+      "class_type": "EmptyFlux2LatentImage",
+      "inputs": {
+        "width": [
+          "222",
+          0
+        ],
+        "height": [
+          "222",
+          1
+        ],
+        "batch_size": [
+          "222",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "EmptyFlux2LatentImage"
+      }
+    },
+    "224": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "217",
+          0
+        ],
+        "guider": [
+          "218",
+          0
+        ],
+        "sampler": [
+          "216",
+          0
+        ],
+        "sigmas": [
+          "220",
+          0
+        ],
+        "latent_image": [
+          "223",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustomAdvanced"
+      }
+    },
+    "225": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "模糊,多手多脚，畸形",
+        "clip": [
+          "215",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Negative Prompt)"
+      }
+    },
+    "226": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Flux-2\\flux2-vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    }
+  },
+  "param_mapping": {
+    "negative_prompt": {
+      "match": {
+        "node": "225"
+      },
+      "field": "inputs.text"
+    },
+    "steps": {
+      "match": {
+        "node": "220"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "217"
+      },
+      "field": "inputs.noise_seed"
+    },
+    "width": {
+      "match": {
+        "node": "222"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "222"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "flux-2-klein-9b-kv-fp8.safetensors",
+      "path": "Flux-2\\flux-2-klein-9b-kv-fp8.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_3_8b_fp8_mixed.safetensors",
+      "path": "Flux-2\\qwen_3_8b_fp8_mixed.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "flux2-vae.safetensors",
+      "path": "Flux-2\\flux2-vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "fast",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 4 ≤ 6",
+    "分辨率 720x1280 ≤ 1.1MP"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "225",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "220",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "217",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "222",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "222",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "negative_prompt": {
+        "match": {
+          "node": "225"
+        },
+        "field": "inputs.text"
+      },
+      "steps": {
+        "match": {
+          "node": "220"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "217"
+        },
+        "field": "inputs.noise_seed"
+      },
+      "width": {
+        "match": {
+          "node": "222"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "222"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "205",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Flux-2\\flux-2-klein-9b-kv-fp8.safetensors",
+        "Flux-2\\flux2-vae.safetensors",
+        "Flux-2\\qwen_3_8b_fp8_mixed.safetensors"
+      ],
+      "nodes": [
+        "CFGGuider",
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "EmptyFlux2LatentImage",
+        "Flux2Scheduler",
+        "KSamplerSelect",
+        "RandomNoise",
+        "SamplerCustomAdvanced",
+        "SaveImage",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImageParamsMasterMini",
+        "XB_PlaySound",
+        "XB_Sage_BlockSwap",
+        "XB_Text2ImagePromptPreset",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 4,
+      "total_steps": 4,
+      "width": 720,
+      "height": 1280,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 21,
+      "pixels": 921600,
+      "resolution": "720x1280",
+      "megapixels": 0.92,
+      "score": 28
+    },
+    "tier": "fast",
+    "tier_reason": [
+      "总步数 4 ≤ 6",
+      "分辨率 720x1280 ≤ 1.1MP"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "flux2",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

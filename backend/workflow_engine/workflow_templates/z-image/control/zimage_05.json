@@ -1,0 +1,618 @@
+{
+  "name": "zimage_05",
+  "description": "05-Z-Image-Base 姿态控制工作流",
+  "model_id": "z-image",
+  "category": "control",
+  "tags": [
+    "Z-image",
+    "z-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 05-Z-Image-Base 姿态控制工作流",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/zimage_05.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "4": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Z-Image\\Z-Image_Base_bf16.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "39": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "shift": 3,
+        "sampling": "flow",
+        "model": [
+          "89",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelSamplingAuraFlow"
+      }
+    },
+    "6": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Z-Image\\ae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "9": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Z-Image\\qwen_3_4b_fp8_mixed.safetensors",
+        "type": "qwen_image",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "75": {
+      "class_type": "ZImageFunControlnet",
+      "inputs": {
+        "strength": 1,
+        "start_percent": 0,
+        "end_percent": 1,
+        "model": [
+          "39",
+          0
+        ],
+        "model_patch": [
+          "5",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ],
+        "image": [
+          "27",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ZImageFunControlnet"
+      }
+    },
+    "16": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "upscale_method": "lanczos",
+        "width": [
+          "91",
+          0
+        ],
+        "height": [
+          "91",
+          1
+        ],
+        "crop": "center",
+        "image": [
+          "35",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageScale"
+      }
+    },
+    "12": {
+      "class_type": "EmptySD3LatentImage",
+      "inputs": {
+        "width": [
+          "91",
+          0
+        ],
+        "height": [
+          "91",
+          1
+        ],
+        "batch_size": [
+          "91",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "EmptySD3LatentImage"
+      }
+    },
+    "27": {
+      "class_type": "DWPreprocessor",
+      "inputs": {
+        "detect_hand": "enable",
+        "detect_body": "enable",
+        "detect_face": "enable",
+        "resolution": 512,
+        "bbox_detector": "yolox_l.onnx",
+        "pose_estimator": "dw-ll_ucoco_384.onnx",
+        "scale_stick_for_xinsr_cn": "disable",
+        "image": [
+          "16",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🕺姿态预处理器-DW pose"
+      }
+    },
+    "35": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "Flux2-Klein_00001_ (1).png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "34": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "standing pose, both arms straight down at sides, hands relaxed and motionless, (hands down:1.8), (arms at sides:1.8), (not hands behind back:1.8), (no hand gesture:1.5), realistic ancient Chinese man, 20-25 years old, handsome, noble, traditional Chinese costume, hanfu, front view, half body, studio portrait, plain solid gray background, no floor, no ground\n写实古风摄影风格，真人照片，电影级摄影，8K超高清，极致细节，自然光影，纯色深灰背景，画面主体突出。\n一位容貌清俊、气质温润如玉的青年贵族男子，身姿修长挺拔，约二十余岁，面容轮廓分明，眉眼深邃清朗，鼻梁高挺，唇形端正，肤色匀净，透着养尊处优的润泽感。\n身着一套精致华美的古风贵族常服：内搭月白交领锦衫，外罩青碧色绣金暗纹广袖长袍，衣身遍布云纹与缠枝莲暗绣，金色丝线在光线下隐隐闪耀；腰间束着宽幅鎏金腰带，带扣镶嵌一枚上等和田白玉，腰侧垂挂精致玉佩与金链流苏；肩部衬有薄款锦缎垫肩，使身形更显挺拔。下身搭配同色系锦缎长裤，脚踏古风软底布靴，靴面朴素。\n发型为规整的高束发髻，乌黑长发以一根鎏金嵌玉发冠束紧，额前几缕碎发自然垂落，鬓边一枚小巧金质簪花若隐若现。\n身姿舒展从容，双脚自然分开与肩同宽，重心平稳。一手背于身后，指尖微扣，另一手自然垂落身侧，袖口轻轻飘动，神态闲适优雅，眉眼间带着淡淡笑意，自带世家贵族的清贵气度与从容风华。pure gray background, solid gray background, no objects, no scenery, no people, no animals, no flowers, no plants, plain gray backdrop, (solid gray background:1.5), (no background elements:1.3)\n",
+        "clip": [
+          "9",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIPTextEncode"
+      }
+    },
+    "71": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "worst quality, low quality, lowres, blurry, hands behind back, backhand, one hand up, one hand raised, arms crossed, waving, pointing, holding, grasping, gesture, dynamic pose, action, movement, floor, ground, earth, stone, grass, water, sky, cloud, building, wall, animal, flower, plant, tree, other people, crowd, 3d render, anime, cartoon, illustration,人脸畸形，五官错位，眼睛不对称，睫毛杂乱，皮肤塑料感，画面模糊，低分辨率，噪点，颗粒感，过曝，欠曝，高对比度，色彩溢出，脏污，水印，文字，logo，多余肢体，手指畸形，gesture, hand gesture, holding object, holding sword, holding weapon, dynamic pose, action pose,，worst quality, low quality, lowres, blurry, haze, duplicate, crop, out of frame, deformed, grotesque, mutated, extra limbs, missing limbs, fused fingers, long neck, long body, duplicate heads, extra heads, bad anatomy, deformed body, bad proportions, disfigured, more than 2 people, crowd, group of people, other people in background, animal, dog, cat, bird, flower, plant, tree, rock, stone, earth, ground, floor, grass, water, sky, cloud, building, wall, furniture, object, text, watermark, signature, logo, frame, border, illustration, painting, 3d render, anime, cartoon, sketch\n",
+        "clip": [
+          "9",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CLIPTextEncode"
+      }
+    },
+    "69": {
+      "class_type": "XB_KSampler",
+      "inputs": {
+        "seed": 69684678538350,
+        "steps": 30,
+        "cfg": 3,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "cleanup": "卸载显存模型",
+        "model": [
+          "75",
+          0
+        ],
+        "positive": [
+          "34",
+          0
+        ],
+        "negative": [
+          "71",
+          0
+        ],
+        "latent_image": [
+          "12",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_KSampler"
+      }
+    },
+    "20": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Z-Image/控制生图/Z-Image-Base控制生图",
+        "images": [
+          "70",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "45": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "89": {
+      "class_type": "ModelAttentionBackend",
+      "inputs": {
+        "attention": "comfy kitchen attention",
+        "model": [
+          "4",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelAttentionBackend"
+      }
+    },
+    "46": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Z-Image-Base 姿态控制 工作流"
+      }
+    },
+    "5": {
+      "class_type": "ModelPatchLoader",
+      "inputs": {
+        "name": "Z-image\\Z-Image-Fun-Controlnet-Union-2.1-lite.safetensors"
+      },
+      "_meta": {
+        "title": "ModelPatchLoader"
+      }
+    },
+    "70": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "不做任何清理",
+        "samples": [
+          "69",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "90": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "70",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "91": {
+      "class_type": "XB_ImageParamsMasterMini",
+      "inputs": {
+        "aspect_ratio": "1:1 (Square)",
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1,
+        "multiple": 16
+      },
+      "_meta": {
+        "title": "XB_ImageParamsMasterMini"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "34"
+      },
+      "field": "inputs.text"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "71"
+      },
+      "field": "inputs.text"
+    },
+    "steps": {
+      "match": {
+        "node": "69"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "69"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "91"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "91"
+      },
+      "field": "inputs.width"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "35"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "Z-Image_Base_bf16.safetensors",
+      "path": "Z-Image\\Z-Image_Base_bf16.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "ae.safetensors",
+      "path": "Z-Image\\ae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_3_4b_fp8_mixed.safetensors",
+      "path": "Z-Image\\qwen_3_4b_fp8_mixed.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节",
+    "总步数 30 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "34",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "71",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "69",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "69",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "91",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "91",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "35",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "34"
+        },
+        "field": "inputs.text"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "71"
+        },
+        "field": "inputs.text"
+      },
+      "steps": {
+        "match": {
+          "node": "69"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "69"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "91"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "91"
+        },
+        "field": "inputs.width"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "35"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "20",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Z-Image\\Z-Image_Base_bf16.safetensors",
+        "Z-Image\\ae.safetensors",
+        "Z-Image\\qwen_3_4b_fp8_mixed.safetensors",
+        "Z-image\\Z-Image-Fun-Controlnet-Union-2.1-lite.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "DWPreprocessor",
+        "EmptySD3LatentImage",
+        "ImageScale",
+        "LoadImage",
+        "ModelAttentionBackend",
+        "ModelPatchLoader",
+        "ModelSamplingAuraFlow",
+        "SaveImage",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImageParamsMasterMini",
+        "XB_KSampler",
+        "XB_PlaySound",
+        "XB_VAEDecodeTiledImage",
+        "ZImageFunControlnet"
+      ]
+    },
+    "cost": {
+      "steps": 30,
+      "total_steps": 30,
+      "width": 1024,
+      "height": 1024,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": true,
+      "node_count": 20,
+      "pixels": 1048576,
+      "resolution": "1024x1024",
+      "megapixels": 1.05,
+      "score": 70
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节",
+      "总步数 30 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "z-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

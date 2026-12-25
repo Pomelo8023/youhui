@@ -1,0 +1,686 @@
+{
+  "name": "HunyuanVideo 1.5 文生视频-720p",
+  "description": "腾讯混元视频1.5，8.3B参数，720p原生，中文提示友好，24GB显存",
+  "model_id": "hunyuan-video",
+  "category": "t2v",
+  "tags": [
+    "hunyuan-video",
+    "t2v",
+    "720p",
+    "中文"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {
+    "steps": 30,
+    "cfg": 6.0,
+    "resolution": "1280x720",
+    "fps": 24
+  },
+  "workflow": {
+    "1": {
+      "class_type": "DualCLIPLoader",
+      "inputs": {
+        "_widgets_values": [
+          "t5xxl_fp16.safetensors",
+          "clip_vit_l.safetensors",
+          "flux",
+          "default"
+        ]
+      }
+    },
+    "2": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "提示词"
+        ],
+        "clip": [
+          "1",
+          0
+        ]
+      }
+    },
+    "3": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "负面提示词"
+        ],
+        "clip": [
+          "1",
+          0
+        ]
+      }
+    },
+    "4": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "_widgets_values": [
+          "HunyuanVideo\\hunyuanvideo1.5_720p_t2v_fp16.safetensors",
+          "default"
+        ]
+      }
+    },
+    "5": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "_widgets_values": [
+          "HunyuanVideo\\hunyuanvideo_vae.safetensors"
+        ]
+      }
+    },
+    "6": {
+      "class_type": "EmptyHunyuanLatentVideo",
+      "inputs": {
+        "_widgets_values": [
+          1280,
+          720,
+          81,
+          24
+        ]
+      }
+    },
+    "7": {
+      "class_type": "KSampler",
+      "inputs": {
+        "_widgets_values": [
+          42,
+          "fixed",
+          30,
+          6.0,
+          "euler",
+          "simple"
+        ],
+        "model": [
+          "4",
+          0
+        ],
+        "positive": [
+          "2",
+          0
+        ],
+        "negative": [
+          "3",
+          0
+        ],
+        "latent_image": [
+          "6",
+          0
+        ]
+      }
+    },
+    "8": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "7",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "9": {
+      "class_type": "SaveAnimatedWEBP",
+      "inputs": {
+        "_widgets_values": [
+          "HunyuanVideo",
+          512,
+          0,
+          0
+        ],
+        "images": [
+          "8",
+          0
+        ]
+      }
+    }
+  },
+  "param_mapping": {
+    "dualcliploader_clip_name1": {
+      "node_id": "1",
+      "node_type": "DualCLIPLoader",
+      "field": "clip_name1",
+      "label": "clip_name1",
+      "default": "t5xxl_fp16.safetensors"
+    },
+    "dualcliploader_clip_name2": {
+      "node_id": "1",
+      "node_type": "DualCLIPLoader",
+      "field": "clip_name2",
+      "label": "clip_name2",
+      "default": "clip_vit_l.safetensors"
+    },
+    "dualcliploader_type": {
+      "node_id": "1",
+      "node_type": "DualCLIPLoader",
+      "field": "type",
+      "label": "类型",
+      "default": "flux"
+    },
+    "cliptextencode_text": {
+      "node_id": "2",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "提示词"
+    },
+    "cliptextencode_3_text": {
+      "node_id": "3",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "负面提示词"
+    },
+    "unetloader_unet_name": {
+      "node_id": "4",
+      "node_type": "UNETLoader",
+      "field": "unet_name",
+      "label": "UNet模型",
+      "default": "HunyuanVideo\\hunyuanvideo1.5_720p_t2v_fp16.safetensors"
+    },
+    "unetloader_weight_dtype": {
+      "node_id": "4",
+      "node_type": "UNETLoader",
+      "field": "weight_dtype",
+      "label": "精度",
+      "default": "default"
+    },
+    "vaeloader_vae_name": {
+      "node_id": "5",
+      "node_type": "VAELoader",
+      "field": "vae_name",
+      "label": "VAE模型",
+      "default": "HunyuanVideo\\hunyuanvideo_vae.safetensors"
+    },
+    "ksampler_seed": {
+      "node_id": "7",
+      "node_type": "KSampler",
+      "field": "seed",
+      "label": "seed",
+      "default": 42
+    },
+    "ksampler_steps": {
+      "node_id": "7",
+      "node_type": "KSampler",
+      "field": "steps",
+      "label": "采样步数",
+      "default": "fixed"
+    },
+    "ksampler_cfg": {
+      "node_id": "7",
+      "node_type": "KSampler",
+      "field": "cfg",
+      "label": "CFG",
+      "default": 30
+    },
+    "ksampler_sampler_name": {
+      "node_id": "7",
+      "node_type": "KSampler",
+      "field": "sampler_name",
+      "label": "采样器",
+      "default": 6.0
+    },
+    "ksampler_scheduler": {
+      "node_id": "7",
+      "node_type": "KSampler",
+      "field": "scheduler",
+      "label": "调度器",
+      "default": "euler"
+    },
+    "ksampler_denoise": {
+      "node_id": "7",
+      "node_type": "KSampler",
+      "field": "denoise",
+      "label": "重采样",
+      "default": "simple"
+    },
+    "prompt": {
+      "match": {
+        "node": "2"
+      },
+      "field": "inputs.text"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "3"
+      },
+      "field": "inputs.text"
+    },
+    "steps": {
+      "match": {
+        "node": "7"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "7"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "6"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "6"
+      },
+      "field": "inputs.height"
+    },
+    "frames": {
+      "match": {
+        "node": "6"
+      },
+      "field": "inputs.length"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveAnimatedWEBP"
+    },
+    "field": "outputs.images"
+  },
+  "required_models": [],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 30 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [
+      "节点 1(DualCLIPLoader) 有 1 个控件超出内置映射表，已忽略"
+    ],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "3",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "7",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "7",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "6",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "6",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "frames",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "6",
+          "field": "inputs.length"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "dualcliploader_clip_name1",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "clip_name1"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "dualcliploader_clip_name2",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "clip_name2"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "dualcliploader_type",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "type"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliptextencode_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliptextencode_3_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_unet_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "unet_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_weight_dtype",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "weight_dtype"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vaeloader_vae_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "vae_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksampler_seed",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "seed"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksampler_steps",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "steps"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksampler_cfg",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "cfg"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksampler_sampler_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "sampler_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksampler_scheduler",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "scheduler"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksampler_denoise",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "denoise"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "2"
+        },
+        "field": "inputs.text"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "3"
+        },
+        "field": "inputs.text"
+      },
+      "steps": {
+        "match": {
+          "node": "7"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "7"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "6"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "6"
+        },
+        "field": "inputs.height"
+      },
+      "frames": {
+        "match": {
+          "node": "6"
+        },
+        "field": "inputs.length"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "9",
+        "class_type": "SaveAnimatedWEBP",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveAnimatedWEBP"
+      },
+      "field": "outputs.images"
+    },
+    "requirements": {
+      "models": [
+        "HunyuanVideo\\hunyuanvideo1.5_720p_t2v_fp16.safetensors",
+        "HunyuanVideo\\hunyuanvideo_vae.safetensors",
+        "clip_vit_l.safetensors",
+        "t5xxl_fp16.safetensors"
+      ],
+      "nodes": [
+        "CLIPTextEncode",
+        "DualCLIPLoader",
+        "EmptyHunyuanLatentVideo",
+        "KSampler",
+        "SaveAnimatedWEBP",
+        "UNETLoader",
+        "VAEDecode",
+        "VAELoader"
+      ]
+    },
+    "cost": {
+      "steps": 30,
+      "total_steps": 30,
+      "width": 1280,
+      "height": 720,
+      "frames": 81,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 9,
+      "pixels": 921600,
+      "resolution": "1280x720",
+      "megapixels": 0.92,
+      "score": 58
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "总步数 30 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "hunyuan-video",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

@@ -1,0 +1,823 @@
+{
+  "id": "minimax-h3/fl2va/youhui_h3_fl2va_v8",
+  "name": "柚绘标准 · MiniMax-H3 V8 首尾帧",
+  "model_id": "minimax-h3",
+  "category": "短剧标准",
+  "source": "youhui-h3-v8",
+  "description": "H3 V8 fl2va：首帧 + 尾帧 + 提示词，适合镜头衔接和转场",
+  "nodes_count": 30,
+  "workflow": {
+    "164": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "165": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "MiniMax-H3 fl2va 常规二次采样 "
+      }
+    },
+    "2796": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": ""
+      },
+      "_meta": {
+        "title": "首帧图"
+      }
+    },
+    "2797": {
+      "class_type": "XB_DisableNodes",
+      "inputs": {
+        "xb_toggle_panel": ""
+      },
+      "_meta": {
+        "title": "XB_DisableNodes"
+      }
+    },
+    "2799": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": ""
+      },
+      "_meta": {
+        "title": "尾帧图"
+      }
+    },
+    "2802": {
+      "class_type": "XB_SaveVideo",
+      "inputs": {
+        "filename_prefix": "youhui/h3/fl2va",
+        "fps": 24,
+        "bit_depth": "auto",
+        "color_space": "sRGB",
+        "format": "auto",
+        "format.codec": "auto",
+        "autoplay": false,
+        "images": [
+          "2848",
+          0
+        ],
+        "audio": [
+          "2849",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SaveVideo"
+      }
+    },
+    "2847": {
+      "class_type": "JZL_HailuoH3VideoParamsPro",
+      "inputs": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "megapixels": 0.4,
+        "multiple": 32,
+        "frames_display": "480 × 864  |  估算帧数: 107",
+        "duration": 4,
+        "scale_factor": 1,
+        "upscale_scale": 1.2
+      },
+      "_meta": {
+        "title": "JZL_HailuoH3VideoParamsPro"
+      }
+    },
+    "2848": {
+      "class_type": "XB_VAEDecode",
+      "inputs": {
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "2869",
+          0
+        ],
+        "vae": [
+          "2853",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecode"
+      }
+    },
+    "2849": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "2869",
+          0
+        ],
+        "vae": [
+          "2854",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecodeAudio"
+      }
+    },
+    "2850": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "2848",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "2851": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "MiniMax-H3\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "2852": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "MiniMax-H3\\qwen3vl_32b_minimax_h3_int4_convrot.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "2853": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax-H3\\minimax_h3_video_vae_fp16.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "2854": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax-H3\\minimax_h3_audio_vae_fp32.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "2855": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "2857",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "2856": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "MiniMax-H3\\minimax_h3_fl2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "2851",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "2857": {
+      "class_type": "MiniMaxH3SigmaShift",
+      "inputs": {
+        "shift_video": 12,
+        "shift_audio": 3,
+        "model": [
+          "2856",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "MiniMaxH3SigmaShift"
+      }
+    },
+    "2858": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 21725874600989
+      },
+      "_meta": {
+        "title": "RandomNoise"
+      }
+    },
+    "2859": {
+      "class_type": "LTXVSeparateAVLatent",
+      "inputs": {
+        "av_latent": [
+          "2868",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LTXVSeparateAVLatent"
+      }
+    },
+    "2860": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "2855",
+          0
+        ],
+        "conditioning": [
+          "2861",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "BasicGuider"
+      }
+    },
+    "2861": {
+      "class_type": "JZL_MiniMaxH3ImageToVideoDual",
+      "inputs": {
+        "prompt": "",
+        "width": [
+          "2847",
+          0
+        ],
+        "height": [
+          "2847",
+          1
+        ],
+        "length": [
+          "2847",
+          2
+        ],
+        "upscale_scale": [
+          "2853",
+          0
+        ],
+        "clip": [
+          "2852",
+          0
+        ],
+        "vae": [
+          "2853",
+          0
+        ],
+        "first_frame": [
+          "2796",
+          0
+        ],
+        "last_frame": [
+          "2799",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "JZL_MiniMaxH3ImageToVideoDual"
+      }
+    },
+    "2862": {
+      "class_type": "MinimaxH3LatentUpscaler3D",
+      "inputs": {
+        "model_name": "MiniMax-H3\\minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+        "mode": "scale by multiplier",
+        "mode.scale": [
+          "2847",
+          4
+        ],
+        "align": 32,
+        "enable_temporal_chunking": false,
+        "force_unload": "cuda",
+        "device": "cuda",
+        "precision": "fp16",
+        "latent": [
+          "2859",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "MinimaxH3LatentUpscaler3D"
+      }
+    },
+    "2863": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 3,
+        "denoise": 0.3,
+        "model": [
+          "2855",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "BasicScheduler"
+      }
+    },
+    "2864": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "2855",
+          0
+        ],
+        "conditioning": [
+          "2861",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "BasicGuider"
+      }
+    },
+    "2865": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1,
+        "model": [
+          "2855",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "BasicScheduler"
+      }
+    },
+    "2866": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "KSamplerSelect"
+      }
+    },
+    "2867": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "KSamplerSelect"
+      }
+    },
+    "2868": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "2858",
+          0
+        ],
+        "guider": [
+          "2860",
+          0
+        ],
+        "sampler": [
+          "2866",
+          0
+        ],
+        "sigmas": [
+          "2865",
+          0
+        ],
+        "latent_image": [
+          "2861",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustomAdvanced"
+      }
+    },
+    "2869": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "2858",
+          0
+        ],
+        "guider": [
+          "2864",
+          0
+        ],
+        "sampler": [
+          "2867",
+          0
+        ],
+        "sigmas": [
+          "2863",
+          0
+        ],
+        "latent_image": [
+          "2870",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustomAdvanced"
+      }
+    },
+    "2870": {
+      "class_type": "LTXVConcatAVLatent",
+      "inputs": {
+        "video_latent": [
+          "2862",
+          0
+        ],
+        "audio_latent": [
+          "2859",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "LTXVConcatAVLatent"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "2861"
+      },
+      "field": "inputs.prompt"
+    },
+    "width": {
+      "match": {
+        "node": "2861"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "2861"
+      },
+      "field": "inputs.height"
+    },
+    "length": {
+      "match": {
+        "node": "2861"
+      },
+      "field": "inputs.length"
+    },
+    "seed": {
+      "match": {
+        "node": "2858"
+      },
+      "field": "inputs.noise_seed",
+      "apply": "set_seed"
+    },
+    "steps": {
+      "match": {
+        "node": "2865"
+      },
+      "field": "inputs.steps",
+      "apply": "set_steps"
+    },
+    "first_frame_image": {
+      "match": {
+        "node": "2796"
+      },
+      "field": "inputs.image"
+    },
+    "last_frame_image": {
+      "match": {
+        "node": "2799"
+      },
+      "field": "inputs.image"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "2796"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    },
+    "ref_image_2": {
+      "match": {
+        "node": "2799"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "XB_SaveVideo"
+    },
+    "field": "outputs.video"
+  },
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "短剧首尾帧生成（镜头衔接）",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2865",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2858",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2796",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_2",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2799",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2861",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "width",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2861",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "height",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2861",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "length",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2861",
+          "field": "inputs.length"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "first_frame_image",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2796",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "last_frame_image",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "2799",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "2865"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "2858"
+        },
+        "field": "inputs.noise_seed"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "2796"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_2": {
+        "match": {
+          "node": "2799"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "prompt": {
+        "match": {
+          "node": "2861"
+        },
+        "field": "inputs.prompt"
+      },
+      "width": {
+        "match": {
+          "node": "2861"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "2861"
+        },
+        "field": "inputs.height"
+      },
+      "length": {
+        "match": {
+          "node": "2861"
+        },
+        "field": "inputs.length"
+      },
+      "first_frame_image": {
+        "match": {
+          "node": "2796"
+        },
+        "field": "inputs.image"
+      },
+      "last_frame_image": {
+        "match": {
+          "node": "2799"
+        },
+        "field": "inputs.image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "2802",
+        "class_type": "XB_SaveVideo",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "XB_SaveVideo"
+      },
+      "field": "outputs.video"
+    },
+    "requirements": {
+      "models": [
+        "MiniMax-H3\\minimax_h3_audio_vae_fp32.safetensors",
+        "MiniMax-H3\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "MiniMax-H3\\minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+        "MiniMax-H3\\minimax_h3_video_vae_fp16.safetensors",
+        "MiniMax-H3\\qwen3vl_32b_minimax_h3_int4_convrot.safetensors"
+      ],
+      "nodes": [
+        "BasicGuider",
+        "BasicScheduler",
+        "CLIPLoader",
+        "JZL_HailuoH3VideoParamsPro",
+        "JZL_MiniMaxH3ImageToVideoDual",
+        "KSamplerSelect",
+        "LTXVConcatAVLatent",
+        "LTXVSeparateAVLatent",
+        "LoadImage",
+        "MiniMaxH3SigmaShift",
+        "MinimaxH3LatentUpscaler3D",
+        "RandomNoise",
+        "SamplerCustomAdvanced",
+        "UNETLoader",
+        "VAEDecodeAudio",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_DisableNodes",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_SaveVideo",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecode"
+      ]
+    },
+    "cost": {
+      "steps": 8,
+      "total_steps": 11,
+      "sampler_count": 2,
+      "two_pass": true,
+      "lora_count": 1,
+      "has_upscale": true,
+      "node_count": 30,
+      "score": 46
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "首尾帧",
+    "model_id_guess": "minimax-h3",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": [],
+  "notes": "",
+  "required_models": [
+    "MiniMax-H3/minimax_h3_hybrid_fl2va_ref2va_b20-49-int8.safetensors",
+    "MiniMax-H3/minimax_h3_fl2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors"
+  ]
+}

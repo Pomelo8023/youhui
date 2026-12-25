@@ -1,0 +1,224 @@
+{
+  "name": "relayvsr_02",
+  "description": "02-RelayVSR 无限时长视频放大",
+  "model_id": "relayvsr",
+  "category": "upscale",
+  "tags": [
+    "RelayVSR",
+    "relayvsr"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 02-RelayVSR 无限时长视频放大",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/relayvsr_02.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "1": {
+      "class_type": "LoadVideo",
+      "inputs": {
+        "file": "004 (1).MP4"
+      },
+      "_meta": {
+        "title": "LoadVideo"
+      }
+    },
+    "208": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "RelayVSR 无限时长视频放大"
+      }
+    },
+    "209": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "213": {
+      "class_type": "XB_BatchVideoMerge",
+      "inputs": {
+        "merge": true,
+        "keep_segments": true,
+        "filename_prefix": "视频/RelayVSR/RelayVSR合并",
+        "format": "auto",
+        "format.codec": "auto",
+        "videos": [
+          "305",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_BatchVideoMerge"
+      }
+    },
+    "305": {
+      "class_type": "XB_LongVideoVSRUpscale",
+      "inputs": {
+        "unet_name": "RelayVSR\\relayvsr_x2_lightx2v_int8_convrot.safetensors",
+        "unet_weight_dtype": "default",
+        "vae_name": "RelayVSR\\relayvsr_flash_vae_x2_fp32.safetensors",
+        "start_time": 0,
+        "duration": 20,
+        "count": 1000,
+        "steps": 1,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "seed": 456844901698877,
+        "seed_increment": true,
+        "detail": 1,
+        "filename_prefix": "视频/RelayVSR/RelayVSR分段",
+        "bit_depth": "auto",
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "format": "auto",
+        "format.codec": "auto",
+        "video": [
+          "1",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_LongVideoVSRUpscale"
+      }
+    }
+  },
+  "param_mapping": {
+    "steps": {
+      "match": {
+        "node": "305"
+      },
+      "field": "inputs.steps"
+    },
+    "ref_video_1": {
+      "match": {
+        "node": "1"
+      },
+      "field": "inputs.file"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "XB_BatchVideoMerge"
+    }
+  },
+  "required_models": [],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "305",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_video_1",
+        "type": "video",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "1",
+          "field": "inputs.file"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "305"
+        },
+        "field": "inputs.steps"
+      },
+      "ref_video_1": {
+        "match": {
+          "node": "1"
+        },
+        "field": "inputs.file"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "213",
+        "class_type": "XB_BatchVideoMerge",
+        "priority": 0
+      },
+      {
+        "type": "video",
+        "node": "305",
+        "class_type": "XB_LongVideoVSRUpscale",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "XB_BatchVideoMerge"
+      }
+    },
+    "requirements": {
+      "models": [
+        "RelayVSR\\relayvsr_flash_vae_x2_fp32.safetensors",
+        "RelayVSR\\relayvsr_x2_lightx2v_int8_convrot.safetensors"
+      ],
+      "nodes": [
+        "LoadVideo",
+        "XB_BatchVideoMerge",
+        "XB_CanvasLabel",
+        "XB_LongVideoVSRUpscale"
+      ]
+    },
+    "cost": {
+      "steps": 1,
+      "total_steps": 1,
+      "sampler_count": 0,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": true,
+      "node_count": 5,
+      "score": 13
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "relayvsr",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

@@ -1,0 +1,1485 @@
+{
+  "name": "MiniMax H3 参考图生视频_文武双全（金鱼）",
+  "description": "金鱼分享的 MiniMax H3 综合参考工作流精简版：9 张参考图 + 3 段参考视频 + 3 段参考音频，6 个动作/速度 LoRA，SelfLift 高清二次采样，输出带音频的 mp4。原文件 101 个节点，转换时去掉了注释、预览、Reroute 与 Set/Get 中转，只留真正参与计算的节点。",
+  "model_id": "minimax-h3-local",
+  "category": "参考图生视频",
+  "tags": [
+    "Ref2VA",
+    "参考图",
+    "参考视频",
+    "参考音频",
+    "动作控制",
+    "金鱼",
+    "转换"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {
+    "resolution": "768原生",
+    "duration": 5,
+    "steps": 8,
+    "sampler": "selflift"
+  },
+  "workflow": {
+    "19": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "None",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "23": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "None",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "36": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "37": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "26": {
+      "class_type": "VHS_LoadVideo",
+      "inputs": {
+        "video": "",
+        "force_rate": 0,
+        "custom_width": 0,
+        "custom_height": 0,
+        "frame_load_cap": 0,
+        "skip_first_frames": 0,
+        "select_every_nth": 1,
+        "format": "AnimateDiff",
+        "choose video to upload": "image",
+        "videopreview": {
+          "paused": false,
+          "hidden": false,
+          "params": {
+            "custom_height": 0,
+            "force_rate": 0,
+            "custom_width": 0,
+            "select_every_nth": 1,
+            "frame_load_cap": 0,
+            "skip_first_frames": 0
+          }
+        }
+      },
+      "_meta": {
+        "title": "VHS_LoadVideo"
+      }
+    },
+    "27": {
+      "class_type": "VHS_LoadVideo",
+      "inputs": {
+        "video": "",
+        "force_rate": 0,
+        "custom_width": 0,
+        "custom_height": 0,
+        "frame_load_cap": 0,
+        "skip_first_frames": 0,
+        "select_every_nth": 1,
+        "format": "AnimateDiff",
+        "choose video to upload": "image",
+        "videopreview": {
+          "paused": false,
+          "hidden": false,
+          "params": {
+            "custom_height": 0,
+            "force_rate": 0,
+            "custom_width": 0,
+            "select_every_nth": 1,
+            "frame_load_cap": 0,
+            "skip_first_frames": 0
+          }
+        }
+      },
+      "_meta": {
+        "title": "VHS_LoadVideo"
+      }
+    },
+    "25": {
+      "class_type": "VHS_LoadVideo",
+      "inputs": {
+        "video": "",
+        "force_rate": 0,
+        "custom_width": 0,
+        "custom_height": 0,
+        "frame_load_cap": 0,
+        "skip_first_frames": 0,
+        "select_every_nth": 1,
+        "format": "AnimateDiff",
+        "choose video to upload": "image",
+        "videopreview": {
+          "paused": false,
+          "hidden": false,
+          "params": {
+            "custom_height": 0,
+            "force_rate": 0,
+            "custom_width": 0,
+            "select_every_nth": 1,
+            "frame_load_cap": 0,
+            "skip_first_frames": 0
+          }
+        }
+      },
+      "_meta": {
+        "title": "VHS_LoadVideo"
+      }
+    },
+    "199": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "None",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "200": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "None",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "201": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "None",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "15": {
+      "class_type": "LoadAudio",
+      "inputs": {
+        "audio": "None",
+        "upload": null
+      },
+      "_meta": {
+        "title": "LoadAudio"
+      }
+    },
+    "43": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "None",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "331": {
+      "class_type": "ModelAttentionBackend",
+      "inputs": {
+        "attention": "comfy kitchen attention",
+        "model": [
+          "343",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelAttentionBackend"
+      }
+    },
+    "329": {
+      "class_type": "ModelPreviewOverrideKJ",
+      "inputs": {
+        "max_resolution": 1024,
+        "jpeg_quality": 80,
+        "suppress_default_preview": true,
+        "preview_frames": 1024,
+        "preview_fps": 24,
+        "tiny_vae": "taeh3_full.safetensors",
+        "preview": "",
+        "model": [
+          "403",
+          0
+        ],
+        "vae": [
+          "36",
+          0
+        ],
+        "audio_vae": [
+          "37",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelPreviewOverrideKJ"
+      }
+    },
+    "343": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "motion_speed_slider_mmh3_v1.1.safetensors",
+        "strength_model": [
+          "366",
+          0
+        ],
+        "model": [
+          "345",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "250": {
+      "class_type": "ComfyMathExpression",
+      "inputs": {
+        "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+        "values.a": [
+          "259",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ComfyMathExpression"
+      }
+    },
+    "344": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Motion_Repair_V2.safetensors",
+        "strength_model": 0.3500000000000001,
+        "model": [
+          "342",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "342": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "H3_Combat_V2.safetensors",
+        "strength_model": 0.6500000000000001,
+        "model": [
+          "400",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "345": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "H3_Fight_Flow_V1.safetensors",
+        "strength_model": 0.3500000000000001,
+        "model": [
+          "344",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "192": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "38": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "253": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "397",
+          0
+        ],
+        "vae": [
+          "36",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecode"
+      }
+    },
+    "254": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "397",
+          0
+        ],
+        "vae": [
+          "37",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecodeAudio"
+      }
+    },
+    "332": {
+      "class_type": "BlockSparseAttention",
+      "inputs": {
+        "selection": "sol-attn",
+        "selection.tau": 1.3,
+        "start_percent": 0.2,
+        "end_percent": 1,
+        "dense_blocks": "",
+        "min_tokens": 12288,
+        "extra_tokens": 256,
+        "sink_conditioning": "exact_kv_and_rows",
+        "verbose": true,
+        "model": [
+          "331",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "BlockSparseAttention"
+      }
+    },
+    "333": {
+      "class_type": "MiniMaxH3SigmaShift",
+      "inputs": {
+        "shift_video": 12,
+        "shift_audio": 3.0000000000000004,
+        "model": [
+          "332",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "MiniMaxH3SigmaShift"
+      }
+    },
+    "328": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "265",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "265": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "prompt": [
+          "263",
+          0
+        ],
+        "width": [
+          "252",
+          0
+        ],
+        "height": [
+          "252",
+          1
+        ],
+        "length": [
+          "250",
+          1
+        ],
+        "ref_image_size": "match",
+        "clip": [
+          "38",
+          0
+        ],
+        "vae": [
+          "36",
+          0
+        ],
+        "audio_vae": [
+          "37",
+          0
+        ],
+        "ref_images.ref_image_0": [
+          "51",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "49",
+          0
+        ],
+        "ref_images.ref_image_2": [
+          "50",
+          0
+        ],
+        "ref_images.ref_image_3": [
+          "43",
+          0
+        ],
+        "ref_images.ref_image_4": [
+          "19",
+          0
+        ],
+        "ref_images.ref_image_5": [
+          "23",
+          0
+        ],
+        "ref_images.ref_image_6": [
+          "199",
+          0
+        ],
+        "ref_videos.ref_video_0": [
+          "27",
+          0
+        ],
+        "ref_videos.ref_video_1": [
+          "25",
+          0
+        ],
+        "ref_videos.ref_video_2": [
+          "26",
+          0
+        ],
+        "ref_audios.ref_audio_0": [
+          "48",
+          0
+        ],
+        "ref_audios.ref_audio_1": [
+          "14",
+          0
+        ],
+        "ref_audios.ref_audio_2": [
+          "15",
+          0
+        ],
+        "ref_images.ref_image_7": [
+          "200",
+          0
+        ],
+        "ref_images.ref_image_8": [
+          "201",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "MiniMaxH3ReferenceToVideo"
+      }
+    },
+    "49": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "男患者角色设定图2.jpg",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "50": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "首帧场景4.jpg",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "263": {
+      "class_type": "Text",
+      "inputs": {
+        "text": ""
+      },
+      "_meta": {
+        "title": "Text"
+      }
+    },
+    "364": {
+      "class_type": "VHS_VideoCombine",
+      "inputs": {
+        "frame_rate": 24,
+        "loop_count": 0,
+        "filename_prefix": "YZ_H3_",
+        "format": "video/h264-mp4",
+        "pix_fmt": "yuv420p",
+        "crf": 19,
+        "save_metadata": true,
+        "trim_to_audio": false,
+        "pingpong": false,
+        "save_output": true,
+        "videopreview": {
+          "paused": false,
+          "hidden": false,
+          "params": {
+            "storageProvider": "tos",
+            "metadata": {
+              "duration": 13.666666666666666,
+              "kind": "video",
+              "frame_count": 328,
+              "width": 1920,
+              "fps": 24,
+              "height": 1088
+            },
+            "cos_url": "https://rh-comfyui01.tos-cn-beijing.volces.com/0bda426bcfea2b97ff263ebac2036b97/output/YZ_H3__00002_p82-audio_kxkqy_1791910446.mp4",
+            "workflow": "YZ_H3__00002_p82.png",
+            "format": "video/h264-mp4",
+            "subfolder": "",
+            "label": "Normal",
+            "type": "output",
+            "frame_rate": 24,
+            "bucket": "rh-comfyui01",
+            "score": 0,
+            "filename": "YZ_H3__00002_p82-audio_kxkqy_1791910446.mp4",
+            "fullpath": "/data/ComfyUI/personal/0bda426bcfea2b97ff263ebac2036b97/output/YZ_H3__00002_p82-audio.mp4",
+            "objectKey": "0bda426bcfea2b97ff263ebac2036b97/output/YZ_H3__00002_p82-audio_kxkqy_1791910446.mp4"
+          }
+        },
+        "images": [
+          "253",
+          0
+        ],
+        "audio": [
+          "254",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VHS_VideoCombine"
+      }
+    },
+    "53": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "minimax_h3_dmad_full_dareties_v4_step600_comfy_fro.safetensors",
+        "strength_model": 0.8000000000000002,
+        "model": [
+          "192",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "400": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "MysticXXX_MMH3-V1.safetensors",
+        "strength_model": 0.35,
+        "model": [
+          "53",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "397": {
+      "class_type": "SelfLiftH3Sampler",
+      "inputs": {
+        "seed": 1004877498345751,
+        "control_after_generate": "randomize",
+        "cfg": 1,
+        "transition_step": 6,
+        "lowres_scale": 0.6000000000000001,
+        "rho": 0,
+        "w_min": 0.5,
+        "w_max": 1,
+        "upscaler_model": "h3_upscaler_lms_v0.1.safetensors",
+        "highres_tiling": false,
+        "upscaler_unload": true,
+        "model": [
+          "329",
+          0
+        ],
+        "positive": [
+          "265",
+          0
+        ],
+        "negative": [
+          "328",
+          0
+        ],
+        "vae": [
+          "36",
+          0
+        ],
+        "latent_image": [
+          "265",
+          1
+        ],
+        "sampler": [
+          "255",
+          0
+        ],
+        "sigmas": [
+          "261",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SelfLiftH3Sampler"
+      }
+    },
+    "255": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "KSamplerSelect"
+      }
+    },
+    "261": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 12,
+        "denoise": 1,
+        "model": [
+          "329",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "BasicScheduler"
+      }
+    },
+    "51": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "女医生角色设定图.jpg",
+        "upload": "image"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "366": {
+      "class_type": "GoohaiUniversalSlider",
+      "inputs": {
+        "值": 3,
+        "output_type": "int"
+      },
+      "_meta": {
+        "title": "速度滑块（-10 - +10）"
+      }
+    },
+    "14": {
+      "class_type": "LoadAudio",
+      "inputs": {
+        "audio": "None",
+        "upload": null
+      },
+      "_meta": {
+        "title": "LoadAudio"
+      }
+    },
+    "48": {
+      "class_type": "LoadAudio",
+      "inputs": {
+        "audio": "None",
+        "upload": null
+      },
+      "_meta": {
+        "title": "LoadAudio"
+      }
+    },
+    "252": {
+      "class_type": "ResolutionSelector",
+      "inputs": {
+        "aspect_ratio": "16:9 (Widescreen)",
+        "megapixels": 1.5,
+        "multiple": 32
+      },
+      "_meta": {
+        "title": "ResolutionSelector"
+      }
+    },
+    "259": {
+      "class_type": "PrimitiveFloat",
+      "inputs": {
+        "value": 12
+      },
+      "_meta": {
+        "title": "视频时长（秒）"
+      }
+    },
+    "401": {
+      "class_type": "MiniMaxChunkFeedForward",
+      "inputs": {
+        "chunks": 2,
+        "seq_threshold": 4096,
+        "model": [
+          "333",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "MiniMaxChunkFeedForward"
+      }
+    },
+    "403": {
+      "class_type": "MiniMaxLowVRAMAttention",
+      "inputs": {
+        "head_chunks": 4,
+        "model": [
+          "401",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "MiniMaxLowVRAMAttention"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "263",
+        "type": "Text"
+      },
+      "field": "inputs.text"
+    },
+    "duration": {
+      "match": {
+        "node": "259",
+        "type": "PrimitiveFloat"
+      },
+      "field": "inputs.value"
+    },
+    "seed": {
+      "match": {
+        "node": "397",
+        "type": "SelfLiftH3Sampler"
+      },
+      "field": "inputs.seed"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "51",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_image_2": {
+      "match": {
+        "node": "49",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_image_3": {
+      "match": {
+        "node": "50",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_image_4": {
+      "match": {
+        "node": "43",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_image_5": {
+      "match": {
+        "node": "19",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_image_6": {
+      "match": {
+        "node": "23",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_image_7": {
+      "match": {
+        "node": "199",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_image_8": {
+      "match": {
+        "node": "200",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_image_9": {
+      "match": {
+        "node": "201",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "ref_audio_1": {
+      "match": {
+        "node": "48",
+        "type": "LoadAudio"
+      },
+      "field": "inputs.audio"
+    },
+    "ref_audio_2": {
+      "match": {
+        "node": "14",
+        "type": "LoadAudio"
+      },
+      "field": "inputs.audio"
+    },
+    "ref_audio_3": {
+      "match": {
+        "node": "15",
+        "type": "LoadAudio"
+      },
+      "field": "inputs.audio"
+    },
+    "ref_video_1": {
+      "match": {
+        "node": "27",
+        "type": "VHS_LoadVideo"
+      },
+      "field": "inputs.video"
+    },
+    "ref_video_2": {
+      "match": {
+        "node": "25",
+        "type": "VHS_LoadVideo"
+      },
+      "field": "inputs.video"
+    },
+    "ref_video_3": {
+      "match": {
+        "node": "26",
+        "type": "VHS_LoadVideo"
+      },
+      "field": "inputs.video"
+    },
+    "steps": {
+      "match": {
+        "node": "261"
+      },
+      "field": "inputs.steps"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "VHS_VideoCombine"
+    },
+    "note": "视频输出在 ComfyUI 的 output 目录下，文件名前缀 YZ_H3_"
+  },
+  "notes": {
+    "source": "YZ金鱼-MiniMax_H3_终极篇-文武双全v2.json（UI 格式，101 节点）",
+    "conversion": "由 workflow_engine/ui_to_api.py 自动转换，转换后节点数 44",
+    "required_nodes": [
+      "MiniMaxH3ReferenceToVideo",
+      "SelfLiftH3Sampler",
+      "MiniMaxH3SigmaShift",
+      "ModelAttentionBackend",
+      "BlockSparseAttention",
+      "MiniMaxChunkFeedForward",
+      "MiniMaxLowVRAMAttention",
+      "ModelPreviewOverrideKJ",
+      "GoohaiUniversalSlider",
+      "ResolutionSelector",
+      "ComfyMathExpression",
+      "VHS_VideoCombine",
+      "VHS_LoadVideo",
+      "GetNode/SetNode（ComfyUI-KJNodes，转换后已不需要）"
+    ],
+    "use_case": "多参考素材的动作/剧情短片：角色图锁形象，参考视频控动作，参考音频控口型与节奏",
+    "warning": "首次使用前请在 ComfyUI 里手动跑通原版工作流，确认自定义节点与模型齐全"
+  },
+  "required_models": [
+    {
+      "type": "vae",
+      "filename": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "directory": "models/vae",
+      "required": true
+    },
+    {
+      "type": "vae",
+      "filename": "minimax_h3_audio_vae_fp32.safetensors",
+      "directory": "models/vae",
+      "required": true
+    },
+    {
+      "type": "lora",
+      "filename": "motion_speed_slider_mmh3_v1.1.safetensors",
+      "directory": "models/loras",
+      "required": false
+    },
+    {
+      "type": "lora",
+      "filename": "Motion_Repair_V2.safetensors",
+      "directory": "models/loras",
+      "required": false
+    },
+    {
+      "type": "lora",
+      "filename": "H3_Combat_V2.safetensors",
+      "directory": "models/loras",
+      "required": false
+    },
+    {
+      "type": "lora",
+      "filename": "H3_Fight_Flow_V1.safetensors",
+      "directory": "models/loras",
+      "required": false
+    },
+    {
+      "type": "diffusion",
+      "filename": "minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors",
+      "directory": "models/diffusion_models",
+      "required": true
+    },
+    {
+      "type": "clip",
+      "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "directory": "models/text_encoders",
+      "required": true
+    },
+    {
+      "type": "lora",
+      "filename": "minimax_h3_dmad_full_dareties_v4_step600_comfy_fro.safetensors",
+      "directory": "models/loras",
+      "required": false
+    },
+    {
+      "type": "lora",
+      "filename": "MysticXXX_MMH3-V1.safetensors",
+      "directory": "models/loras",
+      "required": false
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "叠加 6 个 LoRA"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "261",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "397",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "51",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_2",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "49",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_3",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "50",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_4",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "43",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_5",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "19",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_6",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "23",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_7",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "199",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_8",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "200",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_9",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "201",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_video_1",
+        "type": "video",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "27",
+          "field": "inputs.video"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_video_2",
+        "type": "video",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "25",
+          "field": "inputs.video"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_video_3",
+        "type": "video",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "26",
+          "field": "inputs.video"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_audio_1",
+        "type": "audio",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "48",
+          "field": "inputs.audio"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_audio_2",
+        "type": "audio",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "14",
+          "field": "inputs.audio"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_audio_3",
+        "type": "audio",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "15",
+          "field": "inputs.audio"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "263",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "duration",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "259",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "261"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "397"
+        },
+        "field": "inputs.seed"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "51"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_2": {
+        "match": {
+          "node": "49"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_3": {
+        "match": {
+          "node": "50"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_4": {
+        "match": {
+          "node": "43"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_5": {
+        "match": {
+          "node": "19"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_6": {
+        "match": {
+          "node": "23"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_7": {
+        "match": {
+          "node": "199"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_8": {
+        "match": {
+          "node": "200"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_9": {
+        "match": {
+          "node": "201"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_video_1": {
+        "match": {
+          "node": "27"
+        },
+        "field": "inputs.video"
+      },
+      "ref_video_2": {
+        "match": {
+          "node": "25"
+        },
+        "field": "inputs.video"
+      },
+      "ref_video_3": {
+        "match": {
+          "node": "26"
+        },
+        "field": "inputs.video"
+      },
+      "ref_audio_1": {
+        "match": {
+          "node": "48"
+        },
+        "field": "inputs.audio"
+      },
+      "ref_audio_2": {
+        "match": {
+          "node": "14"
+        },
+        "field": "inputs.audio"
+      },
+      "ref_audio_3": {
+        "match": {
+          "node": "15"
+        },
+        "field": "inputs.audio"
+      },
+      "prompt": {
+        "match": {
+          "node": "263"
+        },
+        "field": "inputs.text"
+      },
+      "duration": {
+        "match": {
+          "node": "259"
+        },
+        "field": "inputs.value"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "364",
+        "class_type": "VHS_VideoCombine",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "VHS_VideoCombine"
+      },
+      "note": "视频输出在 ComfyUI 的 output 目录下，文件名前缀 YZ_H3_"
+    },
+    "requirements": {
+      "models": [
+        "H3_Combat_V2.safetensors",
+        "H3_Fight_Flow_V1.safetensors",
+        "Motion_Repair_V2.safetensors",
+        "MysticXXX_MMH3-V1.safetensors",
+        "minimax_h3_audio_vae_fp32.safetensors",
+        "minimax_h3_dmad_full_dareties_v4_step600_comfy_fro.safetensors",
+        "minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors",
+        "minimax_h3_video_vae_int8_convrot.safetensors",
+        "motion_speed_slider_mmh3_v1.1.safetensors",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+      ],
+      "nodes": [
+        "BasicScheduler",
+        "BlockSparseAttention",
+        "CLIPLoader",
+        "ComfyMathExpression",
+        "ConditioningZeroOut",
+        "GoohaiUniversalSlider",
+        "KSamplerSelect",
+        "LoadAudio",
+        "LoadImage",
+        "LoraLoaderModelOnly",
+        "MiniMaxChunkFeedForward",
+        "MiniMaxH3ReferenceToVideo",
+        "MiniMaxH3SigmaShift",
+        "MiniMaxLowVRAMAttention",
+        "ModelAttentionBackend",
+        "ModelPreviewOverrideKJ",
+        "PrimitiveFloat",
+        "ResolutionSelector",
+        "SelfLiftH3Sampler",
+        "Text",
+        "UNETLoader",
+        "VAEDecode",
+        "VAEDecodeAudio",
+        "VAELoader",
+        "VHS_LoadVideo",
+        "VHS_VideoCombine"
+      ]
+    },
+    "cost": {
+      "steps": 12,
+      "total_steps": 12,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 6,
+      "has_upscale": false,
+      "node_count": 44,
+      "score": 29
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "叠加 6 个 LoRA"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "minimax-h3-local",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

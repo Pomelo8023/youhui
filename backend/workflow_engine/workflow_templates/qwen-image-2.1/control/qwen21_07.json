@@ -1,0 +1,552 @@
+{
+  "name": "qwen21_07",
+  "description": "07-Qwen-image-2.1 控制生图-A",
+  "model_id": "qwen-image",
+  "category": "control",
+  "tags": [
+    "Qwen-image-2.1",
+    "qwen-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 07-Qwen-image-2.1 控制生图-A",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/qwen21_07.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "262": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_a": [
+          "290",
+          0
+        ],
+        "image_b": [
+          "295",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "280": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Qwen-image-2.1 控制生图-A"
+      }
+    },
+    "281": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "282": {
+      "class_type": "XB_ImagePreset",
+      "inputs": {
+        "output_lang": "中文 [ZH]",
+        "preset_mode": "无预设",
+        "three_view_text": "",
+        "internal_prompt": "人物的肢体姿态、骨骼朝向与手部摆放严格重合图1。人物穿着完全由图2定义的整套服装，精准还原图2中展示的版型、材质、层次与色彩搭配。饰品与配件严格与图2保持一致：仅呈现图2中可见的单品；图2若无帽子则头部保持无配饰，图2若无包袋则不携带任何包，绝不添加图2展示之外的任何额外衣物、头饰或手提物件。\n\n真人实拍摄影，一个真实的18岁中国女孩，自然白皙细腻的皮肤。",
+        "manager_settings": "",
+        "pose_ref": "",
+        "outfit_ref": "",
+        "xb_image_preset": ""
+      },
+      "_meta": {
+        "title": "XB_ImagePreset"
+      }
+    },
+    "283": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 0,
+        "model": [
+          "294",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "284": {
+      "class_type": "FluxKontextMultiReferenceLatentMethod",
+      "inputs": {
+        "reference_latents_method": "index_timestep_zero",
+        "conditioning": [
+          "288",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextMultiReferenceLatentMethod"
+      }
+    },
+    "285": {
+      "class_type": "FluxKontextMultiReferenceLatentMethod",
+      "inputs": {
+        "reference_latents_method": "index_timestep_zero",
+        "conditioning": [
+          "287",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextMultiReferenceLatentMethod"
+      }
+    },
+    "286": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "295",
+          0
+        ],
+        "vae": [
+          "300",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncode"
+      }
+    },
+    "287": {
+      "class_type": "TextEncodeQwenImageEditPlus",
+      "inputs": {
+        "prompt": "姿势不符，动作扭曲，肢体错位，手部畸形，手指异常，多余的手臂，多余的腿，服装不符，凭空添加的帽子，凭空添加的头饰，多余的包包，凭空出现的手袋，多余的外套，多余的配饰，未指定的饰品，串色，布料穿模。",
+        "clip": [
+          "299",
+          0
+        ],
+        "vae": [
+          "300",
+          0
+        ],
+        "image1": [
+          "295",
+          0
+        ],
+        "image2": [
+          "295",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeQwenImageEditPlus"
+      }
+    },
+    "288": {
+      "class_type": "TextEncodeQwenImageEditPlus",
+      "inputs": {
+        "prompt": [
+          "282",
+          0
+        ],
+        "clip": [
+          "299",
+          0
+        ],
+        "vae": [
+          "300",
+          0
+        ],
+        "image1": [
+          "295",
+          0
+        ],
+        "image2": [
+          "295",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeQwenImageEditPlus (Positive)"
+      }
+    },
+    "290": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "不做任何清理",
+        "samples": [
+          "297",
+          0
+        ],
+        "vae": [
+          "300",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "291": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Qwen/Qwen-2.1",
+        "images": [
+          "290",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "292": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "290",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    },
+    "294": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "298",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "295": {
+      "class_type": "XB_ImageScalePixels",
+      "inputs": {
+        "upscale_method": "lanczos",
+        "megapixels": 1,
+        "resolution_step": 32,
+        "image1": [
+          "282",
+          1
+        ],
+        "image4": [
+          "282",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "XB_ImageScalePixels"
+      }
+    },
+    "296": {
+      "class_type": "QwenImage21Cache",
+      "inputs": {
+        "device": "auto",
+        "dtype": "default",
+        "model": [
+          "283",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "QwenImage21Cache"
+      }
+    },
+    "297": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 744257091330959,
+        "steps": 25,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "296",
+          0
+        ],
+        "positive": [
+          "284",
+          0
+        ],
+        "negative": [
+          "285",
+          0
+        ],
+        "latent_image": [
+          "286",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "298": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Qwen-Image\\qwen_image_2.1_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "299": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Qwen-Image\\qwen3vl_8b_int8_convrot.safetensors",
+        "type": "qwen_image",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "300": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Qwen-Image\\qwen_image_2.1_vae_bf16.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "287"
+      },
+      "field": "inputs.prompt"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "287"
+      },
+      "field": "inputs.prompt"
+    },
+    "steps": {
+      "match": {
+        "node": "297"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "297"
+      },
+      "field": "inputs.seed"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "qwen_image_2.1_int8_convrot.safetensors",
+      "path": "Qwen-Image\\qwen_image_2.1_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_8b_int8_convrot.safetensors",
+      "path": "Qwen-Image\\qwen3vl_8b_int8_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_image_2.1_vae_bf16.safetensors",
+      "path": "Qwen-Image\\qwen_image_2.1_vae_bf16.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节",
+    "总步数 25 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "287",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "287",
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "297",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "297",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "287"
+        },
+        "field": "inputs.prompt"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "287"
+        },
+        "field": "inputs.prompt"
+      },
+      "steps": {
+        "match": {
+          "node": "297"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "297"
+        },
+        "field": "inputs.seed"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "291",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Qwen-Image\\qwen3vl_8b_int8_convrot.safetensors",
+        "Qwen-Image\\qwen_image_2.1_int8_convrot.safetensors",
+        "Qwen-Image\\qwen_image_2.1_vae_bf16.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "FluxKontextMultiReferenceLatentMethod",
+        "ImageCompare",
+        "KSampler",
+        "QwenImage21Cache",
+        "SaveImage",
+        "TextEncodeQwenImageEditPlus",
+        "UNETLoader",
+        "VAEEncode",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImagePreset",
+        "XB_ImageScalePixels",
+        "XB_PlaySound",
+        "XB_Sage_BlockSwap",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 25,
+      "total_steps": 25,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": true,
+      "node_count": 20,
+      "score": 44
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节",
+      "总步数 25 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "qwen-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

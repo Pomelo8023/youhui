@@ -1,0 +1,766 @@
+{
+  "name": "MiniMax H3 帧锚定多参考工作流(AddGuide)",
+  "description": "在视频时间轴任意帧锚定参考图，锁定角色面部/风格。基于MiniMaxH3AddGuide节点，比首尾帧控制更精确。frame_idx=0从首帧开始，负值从末尾计数。",
+  "model_id": "minimax-h3-local",
+  "category": "ref2va",
+  "tags": [
+    "minimax-h3",
+    "ref2va",
+    "addguide",
+    "帧锚定",
+    "角色一致性",
+    "多帧参考"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {
+    "resolution": "768原生",
+    "duration": 5,
+    "steps": 12,
+    "sampler": "res_multistep",
+    "scheduler": "beta"
+  },
+  "workflow": {
+    "1": {
+      "class_type": "UNETLoader",
+      "_meta": {
+        "title": "加载H3模型"
+      },
+      "inputs": {
+        "unet_name": "minimax_h3_fl2va_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "2": {
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "加载CLIP"
+      },
+      "inputs": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "stable_cascade"
+      }
+    },
+    "3": {
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载视频VAE"
+      },
+      "inputs": {
+        "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+      }
+    },
+    "4": {
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载首帧图片"
+      },
+      "inputs": {
+        "image": "first_frame.png",
+        "upload": "image"
+      }
+    },
+    "5": {
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载尾帧图片"
+      },
+      "inputs": {
+        "image": "last_frame.png",
+        "upload": "image"
+      }
+    },
+    "6": {
+      "class_type": "MiniMaxH3ImageToVideo",
+      "_meta": {
+        "title": "H3条件编码（FL2VA）"
+      },
+      "inputs": {
+        "clip": [
+          "2",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ],
+        "prompt": "",
+        "width": 1344,
+        "height": 768,
+        "length": 124,
+        "first_frame": [
+          "4",
+          0
+        ],
+        "last_frame": [
+          "5",
+          0
+        ]
+      }
+    },
+    "7": {
+      "class_type": "RandomNoise",
+      "_meta": {
+        "title": "随机噪声"
+      },
+      "inputs": {
+        "noise_seed": 42
+      }
+    },
+    "8": {
+      "class_type": "BasicGuider",
+      "_meta": {
+        "title": "引导器"
+      },
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "conditioning": [
+          "200",
+          0
+        ]
+      }
+    },
+    "9": {
+      "class_type": "KSamplerSelect",
+      "_meta": {
+        "title": "采样器选择"
+      },
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "10": {
+      "class_type": "BasicScheduler",
+      "_meta": {
+        "title": "噪声调度"
+      },
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "scheduler": "beta",
+        "steps": 12,
+        "denoise": 1.0
+      }
+    },
+    "11": {
+      "class_type": "SamplerCustomAdvanced",
+      "_meta": {
+        "title": "高级采样"
+      },
+      "inputs": {
+        "noise": [
+          "7",
+          0
+        ],
+        "guider": [
+          "8",
+          0
+        ],
+        "sampler": [
+          "9",
+          0
+        ],
+        "sigmas": [
+          "10",
+          0
+        ],
+        "latent_image": [
+          "200",
+          1
+        ]
+      }
+    },
+    "12": {
+      "class_type": "VAEDecode",
+      "_meta": {
+        "title": "解码视频帧"
+      },
+      "inputs": {
+        "samples": [
+          "11",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ]
+      }
+    },
+    "13": {
+      "class_type": "VHS_VideoCombine",
+      "_meta": {
+        "title": "合成视频"
+      },
+      "inputs": {
+        "images": [
+          "12",
+          0
+        ],
+        "frame_rate": 24,
+        "loop_count": 0,
+        "filename_prefix": "pomelo_h3_fl2va",
+        "format": "video/h264-mp4",
+        "pix_fmt": "yuv420p",
+        "crf": 19,
+        "save_metadata": true,
+        "pingpong": false,
+        "save_output": true
+      }
+    },
+    "200": {
+      "class_type": "MiniMaxH3AddGuide",
+      "_meta": {
+        "title": "帧锚定引导(AddGuide)"
+      },
+      "inputs": {
+        "positive": [
+          "6",
+          0
+        ],
+        "latent": [
+          "6",
+          1
+        ],
+        "vae": [
+          "3",
+          0
+        ],
+        "audio_vae": [
+          "3",
+          0
+        ],
+        "image": [
+          "201",
+          0
+        ],
+        "frame_idx": 0
+      }
+    },
+    "201": {
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "参考锚定图"
+      },
+      "inputs": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "title": "H3条件编码（FL2VA）",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.prompt"
+    },
+    "width": {
+      "match": {
+        "title": "H3条件编码（FL2VA）",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "title": "H3条件编码（FL2VA）",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.height"
+    },
+    "length": {
+      "match": {
+        "title": "H3条件编码（FL2VA）",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.length"
+    },
+    "first_frame": {
+      "match": {
+        "title": "加载首帧图片",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "last_frame": {
+      "match": {
+        "title": "加载尾帧图片",
+        "type": "LoadImage"
+      },
+      "field": "inputs.image",
+      "type": "image_path"
+    },
+    "resolution": {
+      "match": {
+        "title": "H3条件编码（FL2VA）",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "apply": "set_resolution",
+      "params": [
+        "width",
+        "height"
+      ]
+    },
+    "duration": {
+      "match": {
+        "title": "H3条件编码（FL2VA）",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "apply": "set_duration",
+      "params": [
+        "length",
+        "frame_rate"
+      ]
+    },
+    "steps": {
+      "match": {
+        "title": "噪声调度",
+        "type": "BasicScheduler"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "title": "随机噪声",
+        "type": "RandomNoise"
+      },
+      "field": "inputs.noise_seed"
+    },
+    "sampler_name": {
+      "match": {
+        "title": "采样器选择",
+        "type": "KSamplerSelect"
+      },
+      "field": "inputs.sampler_name"
+    },
+    "scheduler": {
+      "match": {
+        "title": "噪声调度",
+        "type": "BasicScheduler"
+      },
+      "field": "inputs.scheduler"
+    },
+    "anchor_frame": {
+      "match": {
+        "type": "MiniMaxH3AddGuide"
+      },
+      "field": "inputs.frame_idx"
+    },
+    "frames": {
+      "match": {
+        "node": "6"
+      },
+      "field": "inputs.length"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "4"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    },
+    "ref_image_2": {
+      "match": {
+        "node": "5"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    },
+    "ref_image_3": {
+      "match": {
+        "node": "201"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "VHS_VideoCombine"
+    },
+    "field": "outputs.images",
+    "note": "视频输出在ComfyUI的output目录下"
+  },
+  "notes": {
+    "workflow_structure": "模型加载 → CLIP加载 → VAE加载 → 加载首帧图片 → 加载尾帧图片 → MiniMaxH3ImageToVideo条件编码（传入first_frame和last_frame）→ RandomNoise → BasicGuider → KSamplerSelect → BasicScheduler → SamplerCustomAdvanced采样 → VAEDecode解码 → VHS_VideoCombine合成视频",
+    "mode": "FL2VA（首尾帧生视频）",
+    "required_inputs": [
+      "prompt",
+      "first_frame",
+      "last_frame"
+    ],
+    "optional_inputs": [],
+    "use_case": "链式生成的镜头衔接，上一镜头的尾帧作为下一镜头的首帧，保持画面连贯性",
+    "important": "首帧和尾帧图片需要放在ComfyUI的input目录下，或者通过LoadImage节点上传。两张图片尺寸建议一致，且和width/height匹配。"
+  },
+  "required_models": [
+    {
+      "type": "diffusion",
+      "filename": "minimax_h3_fl2va_int8_convrot.safetensors",
+      "directory": "models/diffusion_models",
+      "description": "扩散模型",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_int8_convrot.safetensors"
+    },
+    {
+      "type": "clip",
+      "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "directory": "models/text_encoders",
+      "description": "CLIP文本编码器",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+    },
+    {
+      "type": "vae",
+      "filename": "minimax_h3_video_vae_fp16.safetensors",
+      "directory": "models/vae",
+      "description": "VAE解码器",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors"
+    }
+  ],
+  "id": "minimax_h3_addguide_anchor",
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "步数 12",
+    "分辨率 1344x768"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "角色一致性",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "frames",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "6",
+          "field": "inputs.length"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "4",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_2",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "5",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_3",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "201",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "length",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.length"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "first_frame",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "last_frame",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "resolution",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": null
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "duration",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": null
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "sampler_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.sampler_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "scheduler",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.scheduler"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "anchor_frame",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.frame_idx"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "frames": {
+        "match": {
+          "node": "6"
+        },
+        "field": "inputs.length"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "4"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_2": {
+        "match": {
+          "node": "5"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_3": {
+        "match": {
+          "node": "201"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "13",
+        "class_type": "VHS_VideoCombine",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "VHS_VideoCombine"
+      },
+      "field": "outputs.images",
+      "note": "视频输出在ComfyUI的output目录下"
+    },
+    "requirements": {
+      "models": [
+        "minimax_h3_fl2va_int8_convrot.safetensors",
+        "minimax_h3_video_vae_fp16.safetensors",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+      ],
+      "nodes": [
+        "BasicGuider",
+        "BasicScheduler",
+        "CLIPLoader",
+        "KSamplerSelect",
+        "LoadImage",
+        "MiniMaxH3AddGuide",
+        "MiniMaxH3ImageToVideo",
+        "RandomNoise",
+        "SamplerCustomAdvanced",
+        "UNETLoader",
+        "VAEDecode",
+        "VAELoader",
+        "VHS_VideoCombine"
+      ]
+    },
+    "cost": {
+      "steps": 12,
+      "total_steps": 12,
+      "width": 1344,
+      "height": 768,
+      "frames": 124,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 15,
+      "pixels": 1032192,
+      "resolution": "1344x768",
+      "megapixels": 1.03,
+      "score": 41
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "步数 12",
+      "分辨率 1344x768"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "角色一致性",
+    "model_id_guess": "minimax-h3-local",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

@@ -1,0 +1,32 @@
+234	漂跨	<button class="btn btn-secondary" @click="openSeedPanel" :class="{ active: globalSeedEnabled }" title="全局种子：开启后所有镜头继承同一个 seed，防止角色跨镜头漂移">
+292	畸	<button class="btn btn-secondary" :class="{ loading: activeShot._reviewLoading }" @click="runVisualReview" :disabled="!activeShot.outputUrl || activeShot._reviewLoading" title="agnes-3.0-flash 多模态自动检查这一镜是否符合提示词、有无畸变">
+341	剩	<span>预估剩余时间：计算中...</span>
+620	枪炸爆玻璃碎裂	<input v-model="activeShot.sfx" type="text" class="form-input" placeholder="爆炸、枪声、玻璃碎裂..." />
+696	漂	<button class="btn btn-text" @click="checkScriptConsistency" :disabled="isCheckingScript" title="高级检查角色代词指代/名称漂移">
+747	账	<button class="btn btn-text" @click="showProjectSummary" title="查看剧集规划和账本">
+750	摘	项目摘要
+1371	广	<option value="commercial">广告</option>
+1706	跨	// 一键成片自动启用帧中继（保证跨镜连贯）
+1898	括	if (!confirm('H3内置优化所有镜头提示词，包括状态/服装/场景/道具/光影/角色/表情/台词，确认')) {
+1977	廊教	const sceneName = prompt('请输入场景名称（如：教室、走廊）')
+2118	摘	// 项目摘要
+2124	摘	let msg = `项目摘要\n\n`
+2128	际	msg += `实际总时长 ${d.total_actual_duration} 秒\n`
+2130	花际	msg += `实际花费：$${d.total_actual_cost.toFixed(4)}\n`
+2131	账	msg += `账本条目：${d.total_ledger_entries}\n\n`
+2144	摘	toast.show('获取项目摘要失败：' + e);
+2250	际	msg += d.note + '\n\n实际费用: $0（限时免费中'
+2261	教	const text = prompt('请粘贴剧本，或按场景标记（INT. 教室 - 场景1：教室）：')
+2292	夹	toast.show(`剪映草稿导出成功\n路径：${data.draft_path}\n片段数 ${data.clip_count}\n总时长 ${data.total_duration} 秒\n\n将整个文件夹导入剪映即可编辑`)
+2330	派	antagonist: '反派',
+2374	商广	commercial: '商业广告质感',
+2724	损	toast.show('导入失败：文件格式错误或文件已损坏')
+2794	仅	// 检查景别与运镜，仅警告不强制
+2851	漂	// ===== P0：全局种子防漂移 =====
+3198	仅	// 第三方 API Key（仅前端，不写进环境变量）
+3201	囊胶	// 同步到全局 settings，顶部胶囊显示当前模型
+3341	及	// 链式生成：自动把第 2 镜及以后的模式改为 I2VA
+3452	违	suggestions.push('检查画面描述是否包含违规内容')
+4046	及	// 链式生成：自动准备第 2 镜及以后的模式
+4225	溢	/* 保证所有子元素不会溢出 */
+4938	激	/* 链式生成按钮激活态 */

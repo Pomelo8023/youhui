@@ -1,0 +1,2387 @@
+{
+  "name": "flux3_03",
+  "description": "03-Flux-3-klein 96视角切换工作流",
+  "model_id": "flux3",
+  "category": "view",
+  "tags": [
+    "Flux-3",
+    "flux3"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 03-Flux-3-klein 96视角切换工作流",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/flux3_03.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "57": {
+      "class_type": "XB_ShenBi",
+      "inputs": {
+        "mode": "编辑",
+        "aspect_ratio": "9:16",
+        "width": 736,
+        "height": 1280,
+        "canvas_color": "白色",
+        "image": "002.png",
+        "painted_data": "",
+        "created_data": "",
+        "xb_sb_actions": ""
+      },
+      "_meta": {
+        "title": "XB_ShenBi"
+      }
+    },
+    "63": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Flux-3-klein 96视角切换"
+      }
+    },
+    "64": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "74": {
+      "class_type": "XB_DisableGroups",
+      "inputs": {
+        "xb_toggle_panel": ""
+      },
+      "_meta": {
+        "title": "XB_DisableGroups"
+      }
+    },
+    "825": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Flux3/单图编辑/Flux3多视角",
+        "images": [
+          "837",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "826": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Flux-3\\flux3-image-klein-bf16.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "827": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Flux-3\\qwen3vl_4b_int8_convrot.safetensors",
+        "type": "flux3",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "828": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Flux-3\\flux2-vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "829": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "830",
+          0
+        ],
+        "clip": [
+          "827",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Positive Prompt"
+      }
+    },
+    "830": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "840",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "PreviewAny"
+      }
+    },
+    "831": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "826",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "832": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "829",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "833": {
+      "class_type": "ReferenceMultiLatent",
+      "inputs": {
+        "resolution": "keep resolution",
+        "positive": [
+          "829",
+          0
+        ],
+        "negative": [
+          "832",
+          0
+        ],
+        "vae": [
+          "828",
+          0
+        ],
+        "images.image0": [
+          "57",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceMultiLatent"
+      }
+    },
+    "834": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 268317668860952,
+        "steps": 16,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "835",
+          0
+        ],
+        "positive": [
+          "833",
+          0
+        ],
+        "negative": [
+          "833",
+          1
+        ],
+        "latent_image": [
+          "833",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "835": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "831",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "836": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "837",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "837": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 4096,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "834",
+          0
+        ],
+        "vae": [
+          "828",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "839": {
+      "class_type": "easy promptLine",
+      "inputs": {
+        "prompt": [
+          "938",
+          0
+        ],
+        "start_index": 0,
+        "max_rows": 1000,
+        "remove_empty_lines": "",
+        "get values from COMBO link": ""
+      },
+      "_meta": {
+        "title": "easy promptLine"
+      }
+    },
+    "840": {
+      "class_type": "StringConcatenate",
+      "inputs": {
+        "string_a": [
+          "839",
+          0
+        ],
+        "string_b": "修改 <ref_image_0> 的图片",
+        "delimiter": "，"
+      },
+      "_meta": {
+        "title": "StringConcatenate"
+      }
+    },
+    "841": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角仰拍的正面视角"
+      },
+      "_meta": {
+        "title": "广角仰拍的正面视角"
+      }
+    },
+    "842": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景仰拍的正面视角"
+      },
+      "_meta": {
+        "title": "中景仰拍的正面视角"
+      }
+    },
+    "843": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写仰拍的正面视角"
+      },
+      "_meta": {
+        "title": "特写仰拍的正面视角"
+      }
+    },
+    "844": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角齐眼高度拍摄的正面视角"
+      },
+      "_meta": {
+        "title": "广角齐眼高度拍摄的正面视角"
+      }
+    },
+    "845": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景齐眼高度拍摄的正面视角"
+      },
+      "_meta": {
+        "title": "中景齐眼高度拍摄的正面视角"
+      }
+    },
+    "846": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写齐眼高度拍摄的正面视角"
+      },
+      "_meta": {
+        "title": "特写齐眼高度拍摄的正面视角"
+      }
+    },
+    "847": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角高角度拍摄的正面视角"
+      },
+      "_meta": {
+        "title": "广角高角度拍摄的正面视角"
+      }
+    },
+    "848": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景高角度拍摄的正面视角"
+      },
+      "_meta": {
+        "title": "中景高角度拍摄的正面视角"
+      }
+    },
+    "849": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写高角度拍摄的正面视角"
+      },
+      "_meta": {
+        "title": "特写高角度拍摄的正面视角"
+      }
+    },
+    "850": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角俯拍的正面视角"
+      },
+      "_meta": {
+        "title": "广角俯拍的正面视角"
+      }
+    },
+    "851": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景俯拍的正面视角"
+      },
+      "_meta": {
+        "title": "中景俯拍的正面视角"
+      }
+    },
+    "852": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写俯拍的正面视角"
+      },
+      "_meta": {
+        "title": "特写俯拍的正面视角"
+      }
+    },
+    "853": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角仰拍的右前方视角"
+      },
+      "_meta": {
+        "title": "广角仰拍的右前方视角"
+      }
+    },
+    "854": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景仰拍的右前方视角"
+      },
+      "_meta": {
+        "title": "中景仰拍的右前方视角"
+      }
+    },
+    "855": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写仰拍的右前方视角"
+      },
+      "_meta": {
+        "title": "特写仰拍的右前方视角"
+      }
+    },
+    "856": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角齐眼高度拍摄的右前方视角"
+      },
+      "_meta": {
+        "title": "广角齐眼高度拍摄的右前方视角"
+      }
+    },
+    "857": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景齐眼高度拍摄的右前方视角"
+      },
+      "_meta": {
+        "title": "中景齐眼高度拍摄的右前方视角"
+      }
+    },
+    "858": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写齐眼高度拍摄的右前方视角"
+      },
+      "_meta": {
+        "title": "特写齐眼高度拍摄的右前方视角"
+      }
+    },
+    "859": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角高角度拍摄的右前方视角"
+      },
+      "_meta": {
+        "title": "广角高角度拍摄的右前方视角"
+      }
+    },
+    "860": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景高角度拍摄的右前方视角"
+      },
+      "_meta": {
+        "title": "中景高角度拍摄的右前方视角"
+      }
+    },
+    "861": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写高角度拍摄的右前方视角"
+      },
+      "_meta": {
+        "title": "特写高角度拍摄的右前方视角"
+      }
+    },
+    "862": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角俯拍的右前方视角"
+      },
+      "_meta": {
+        "title": "广角俯拍的右前方视角"
+      }
+    },
+    "863": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景俯拍的右前方视角"
+      },
+      "_meta": {
+        "title": "中景俯拍的右前方视角"
+      }
+    },
+    "864": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写俯拍的右前方视角"
+      },
+      "_meta": {
+        "title": "特写俯拍的右前方视角"
+      }
+    },
+    "865": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角仰拍的右侧视角"
+      },
+      "_meta": {
+        "title": "广角仰拍的右侧视角"
+      }
+    },
+    "866": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景仰拍的右侧视角"
+      },
+      "_meta": {
+        "title": "中景仰拍的右侧视角"
+      }
+    },
+    "867": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写仰拍的右侧视角"
+      },
+      "_meta": {
+        "title": "特写仰拍的右侧视角"
+      }
+    },
+    "868": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角齐眼高度拍摄的右侧视角"
+      },
+      "_meta": {
+        "title": "广角齐眼高度拍摄的右侧视角"
+      }
+    },
+    "869": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景齐眼高度拍摄的右侧视角"
+      },
+      "_meta": {
+        "title": "中景齐眼高度拍摄的右侧视角"
+      }
+    },
+    "870": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写齐眼高度拍摄的右侧视角"
+      },
+      "_meta": {
+        "title": "特写齐眼高度拍摄的右侧视角"
+      }
+    },
+    "871": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角高角度拍摄的右侧视角"
+      },
+      "_meta": {
+        "title": "广角高角度拍摄的右侧视角"
+      }
+    },
+    "872": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景高角度拍摄的右侧视角"
+      },
+      "_meta": {
+        "title": "中景高角度拍摄的右侧视角"
+      }
+    },
+    "873": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写高角度拍摄的右侧视角"
+      },
+      "_meta": {
+        "title": "特写高角度拍摄的右侧视角"
+      }
+    },
+    "874": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角俯拍的右侧视角"
+      },
+      "_meta": {
+        "title": "广角俯拍的右侧视角"
+      }
+    },
+    "875": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景俯拍的右侧视角"
+      },
+      "_meta": {
+        "title": "中景俯拍的右侧视角"
+      }
+    },
+    "876": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写俯拍的右侧视角"
+      },
+      "_meta": {
+        "title": "特写俯拍的右侧视角"
+      }
+    },
+    "877": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角仰拍的右后方视角"
+      },
+      "_meta": {
+        "title": "广角仰拍的右后方视角"
+      }
+    },
+    "878": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景仰拍的右后方视角"
+      },
+      "_meta": {
+        "title": "中景仰拍的右后方视角"
+      }
+    },
+    "879": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写仰拍的右后方视角"
+      },
+      "_meta": {
+        "title": "特写仰拍的右后方视角"
+      }
+    },
+    "880": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角齐眼高度拍摄的右后方视角"
+      },
+      "_meta": {
+        "title": "广角齐眼高度拍摄的右后方视角"
+      }
+    },
+    "881": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景齐眼高度拍摄的右后方视角"
+      },
+      "_meta": {
+        "title": "中景齐眼高度拍摄的右后方视角"
+      }
+    },
+    "882": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写齐眼高度拍摄的右后方视角"
+      },
+      "_meta": {
+        "title": "特写齐眼高度拍摄的右后方视角"
+      }
+    },
+    "883": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角高角度拍摄的右后方视角"
+      },
+      "_meta": {
+        "title": "广角高角度拍摄的右后方视角"
+      }
+    },
+    "884": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景高角度拍摄的右后方视角"
+      },
+      "_meta": {
+        "title": "中景高角度拍摄的右后方视角"
+      }
+    },
+    "885": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写高角度拍摄的右后方视角"
+      },
+      "_meta": {
+        "title": "特写高角度拍摄的右后方视角"
+      }
+    },
+    "886": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角俯拍的右后方视角"
+      },
+      "_meta": {
+        "title": "广角俯拍的右后方视角"
+      }
+    },
+    "887": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景俯拍的右后方视角"
+      },
+      "_meta": {
+        "title": "中景俯拍的右后方视角"
+      }
+    },
+    "888": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写俯拍的右后方视角"
+      },
+      "_meta": {
+        "title": "特写俯拍的右后方视角"
+      }
+    },
+    "889": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角仰拍的背面视角"
+      },
+      "_meta": {
+        "title": "广角仰拍的背面视角"
+      }
+    },
+    "890": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景仰拍的背面视角"
+      },
+      "_meta": {
+        "title": "中景仰拍的背面视角"
+      }
+    },
+    "891": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写仰拍的背面视角"
+      },
+      "_meta": {
+        "title": "特写仰拍的背面视角"
+      }
+    },
+    "892": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角齐眼高度拍摄的背面视角"
+      },
+      "_meta": {
+        "title": "广角齐眼高度拍摄的背面视角"
+      }
+    },
+    "893": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景齐眼高度拍摄的背面视角"
+      },
+      "_meta": {
+        "title": "中景齐眼高度拍摄的背面视角"
+      }
+    },
+    "894": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写齐眼高度拍摄的背面视角"
+      },
+      "_meta": {
+        "title": "特写齐眼高度拍摄的背面视角"
+      }
+    },
+    "895": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角高角度拍摄的背面视角"
+      },
+      "_meta": {
+        "title": "广角高角度拍摄的背面视角"
+      }
+    },
+    "896": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景高角度拍摄的背面视角"
+      },
+      "_meta": {
+        "title": "中景高角度拍摄的背面视角"
+      }
+    },
+    "897": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写高角度拍摄的背面视角"
+      },
+      "_meta": {
+        "title": "特写高角度拍摄的背面视角"
+      }
+    },
+    "898": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角俯拍的背面视角"
+      },
+      "_meta": {
+        "title": "广角俯拍的背面视角"
+      }
+    },
+    "899": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景俯拍的背面视角"
+      },
+      "_meta": {
+        "title": "中景俯拍的背面视角"
+      }
+    },
+    "900": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写俯拍的背面视角"
+      },
+      "_meta": {
+        "title": "特写俯拍的背面视角"
+      }
+    },
+    "901": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角仰拍的左后方视角"
+      },
+      "_meta": {
+        "title": "广角仰拍的左后方视角"
+      }
+    },
+    "902": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景仰拍的左后方视角"
+      },
+      "_meta": {
+        "title": "中景仰拍的左后方视角"
+      }
+    },
+    "903": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写仰拍的左后方视角"
+      },
+      "_meta": {
+        "title": "特写仰拍的左后方视角"
+      }
+    },
+    "904": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角齐眼高度拍摄的左后方视角"
+      },
+      "_meta": {
+        "title": "广角齐眼高度拍摄的左后方视角"
+      }
+    },
+    "905": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景齐眼高度拍摄的左后方视角"
+      },
+      "_meta": {
+        "title": "中景齐眼高度拍摄的左后方视角"
+      }
+    },
+    "906": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写齐眼高度拍摄的左后方视角"
+      },
+      "_meta": {
+        "title": "特写齐眼高度拍摄的左后方视角"
+      }
+    },
+    "907": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角高角度拍摄的左后方视角"
+      },
+      "_meta": {
+        "title": "广角高角度拍摄的左后方视角"
+      }
+    },
+    "908": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景高角度拍摄的左后方视角"
+      },
+      "_meta": {
+        "title": "中景高角度拍摄的左后方视角"
+      }
+    },
+    "909": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写高角度拍摄的左后方视角"
+      },
+      "_meta": {
+        "title": "特写高角度拍摄的左后方视角"
+      }
+    },
+    "910": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角俯拍的左后方视角"
+      },
+      "_meta": {
+        "title": "广角俯拍的左后方视角"
+      }
+    },
+    "911": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景俯拍的左后方视角"
+      },
+      "_meta": {
+        "title": "中景俯拍的左后方视角"
+      }
+    },
+    "912": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写俯拍的左后方视角"
+      },
+      "_meta": {
+        "title": "特写俯拍的左后方视角"
+      }
+    },
+    "913": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角仰拍的左侧视角"
+      },
+      "_meta": {
+        "title": "广角仰拍的左侧视角"
+      }
+    },
+    "914": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景仰拍的左侧视角"
+      },
+      "_meta": {
+        "title": "中景仰拍的左侧视角"
+      }
+    },
+    "915": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写仰拍的左侧视角"
+      },
+      "_meta": {
+        "title": "特写仰拍的左侧视角"
+      }
+    },
+    "916": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角齐眼高度拍摄的左侧视角"
+      },
+      "_meta": {
+        "title": "广角齐眼高度拍摄的左侧视角"
+      }
+    },
+    "917": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景齐眼高度拍摄的左侧视角"
+      },
+      "_meta": {
+        "title": "中景齐眼高度拍摄的左侧视角"
+      }
+    },
+    "918": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写齐眼高度拍摄的左侧视角"
+      },
+      "_meta": {
+        "title": "特写齐眼高度拍摄的左侧视角"
+      }
+    },
+    "919": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角高角度拍摄的左侧视角"
+      },
+      "_meta": {
+        "title": "广角高角度拍摄的左侧视角"
+      }
+    },
+    "920": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景高角度拍摄的左侧视角"
+      },
+      "_meta": {
+        "title": "中景高角度拍摄的左侧视角"
+      }
+    },
+    "921": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写高角度拍摄的左侧视角"
+      },
+      "_meta": {
+        "title": "特写高角度拍摄的左侧视角"
+      }
+    },
+    "922": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角俯拍的左侧视角"
+      },
+      "_meta": {
+        "title": "广角俯拍的左侧视角"
+      }
+    },
+    "923": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景俯拍的左侧视角"
+      },
+      "_meta": {
+        "title": "中景俯拍的左侧视角"
+      }
+    },
+    "924": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写俯拍的左侧视角"
+      },
+      "_meta": {
+        "title": "特写俯拍的左侧视角"
+      }
+    },
+    "925": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角仰拍的左前方视角"
+      },
+      "_meta": {
+        "title": "广角仰拍的左前方视角"
+      }
+    },
+    "926": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景仰拍的左前方视角"
+      },
+      "_meta": {
+        "title": "中景仰拍的左前方视角"
+      }
+    },
+    "927": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写仰拍的左前方视角"
+      },
+      "_meta": {
+        "title": "特写仰拍的左前方视角"
+      }
+    },
+    "928": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角齐眼高度拍摄的左前方视角"
+      },
+      "_meta": {
+        "title": "广角齐眼高度拍摄的左前方视角"
+      }
+    },
+    "929": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景齐眼高度拍摄的左前方视角"
+      },
+      "_meta": {
+        "title": "中景齐眼高度拍摄的左前方视角"
+      }
+    },
+    "930": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写齐眼高度拍摄的左前方视角"
+      },
+      "_meta": {
+        "title": "特写齐眼高度拍摄的左前方视角"
+      }
+    },
+    "931": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角高角度拍摄的左前方视角"
+      },
+      "_meta": {
+        "title": "广角高角度拍摄的左前方视角"
+      }
+    },
+    "932": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景高角度拍摄的左前方视角"
+      },
+      "_meta": {
+        "title": "中景高角度拍摄的左前方视角"
+      }
+    },
+    "933": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写高角度拍摄的左前方视角"
+      },
+      "_meta": {
+        "title": "特写高角度拍摄的左前方视角"
+      }
+    },
+    "934": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为广角俯拍的左前方视角"
+      },
+      "_meta": {
+        "title": "广角俯拍的左前方视角"
+      }
+    },
+    "935": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为中景俯拍的左前方视角"
+      },
+      "_meta": {
+        "title": "中景俯拍的左前方视角"
+      }
+    },
+    "936": {
+      "class_type": "PrimitiveString",
+      "inputs": {
+        "value": "将镜头转为特写俯拍的左前方视角"
+      },
+      "_meta": {
+        "title": "特写俯拍的左前方视角"
+      }
+    },
+    "938": {
+      "class_type": "Any Switch (rgthree)",
+      "inputs": {
+        "any_01": [
+          "947",
+          0
+        ],
+        "any_02": [
+          "954",
+          0
+        ],
+        "any_03": [
+          "948",
+          0
+        ],
+        "any_04": [
+          "953",
+          0
+        ],
+        "any_05": [
+          "949",
+          0
+        ],
+        "any_06": [
+          "951",
+          0
+        ],
+        "any_07": [
+          "952",
+          0
+        ],
+        "any_08": [
+          "950",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Any Switch (rgthree)"
+      }
+    },
+    "939": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "广角仰拍的右前方视角": [
+          "853",
+          0
+        ],
+        "中景仰拍的右前方视角": [
+          "854",
+          0
+        ],
+        "特写仰拍的右前方视角": [
+          "855",
+          0
+        ],
+        "广角齐眼高度拍摄的右前方视角": [
+          "856",
+          0
+        ],
+        "中景齐眼高度拍摄的右前方视角": [
+          "857",
+          0
+        ],
+        "特写齐眼高度拍摄的右前方视角": [
+          "858",
+          0
+        ],
+        "广角高角度拍摄的右前方视角": [
+          "859",
+          0
+        ],
+        "中景高角度拍摄的右前方视角": [
+          "860",
+          0
+        ],
+        "特写高角度拍摄的右前方视角": [
+          "861",
+          0
+        ],
+        "广角俯拍的右前方视角": [
+          "862",
+          0
+        ],
+        "中景俯拍的右前方视角": [
+          "863",
+          0
+        ],
+        "特写俯拍的右前方视角": [
+          "864",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "模式切换开关✅✅✅"
+      }
+    },
+    "940": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "广角仰拍的右侧视角": [
+          "865",
+          0
+        ],
+        "中景仰拍的右侧视角": [
+          "866",
+          0
+        ],
+        "特写仰拍的右侧视角": [
+          "867",
+          0
+        ],
+        "广角齐眼高度拍摄的右侧视角": [
+          "868",
+          0
+        ],
+        "中景齐眼高度拍摄的右侧视角": [
+          "869",
+          0
+        ],
+        "特写齐眼高度拍摄的右侧视角": [
+          "870",
+          0
+        ],
+        "广角高角度拍摄的右侧视角": [
+          "871",
+          0
+        ],
+        "中景高角度拍摄的右侧视角": [
+          "872",
+          0
+        ],
+        "特写高角度拍摄的右侧视角": [
+          "873",
+          0
+        ],
+        "广角俯拍的右侧视角": [
+          "874",
+          0
+        ],
+        "中景俯拍的右侧视角": [
+          "875",
+          0
+        ],
+        "特写俯拍的右侧视角": [
+          "876",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "模式切换开关✅✅✅"
+      }
+    },
+    "941": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "广角仰拍的右后方视角": [
+          "877",
+          0
+        ],
+        "中景仰拍的右后方视角": [
+          "878",
+          0
+        ],
+        "特写仰拍的右后方视角": [
+          "879",
+          0
+        ],
+        "广角齐眼高度拍摄的右后方视角": [
+          "880",
+          0
+        ],
+        "中景齐眼高度拍摄的右后方视角": [
+          "881",
+          0
+        ],
+        "特写齐眼高度拍摄的右后方视角": [
+          "882",
+          0
+        ],
+        "广角高角度拍摄的右后方视角": [
+          "883",
+          0
+        ],
+        "中景高角度拍摄的右后方视角": [
+          "884",
+          0
+        ],
+        "特写高角度拍摄的右后方视角": [
+          "885",
+          0
+        ],
+        "广角俯拍的右后方视角": [
+          "886",
+          0
+        ],
+        "中景俯拍的右后方视角": [
+          "887",
+          0
+        ],
+        "特写俯拍的右后方视角": [
+          "888",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "模式切换开关✅✅✅"
+      }
+    },
+    "942": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "广角仰拍的背面视角": [
+          "889",
+          0
+        ],
+        "中景仰拍的背面视角": [
+          "890",
+          0
+        ],
+        "特写仰拍的背面视角": [
+          "891",
+          0
+        ],
+        "广角齐眼高度拍摄的背面视角": [
+          "892",
+          0
+        ],
+        "中景齐眼高度拍摄的背面视角": [
+          "893",
+          0
+        ],
+        "特写齐眼高度拍摄的背面视角": [
+          "894",
+          0
+        ],
+        "广角高角度拍摄的背面视角": [
+          "895",
+          0
+        ],
+        "中景高角度拍摄的背面视角": [
+          "896",
+          0
+        ],
+        "特写高角度拍摄的背面视角": [
+          "897",
+          0
+        ],
+        "广角俯拍的背面视角": [
+          "898",
+          0
+        ],
+        "中景俯拍的背面视角": [
+          "899",
+          0
+        ],
+        "特写俯拍的背面视角": [
+          "900",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "模式切换开关✅✅✅"
+      }
+    },
+    "943": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "广角仰拍的左后方视角": [
+          "901",
+          0
+        ],
+        "中景仰拍的左后方视角": [
+          "902",
+          0
+        ],
+        "特写仰拍的左后方视角": [
+          "903",
+          0
+        ],
+        "广角齐眼高度拍摄的左后方视角": [
+          "904",
+          0
+        ],
+        "中景齐眼高度拍摄的左后方视角": [
+          "905",
+          0
+        ],
+        "特写齐眼高度拍摄的左后方视角": [
+          "906",
+          0
+        ],
+        "广角高角度拍摄的左后方视角": [
+          "907",
+          0
+        ],
+        "中景高角度拍摄的左后方视角": [
+          "908",
+          0
+        ],
+        "特写高角度拍摄的左后方视角": [
+          "909",
+          0
+        ],
+        "广角俯拍的左后方视角": [
+          "910",
+          0
+        ],
+        "中景俯拍的左后方视角": [
+          "911",
+          0
+        ],
+        "特写俯拍的左后方视角": [
+          "912",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "模式切换开关✅✅✅"
+      }
+    },
+    "944": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "广角仰拍的左侧视角": [
+          "913",
+          0
+        ],
+        "中景仰拍的左侧视角": [
+          "914",
+          0
+        ],
+        "特写仰拍的左侧视角": [
+          "915",
+          0
+        ],
+        "广角齐眼高度拍摄的左侧视角": [
+          "916",
+          0
+        ],
+        "中景齐眼高度拍摄的左侧视角": [
+          "917",
+          0
+        ],
+        "特写齐眼高度拍摄的左侧视角": [
+          "918",
+          0
+        ],
+        "广角高角度拍摄的左侧视角": [
+          "919",
+          0
+        ],
+        "中景高角度拍摄的左侧视角": [
+          "920",
+          0
+        ],
+        "特写高角度拍摄的左侧视角": [
+          "921",
+          0
+        ],
+        "广角俯拍的左侧视角": [
+          "922",
+          0
+        ],
+        "中景俯拍的左侧视角": [
+          "923",
+          0
+        ],
+        "特写俯拍的左侧视角": [
+          "924",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "模式切换开关✅✅✅"
+      }
+    },
+    "945": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "广角仰拍的左前方视角": [
+          "925",
+          0
+        ],
+        "中景仰拍的左前方视角": [
+          "926",
+          0
+        ],
+        "特写仰拍的左前方视角": [
+          "927",
+          0
+        ],
+        "广角齐眼高度拍摄的左前方视角": [
+          "928",
+          0
+        ],
+        "中景齐眼高度拍摄的左前方视角": [
+          "929",
+          0
+        ],
+        "特写齐眼高度拍摄的左前方视角": [
+          "930",
+          0
+        ],
+        "广角高角度拍摄的左前方视角": [
+          "931",
+          0
+        ],
+        "中景高角度拍摄的左前方视角": [
+          "932",
+          0
+        ],
+        "特写高角度拍摄的左前方视角": [
+          "933",
+          0
+        ],
+        "广角俯拍的左前方视角": [
+          "934",
+          0
+        ],
+        "中景俯拍的左前方视角": [
+          "935",
+          0
+        ],
+        "特写俯拍的左前方视角": [
+          "936",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "模式切换开关✅✅✅"
+      }
+    },
+    "946": {
+      "class_type": "Fast Muter (rgthree)",
+      "inputs": {
+        "广角仰拍的正面视角": [
+          "841",
+          0
+        ],
+        "中景仰拍的正面视角": [
+          "842",
+          0
+        ],
+        "特写仰拍的正面视角": [
+          "843",
+          0
+        ],
+        "广角齐眼高度拍摄的正面视角": [
+          "844",
+          0
+        ],
+        "中景齐眼高度拍摄的正面视角": [
+          "845",
+          0
+        ],
+        "特写齐眼高度拍摄的正面视角": [
+          "846",
+          0
+        ],
+        "广角高角度拍摄的正面视角": [
+          "847",
+          0
+        ],
+        "中景高角度拍摄的正面视角": [
+          "848",
+          0
+        ],
+        "特写高角度拍摄的正面视角": [
+          "849",
+          0
+        ],
+        "广角俯拍的正面视角": [
+          "850",
+          0
+        ],
+        "中景俯拍的正面视角": [
+          "851",
+          0
+        ],
+        "特写俯拍的正面视角": [
+          "852",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "模式切换开关✅✅✅"
+      }
+    },
+    "947": {
+      "class_type": "XB_StringMerge",
+      "inputs": {
+        "inputcount": 12,
+        "delimiter": " ",
+        "return_list": true,
+        "newline_per_segment": true,
+        "Update inputs": null,
+        "string_1": [
+          "841",
+          0
+        ],
+        "string_2": [
+          "842",
+          0
+        ],
+        "string_3": [
+          "843",
+          0
+        ],
+        "string_4": [
+          "844",
+          0
+        ],
+        "string_5": [
+          "845",
+          0
+        ],
+        "string_6": [
+          "846",
+          0
+        ],
+        "string_7": [
+          "847",
+          0
+        ],
+        "string_8": [
+          "848",
+          0
+        ],
+        "string_9": [
+          "849",
+          0
+        ],
+        "string_10": [
+          "850",
+          0
+        ],
+        "string_11": [
+          "851",
+          0
+        ],
+        "string_12": [
+          "852",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "正面视角"
+      }
+    },
+    "948": {
+      "class_type": "XB_StringMerge",
+      "inputs": {
+        "inputcount": 12,
+        "delimiter": " ",
+        "return_list": true,
+        "newline_per_segment": true,
+        "Update inputs": null,
+        "string_1": [
+          "853",
+          0
+        ],
+        "string_2": [
+          "854",
+          0
+        ],
+        "string_3": [
+          "855",
+          0
+        ],
+        "string_4": [
+          "856",
+          0
+        ],
+        "string_5": [
+          "857",
+          0
+        ],
+        "string_6": [
+          "858",
+          0
+        ],
+        "string_7": [
+          "859",
+          0
+        ],
+        "string_8": [
+          "860",
+          0
+        ],
+        "string_9": [
+          "861",
+          0
+        ],
+        "string_10": [
+          "862",
+          0
+        ],
+        "string_11": [
+          "863",
+          0
+        ],
+        "string_12": [
+          "864",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "右前视角"
+      }
+    },
+    "949": {
+      "class_type": "XB_StringMerge",
+      "inputs": {
+        "inputcount": 12,
+        "delimiter": " ",
+        "return_list": true,
+        "newline_per_segment": true,
+        "Update inputs": null,
+        "string_1": [
+          "865",
+          0
+        ],
+        "string_2": [
+          "866",
+          0
+        ],
+        "string_3": [
+          "867",
+          0
+        ],
+        "string_4": [
+          "868",
+          0
+        ],
+        "string_5": [
+          "869",
+          0
+        ],
+        "string_6": [
+          "870",
+          0
+        ],
+        "string_7": [
+          "871",
+          0
+        ],
+        "string_8": [
+          "872",
+          0
+        ],
+        "string_9": [
+          "873",
+          0
+        ],
+        "string_10": [
+          "874",
+          0
+        ],
+        "string_11": [
+          "875",
+          0
+        ],
+        "string_12": [
+          "876",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "右侧视角"
+      }
+    },
+    "950": {
+      "class_type": "XB_StringMerge",
+      "inputs": {
+        "inputcount": 12,
+        "delimiter": " ",
+        "return_list": true,
+        "newline_per_segment": true,
+        "Update inputs": null,
+        "string_1": [
+          "877",
+          0
+        ],
+        "string_2": [
+          "878",
+          0
+        ],
+        "string_3": [
+          "879",
+          0
+        ],
+        "string_4": [
+          "880",
+          0
+        ],
+        "string_5": [
+          "881",
+          0
+        ],
+        "string_6": [
+          "882",
+          0
+        ],
+        "string_7": [
+          "883",
+          0
+        ],
+        "string_8": [
+          "884",
+          0
+        ],
+        "string_9": [
+          "885",
+          0
+        ],
+        "string_10": [
+          "886",
+          0
+        ],
+        "string_11": [
+          "887",
+          0
+        ],
+        "string_12": [
+          "888",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "右后视角"
+      }
+    },
+    "951": {
+      "class_type": "XB_StringMerge",
+      "inputs": {
+        "inputcount": 12,
+        "delimiter": " ",
+        "return_list": true,
+        "newline_per_segment": true,
+        "Update inputs": null,
+        "string_1": [
+          "889",
+          0
+        ],
+        "string_2": [
+          "890",
+          0
+        ],
+        "string_3": [
+          "891",
+          0
+        ],
+        "string_4": [
+          "892",
+          0
+        ],
+        "string_5": [
+          "893",
+          0
+        ],
+        "string_6": [
+          "894",
+          0
+        ],
+        "string_7": [
+          "895",
+          0
+        ],
+        "string_8": [
+          "896",
+          0
+        ],
+        "string_9": [
+          "897",
+          0
+        ],
+        "string_10": [
+          "898",
+          0
+        ],
+        "string_11": [
+          "899",
+          0
+        ],
+        "string_12": [
+          "900",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "背面视角"
+      }
+    },
+    "952": {
+      "class_type": "XB_StringMerge",
+      "inputs": {
+        "inputcount": 12,
+        "delimiter": " ",
+        "return_list": true,
+        "newline_per_segment": true,
+        "Update inputs": null,
+        "string_1": [
+          "901",
+          0
+        ],
+        "string_2": [
+          "902",
+          0
+        ],
+        "string_3": [
+          "903",
+          0
+        ],
+        "string_4": [
+          "904",
+          0
+        ],
+        "string_5": [
+          "905",
+          0
+        ],
+        "string_6": [
+          "906",
+          0
+        ],
+        "string_7": [
+          "907",
+          0
+        ],
+        "string_8": [
+          "908",
+          0
+        ],
+        "string_9": [
+          "909",
+          0
+        ],
+        "string_10": [
+          "910",
+          0
+        ],
+        "string_11": [
+          "911",
+          0
+        ],
+        "string_12": [
+          "912",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "左后视角"
+      }
+    },
+    "953": {
+      "class_type": "XB_StringMerge",
+      "inputs": {
+        "inputcount": 12,
+        "delimiter": " ",
+        "return_list": true,
+        "newline_per_segment": true,
+        "Update inputs": null,
+        "string_1": [
+          "913",
+          0
+        ],
+        "string_2": [
+          "914",
+          0
+        ],
+        "string_3": [
+          "915",
+          0
+        ],
+        "string_4": [
+          "916",
+          0
+        ],
+        "string_5": [
+          "917",
+          0
+        ],
+        "string_6": [
+          "918",
+          0
+        ],
+        "string_7": [
+          "919",
+          0
+        ],
+        "string_8": [
+          "920",
+          0
+        ],
+        "string_9": [
+          "921",
+          0
+        ],
+        "string_10": [
+          "922",
+          0
+        ],
+        "string_11": [
+          "923",
+          0
+        ],
+        "string_12": [
+          "924",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "左侧视角"
+      }
+    },
+    "954": {
+      "class_type": "XB_StringMerge",
+      "inputs": {
+        "inputcount": 12,
+        "delimiter": " ",
+        "return_list": true,
+        "newline_per_segment": true,
+        "Update inputs": null,
+        "string_1": [
+          "925",
+          0
+        ],
+        "string_2": [
+          "926",
+          0
+        ],
+        "string_3": [
+          "927",
+          0
+        ],
+        "string_4": [
+          "928",
+          0
+        ],
+        "string_5": [
+          "929",
+          0
+        ],
+        "string_6": [
+          "930",
+          0
+        ],
+        "string_7": [
+          "931",
+          0
+        ],
+        "string_8": [
+          "932",
+          0
+        ],
+        "string_9": [
+          "933",
+          0
+        ],
+        "string_10": [
+          "934",
+          0
+        ],
+        "string_11": [
+          "935",
+          0
+        ],
+        "string_12": [
+          "936",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "左前视角"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "841"
+      },
+      "field": "inputs.value"
+    },
+    "steps": {
+      "match": {
+        "node": "834"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "834"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "57"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "57"
+      },
+      "field": "inputs.height"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "flux3-image-klein-bf16.safetensors",
+      "path": "Flux-3\\flux3-image-klein-bf16.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_4b_int8_convrot.safetensors",
+      "path": "Flux-3\\qwen3vl_4b_int8_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "flux2-vae.safetensors",
+      "path": "Flux-3\\flux2-vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "步数 16",
+    "分辨率 736x1280"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "841",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "834",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "834",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "57",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "57",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "841"
+        },
+        "field": "inputs.value"
+      },
+      "steps": {
+        "match": {
+          "node": "834"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "834"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "57"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "57"
+        },
+        "field": "inputs.height"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "825",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Flux-3\\flux2-vae.safetensors",
+        "Flux-3\\flux3-image-klein-bf16.safetensors",
+        "Flux-3\\qwen3vl_4b_int8_convrot.safetensors"
+      ],
+      "nodes": [
+        "Any Switch (rgthree)",
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "ConditioningZeroOut",
+        "Fast Muter (rgthree)",
+        "KSampler",
+        "PreviewAny",
+        "PrimitiveString",
+        "ReferenceMultiLatent",
+        "SaveImage",
+        "StringConcatenate",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_DisableGroups",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_ShenBi",
+        "XB_StringMerge",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage",
+        "easy promptLine"
+      ]
+    },
+    "cost": {
+      "steps": 16,
+      "total_steps": 16,
+      "width": 736,
+      "height": 1280,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 132,
+      "pixels": 942080,
+      "resolution": "736x1280",
+      "megapixels": 0.94,
+      "score": 42
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "步数 16",
+      "分辨率 736x1280"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "flux3",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

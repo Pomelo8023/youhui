@@ -1,0 +1,309 @@
+{
+  "_说明": "每个模型的三档默认工作流。文件名必须存在于 workflow_templates/<模型>/<模式>/ 下，找不到会自动按模板 tier 字段兜底扫描。",
+  "minimax-h3": {
+    "t2va": {
+      "fast": "minimax_h3_t2va_turbo_v4.json",
+      "standard": "minimax_h3_t2va_zhuju_v3.json",
+      "high_quality": "minimax_h3_t2va_standard.json"
+    },
+    "i2va": {
+      "fast": "minimax_h3_i2va_standard.json",
+      "standard": "minimax_h3_i2va_standard.json",
+      "high_quality": "minimax_h3_i2va_standard.json"
+    },
+    "l2va": {
+      "fast": "minimax_h3_l2va_standard.json",
+      "standard": "minimax_h3_l2va_standard.json",
+      "high_quality": "minimax_h3_l2va_standard.json"
+    },
+    "ref2va": {
+      "fast": "youhui_h3_ref2va_v8.json",
+      "standard": "youhui_h3_ref2va_v8.json",
+      "high_quality": "youhui_h3_ref2va_v8_2cai.json"
+    },
+    "fl2va": {
+      "fast": "youhui_h3_fl2va_v8_first.json",
+      "standard": "youhui_h3_fl2va_v8.json",
+      "high_quality": "youhui_h3_fl2va_v8.json"
+    },
+    "swap": {
+      "fast": "minimaxh3_08.json",
+      "standard": "minimaxh3_08.json",
+      "high_quality": "minimaxh3_08.json"
+    },
+    "edit": {
+      "fast": "minimaxh3_09.json",
+      "standard": "minimaxh3_09.json",
+      "high_quality": "minimaxh3_09.json"
+    }
+  },
+  "wan2.2": {
+    "t2v": {
+      "fast": "wan22_t2v_4step.json",
+      "standard": "wan22_t2v_gguf.json",
+      "high_quality": "wan22_t2v_gguf.json"
+    },
+    "i2v": {
+      "fast": "wan22_i2v_4step.json",
+      "standard": "wan22_i2v_4step.json",
+      "high_quality": "wan22_i2v_high_dynamic.json"
+    }
+  },
+  "ltx": {
+    "t2v": {
+      "fast": "ltx23_t2v_gguf.json",
+      "standard": "ltx23_t2v_basic.json",
+      "high_quality": "ltx25_t2v.json"
+    },
+    "i2v": {
+      "fast": "ltx23_i2v_basic.json",
+      "standard": "ltx23_i2v_basic.json",
+      "high_quality": "ltx23_i2v_basic.json"
+    }
+  },
+  "hunyuan-video": {
+    "t2v": {
+      "fast": "hunyuan_t2v_720p.json",
+      "standard": "hunyuan_t2v_720p.json",
+      "high_quality": "hunyuan_t2v_720p.json"
+    },
+    "i2v": {
+      "fast": "hunyuan_i2v_720p.json",
+      "standard": "hunyuan_i2v_720p.json",
+      "high_quality": "hunyuan_i2v_720p.json"
+    }
+  },
+  "cogvideox": {
+    "t2v": {
+      "fast": "cogvideox_5b_t2v_fp8.json",
+      "standard": "cogvideox_5b_t2v_fp8.json",
+      "high_quality": "cogvideox_5b_t2v_fp8.json"
+    },
+    "i2v": {
+      "fast": "cogvideox_5b_i2v.json",
+      "standard": "cogvideox_5b_i2v.json",
+      "high_quality": "cogvideox_5b_i2v.json"
+    }
+  },
+  "qwen-image": {
+    "t2i": {
+      "fast": "qwen2512_02.json",
+      "standard": "qwen2512_01.json",
+      "high_quality": "qwen2512_01.json"
+    },
+    "control": {
+      "fast": "qwen2512_04.json",
+      "standard": "qwen2512_03.json",
+      "high_quality": "qwen2512_03.json"
+    },
+    "panorama": {
+      "fast": "qwen2512_06.json",
+      "standard": "qwen2512_05.json",
+      "high_quality": "qwen2512_05.json"
+    }
+  },
+  "qwen-image-2511": {
+    "edit": {
+      "fast": "qwen2511_02.json",
+      "standard": "qwen2511_01.json",
+      "high_quality": "qwen2511_01.json"
+    },
+    "lora": {
+      "fast": "qwen2511_06.json",
+      "standard": "qwen2511_05.json",
+      "high_quality": "qwen2511_05.json"
+    },
+    "view": {
+      "fast": "qwen2511_08.json",
+      "standard": "qwen2511_07.json",
+      "high_quality": "qwen2511_09.json"
+    },
+    "control": {
+      "fast": "qwen2511_11.json",
+      "standard": "qwen2511_11.json",
+      "high_quality": "qwen2511_11.json"
+    },
+    "expand": {
+      "fast": "qwen2511_12.json",
+      "standard": "qwen2511_12.json",
+      "high_quality": "qwen2511_12.json"
+    }
+  },
+  "qwen-image-2.1": {
+    "t2i": {
+      "fast": "qwen21_01.json",
+      "standard": "qwen21_02.json",
+      "high_quality": "qwen21_02.json"
+    },
+    "edit": {
+      "fast": "qwen21_03.json",
+      "standard": "qwen21_04.json",
+      "high_quality": "qwen21_05.json"
+    },
+    "control": {
+      "fast": "qwen21_07.json",
+      "standard": "qwen21_08.json",
+      "high_quality": "qwen21_08.json"
+    },
+    "expand": {
+      "fast": "qwen21_09.json",
+      "standard": "qwen21_09.json",
+      "high_quality": "qwen21_09.json"
+    }
+  },
+  "flux2": {
+    "t2i": {
+      "fast": "flux2_02.json",
+      "standard": "flux2_01.json",
+      "high_quality": "flux2_01.json"
+    },
+    "edit": {
+      "fast": "flux2_03.json",
+      "standard": "flux2_03.json",
+      "high_quality": "flux2_04.json"
+    },
+    "inpaint": {
+      "fast": "flux2_06.json",
+      "standard": "flux2_06.json",
+      "high_quality": "flux2_06.json"
+    },
+    "expand": {
+      "fast": "flux2_07.json",
+      "standard": "flux2_07.json",
+      "high_quality": "flux2_07.json"
+    },
+    "faceswap": {
+      "fast": "flux2_08.json",
+      "standard": "flux2_08.json",
+      "high_quality": "flux2_08.json"
+    }
+  },
+  "flux3": {
+    "t2i": {
+      "fast": "flux3_01.json",
+      "standard": "flux3_01.json",
+      "high_quality": "flux3_01.json"
+    },
+    "edit": {
+      "fast": "flux3_02.json",
+      "standard": "flux3_02.json",
+      "high_quality": "flux3_02.json"
+    },
+    "control": {
+      "fast": "flux3_04.json",
+      "standard": "flux3_04.json",
+      "high_quality": "flux3_04.json"
+    }
+  },
+  "krea2": {
+    "t2i": {
+      "fast": "krea2_01.json",
+      "standard": "krea2_02.json",
+      "high_quality": "krea2_02.json"
+    },
+    "style": {
+      "fast": "krea2_04.json",
+      "standard": "krea2_03.json",
+      "high_quality": "krea2_03.json"
+    }
+  },
+  "sd3.5": {
+    "t2i": {
+      "fast": "sd35_medium_t2i.json",
+      "standard": "sd35_large_t2i.json",
+      "high_quality": "sd35_large_t2i.json"
+    }
+  },
+  "z-image": {
+    "t2i": {
+      "fast": "zimage_01.json",
+      "standard": "zimage_02.json",
+      "high_quality": "zimage_03.json"
+    },
+    "i2i": {
+      "fast": "zimage_04.json",
+      "standard": "zimage_04.json",
+      "high_quality": "zimage_04.json"
+    },
+    "control": {
+      "fast": "zimage_06.json",
+      "standard": "zimage_05.json",
+      "high_quality": "zimage_05.json"
+    },
+    "style": {
+      "fast": "zimage_07.json",
+      "standard": "zimage_07.json",
+      "high_quality": "zimage_07.json"
+    }
+  },
+  "minimax-image": {
+    "t2i": {
+      "fast": "minimaximage_06.json",
+      "standard": "minimaximage_01.json",
+      "high_quality": "minimaximage_01.json"
+    },
+    "edit": {
+      "fast": "minimaximage_02.json",
+      "standard": "minimaximage_04.json",
+      "high_quality": "minimaximage_04.json"
+    },
+    "view": {
+      "fast": "minimaximage_03.json",
+      "standard": "minimaximage_03.json",
+      "high_quality": "minimaximage_03.json"
+    }
+  },
+  "moss-image": {
+    "t2i": {
+      "fast": "mossimage_05.json",
+      "standard": "mossimage_01.json",
+      "high_quality": "mossimage_03.json"
+    },
+    "control": {
+      "fast": "mossimage_04.json",
+      "standard": "mossimage_02.json",
+      "high_quality": "mossimage_02.json"
+    }
+  },
+  "anima": {
+    "t2i": {
+      "fast": "anima_01.json",
+      "standard": "anima_01.json",
+      "high_quality": "anima_02.json"
+    }
+  },
+  "boogu": {
+    "t2i": {
+      "fast": "boogu_01.json",
+      "standard": "boogu_01.json",
+      "high_quality": "boogu_01.json"
+    }
+  },
+  "minimax-music": {
+    "music": {
+      "fast": "minimaxmusic_01.json",
+      "standard": "minimaxmusic_01.json",
+      "high_quality": "minimaxmusic_02.json"
+    }
+  },
+  "yue2": {
+    "music": {
+      "fast": "yue2_01.json",
+      "standard": "yue2_01.json",
+      "high_quality": "yue2_01.json"
+    }
+  },
+  "relayvsr": {
+    "upscale": {
+      "fast": "relayvsr_01.json",
+      "standard": "relayvsr_01.json",
+      "high_quality": "relayvsr_02.json"
+    }
+  },
+  "_只有1-2个的（不用分三档）": [
+    "cosyvoice",
+    "infinitetalk",
+    "scail2",
+    "seethrough"
+  ]
+}

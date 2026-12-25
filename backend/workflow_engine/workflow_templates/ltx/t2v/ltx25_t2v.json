@@ -1,0 +1,1155 @@
+{
+  "name": "ltx25_t2v",
+  "description": "ltx t2v 工作流",
+  "model_id": "ltx",
+  "category": "t2v",
+  "tags": [
+    "ltx",
+    "t2v"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {},
+  "workflow": {
+    "442": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.5\\gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+          "ltxv",
+          "default"
+        ]
+      }
+    },
+    "463": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "441",
+          0
+        ]
+      }
+    },
+    "464": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "438",
+          0
+        ]
+      }
+    },
+    "468": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "440",
+          0
+        ]
+      }
+    },
+    "470": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "456",
+          0
+        ]
+      }
+    },
+    "461": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "463",
+          0
+        ]
+      }
+    },
+    "456": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "_widgets_values": [
+          "内置模式 A (128x128x32)",
+          48
+        ],
+        "model": [
+          "439",
+          0
+        ]
+      }
+    },
+    "441": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.5\\ltx-2.5-audio-vae-bf16.safetensors"
+        ]
+      }
+    },
+    "476": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "462",
+          0
+        ]
+      }
+    },
+    "430": {
+      "class_type": "LTXVConditioning",
+      "inputs": {
+        "_widgets_values": [
+          24
+        ],
+        "positive": [
+          "432",
+          0
+        ],
+        "negative": [
+          "433",
+          0
+        ],
+        "frame_rate": [
+          "459",
+          0
+        ]
+      }
+    },
+    "427": {
+      "class_type": "LTXVDualCFGGuider",
+      "inputs": {
+        "_widgets_values": [
+          1,
+          1
+        ],
+        "model": [
+          "469",
+          0
+        ],
+        "positive": [
+          "430",
+          0
+        ],
+        "negative": [
+          "430",
+          1
+        ]
+      }
+    },
+    "428": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "_widgets_values": [
+          "euler_ancestral"
+        ]
+      }
+    },
+    "429": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "_widgets_values": [
+          976268683706182,
+          "randomize"
+        ]
+      }
+    },
+    "425": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "429",
+          0
+        ],
+        "guider": [
+          "427",
+          0
+        ],
+        "sampler": [
+          "428",
+          0
+        ],
+        "sigmas": [
+          "426",
+          0
+        ],
+        "latent_image": [
+          "431",
+          0
+        ]
+      }
+    },
+    "422": {
+      "class_type": "LTXVSeparateAVLatent",
+      "inputs": {
+        "av_latent": [
+          "425",
+          0
+        ]
+      }
+    },
+    "426": {
+      "class_type": "ManualSigmas",
+      "inputs": {
+        "_widgets_values": [
+          "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+        ]
+      }
+    },
+    "419": {
+      "class_type": "LTXVDualCFGGuider",
+      "inputs": {
+        "_widgets_values": [
+          1,
+          1
+        ],
+        "model": [
+          "469",
+          0
+        ],
+        "positive": [
+          "430",
+          0
+        ],
+        "negative": [
+          "430",
+          1
+        ]
+      }
+    },
+    "423": {
+      "class_type": "LTXVSeparateAVLatent",
+      "inputs": {
+        "av_latent": [
+          "420",
+          0
+        ]
+      }
+    },
+    "417": {
+      "class_type": "LTXVAudioVAEDecode",
+      "inputs": {
+        "samples": [
+          "423",
+          1
+        ],
+        "audio_vae": [
+          "475",
+          0
+        ]
+      }
+    },
+    "418": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "_widgets_values": [
+          "euler_ancestral"
+        ]
+      }
+    },
+    "416": {
+      "class_type": "LTXVLatentUpsampler",
+      "inputs": {
+        "samples": [
+          "422",
+          0
+        ],
+        "upscale_model": [
+          "460",
+          0
+        ],
+        "vae": [
+          "462",
+          0
+        ]
+      }
+    },
+    "415": {
+      "class_type": "ManualSigmas",
+      "inputs": {
+        "_widgets_values": [
+          "0.85, 0.7250, 0.4219, 0.0"
+        ]
+      }
+    },
+    "414": {
+      "class_type": "LTXVConcatAVLatent",
+      "inputs": {
+        "video_latent": [
+          "416",
+          0
+        ],
+        "audio_latent": [
+          "422",
+          1
+        ]
+      }
+    },
+    "465": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "455",
+          4
+        ]
+      }
+    },
+    "459": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "465",
+          0
+        ]
+      }
+    },
+    "434": {
+      "class_type": "EmptyLTXVLatentVideo",
+      "inputs": {
+        "_widgets_values": [
+          768,
+          512,
+          97,
+          1
+        ],
+        "width": [
+          "445",
+          1
+        ],
+        "height": [
+          "446",
+          1
+        ],
+        "length": [
+          "455",
+          2
+        ]
+      }
+    },
+    "446": {
+      "class_type": "ComfyMathExpression",
+      "inputs": {
+        "_widgets_values": [
+          "a/2"
+        ],
+        "values.a": [
+          "455",
+          1
+        ]
+      }
+    },
+    "445": {
+      "class_type": "ComfyMathExpression",
+      "inputs": {
+        "_widgets_values": [
+          "a/2"
+        ],
+        "values.a": [
+          "455",
+          0
+        ]
+      }
+    },
+    "435": {
+      "class_type": "LTXVEmptyLatentAudio",
+      "inputs": {
+        "_widgets_values": [
+          97,
+          25,
+          1
+        ],
+        "audio_vae": [
+          "441",
+          0
+        ],
+        "frames_number": [
+          "455",
+          2
+        ],
+        "frame_rate": [
+          "455",
+          3
+        ]
+      }
+    },
+    "431": {
+      "class_type": "LTXVConcatAVLatent",
+      "inputs": {
+        "video_latent": [
+          "434",
+          0
+        ],
+        "audio_latent": [
+          "435",
+          0
+        ]
+      }
+    },
+    "433": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "pc game, console game, video game, cartoon, childish, ugly"
+        ],
+        "clip": [
+          "442",
+          0
+        ]
+      }
+    },
+    "469": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "470",
+          0
+        ]
+      }
+    },
+    "462": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "468",
+          0
+        ]
+      }
+    },
+    "460": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "464",
+          0
+        ]
+      }
+    },
+    "475": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "461",
+          0
+        ]
+      }
+    },
+    "473": {
+      "class_type": "Reroute",
+      "inputs": {
+        "": [
+          "459",
+          0
+        ]
+      }
+    },
+    "421": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "_widgets_values": [
+          42,
+          "fixed"
+        ]
+      }
+    },
+    "420": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "421",
+          0
+        ],
+        "guider": [
+          "419",
+          0
+        ],
+        "sampler": [
+          "418",
+          0
+        ],
+        "sigmas": [
+          "415",
+          0
+        ],
+        "latent_image": [
+          "414",
+          0
+        ]
+      }
+    },
+    "455": {
+      "class_type": "XB_VideoParamsMaster",
+      "inputs": {
+        "_widgets_values": [
+          "16:9 (LTX)",
+          "视频时长: 10.00 秒",
+          1280,
+          736,
+          241,
+          24,
+          24
+        ]
+      }
+    },
+    "439": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.5\\ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+          "default"
+        ]
+      }
+    },
+    "438": {
+      "class_type": "LatentUpscaleModelLoader",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.5\\ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+        ]
+      }
+    },
+    "440": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "_widgets_values": [
+          "Ltx-2.5\\ltx-2.5-video-vae-bf16.safetensors"
+        ]
+      }
+    },
+    "485": {
+      "class_type": "VHS_VideoCombine",
+      "inputs": {
+        "_widgets_values": {
+          "frame_rate": 25,
+          "loop_count": 0,
+          "filename_prefix": "视频/LTX2.5/文生视频/%date:yyyy-MM-dd%/LTX2.5-文生视频",
+          "format": "video/h264-mp4",
+          "pix_fmt": "yuv420p",
+          "crf": 19,
+          "save_metadata": true,
+          "trim_to_audio": false,
+          "pingpong": false,
+          "save_output": true,
+          "videopreview": {
+            "hidden": false,
+            "paused": false,
+            "params": {
+              "filename": "LTX2.5-文生视频_00003-audio.mp4",
+              "subfolder": "视频\\LTX2.5\\文生视频\\2026-08-12",
+              "type": "output",
+              "format": "video/h264-mp4",
+              "frame_rate": 24,
+              "workflow": "LTX2.5-文生视频_00003.png",
+              "fullpath": "Z:\\AI_work\\ComfyUI\\output\\视频\\LTX2.5\\文生视频\\2026-08-12\\LTX2.5-文生视频_00003-audio.mp4"
+            }
+          }
+        },
+        "images": [
+          "487",
+          0
+        ],
+        "audio": [
+          "417",
+          0
+        ],
+        "frame_rate": [
+          "473",
+          0
+        ]
+      }
+    },
+    "432": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "_widgets_values": [
+          "制作一部10秒、16:9、8K超高清、原生立体的短片，呈现超逼真的电影质感。画面应融合胶片摄影的柔和色调、RAW格式图像的质感以及高端旅游和时尚广告的风格，营造出真实、优美而宁静的氛围，捕捉日常生活中那些平凡却触动人心的瞬间。女主角是一位二十五六岁中可愛中国的女性，拥有令人惊艳的自然美：精致柔和的椭圆形脸庞，五官比例和谐；清澈明亮的双眸和眉毛；挺拔的鼻梁；以及淡粉色的嘴唇。她举止优雅、温柔，略带一丝疏离感。她的肌肤白皙透亮，散发着如白玉般水润柔和的光泽，同时保留了可见的毛孔、细小的绒毛和自然的纹理——拒绝任何塑料感或过度修图。她独自一人坐在碧绿大海中的一艘白色小船上，身着一件剪裁简洁的低胸浅蓝色长裙，轻盈飘逸。她浓密的长棕发被烫成柔软蓬松的波浪，几缕发丝被海风吹拂得略显凌乱。她微微侧身而坐，一只手扶着船舷，另一只手轻轻抚摸着瀏海，目光平静而沉思地望向远方。远处散落着浅灰色的礁石，被海水环绕；海水一直延伸到深蓝色的天空，营造出一片广袤、纯净而宁静的景象。0-1.8秒：镜头从一个独特的低角度拍摄，靠近水面，模糊而半透明的波浪轻轻地掠过前景。镜头沿着白色的船体缓缓向前移动，逐渐展现出坐在船上的女子。小船随波浪轻轻摇曳；海风轻拂着她浅蓝色的裙摆和棕色的卷发，阳光在碧绿的海面上洒下斑驳的光影。1.8-3.7秒：镜头切换到船头斜前方的中远景；摄影机以极其缓慢的弧线缓缓移动，最终定格在人物的侧脸轮廓上。她保持着优雅的姿态，轻轻抬起一只手轻轻抚摸着瀏海，另一只手自然地搭在船舷上；裙摆在微风中泛起柔和的涟漪。她始终凝视着远方，从未刻意看向镜头，呈现出一个自然流露、不经意间捕捉到的瞬间。3.7-5.8秒：利用飘动的裙摆营造柔和的过渡，镜头转向她的脸部、肩膀和颈部的特写。目光首先落在她被阳光亲吻过的棕色头发，然后缓缓移到她清澈的眼睛上。她缓缓眨眼，嘴唇微微放松，神情平静而沉思；海风吹拂着她脸颊两侧的发丝。光线在她秀发上交织出微妙的光影，轮廓光勾勒出她柔美优雅的侧脸。5.8-7.9秒：镜头切换到船内，略低于拍摄对象的视线，仿佛是从她正对面的私密位置拍摄。前景是略微模糊的白色舷缘和她浅蓝色的裙摆，背景是翠绿色的海水和岩石，画面也柔和地虚化着。随着船身的摇晃，她微微调整重心，手指自然地滑过瀏海，然后缓缓转过头，目光与镜头短暂交汇，眼神温柔、含蓄，充满故事性。7.9-10.0秒：镜头回到宽广的船尾全景。镜头缓缓上升并拉远，呈现出一幅平衡而简约的画面：女子、白色小艇、翠绿色的海水、远处的岩石和蔚蓝的天空。她再次凝视着天际，那里是天与海的交汇之处；她的长发和裙摆在微风中轻轻飘动，小艇静静地漂浮在波光粼粼的海面上。最后0.6秒，镜头停留在阳光和波光粼粼的海面上勾勒出的身影轮廓上，营造出一幅令人屏息、动感十足的水彩画般画面。剪辑与动作：动作顺序如下：小船随波摇曳——海风拂过她的头发和裙摆——女子抬起手，轻轻抚摸着瀏海——她静静地凝视远方——她缓缓眨眼——她微微调整坐姿——目光短暂地扫过镜头——她再次看向地平线。运用波浪预判、裙摆遮挡转场、视线匹配剪辑和柔和的跳切；始终保持小船方向、人物坐姿、阳光方向、风向、头发飘动和波浪节奏的连贯性。动态感源自真实的海风、波浪、裙摆的摆动和镜头的自然漂移；整体表现保持沉稳内敛，避免了夸张的动作。视觉风格：采用RAW超写实摄影、8K超高清HDR渲染，并赋予画面触感，运用虚幻引擎5级环境细节和光照精度；然而，画面必须保留真实摄影的质感，避免任何明显的CG纹理。柔和的胶片风格色彩，包括翠绿色、天蓝色、浅蓝色、象牙白和自然肤色；柔和的对比度、自然的高光渐变、细腻的胶片颗粒和微妙的暗角。利用大面积的自然日光来塑造主体，金色的侧向逆光为头发和轮廓打光，而海面的反射则提供了柔和的补光。中浅景深，前景的波浪和远处的岩石呈现出自然的虚化效果。人物的面部和眼神依然清晰锐利。逼真地描绘了皮肤纹理、裙子的面料、船体上的轻微磨损、水面倒影、波浪的透明度和阳光的闪烁；构图平衡，留白充足，简约而不失诗意。"
+        ],
+        "clip": [
+          "442",
+          0
+        ]
+      }
+    },
+    "487": {
+      "class_type": "XB_ROCmLTXVAEDecode",
+      "inputs": {
+        "_widgets_values": [
+          320,
+          64,
+          80,
+          16,
+          "卸载显存模型"
+        ],
+        "samples": [
+          "423",
+          0
+        ],
+        "vae": [
+          "476",
+          0
+        ]
+      }
+    },
+    "489": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {},
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "488": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {},
+      "_meta": {
+        "title": "LTX-2.5 文生视频基础工作流"
+      }
+    }
+  },
+  "param_mapping": {
+    "cliploader_clip_name": {
+      "node_id": "442",
+      "node_type": "CLIPLoader",
+      "field": "clip_name",
+      "label": "CLIP模型",
+      "default": "Ltx-2.5\\gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+    },
+    "cliploader_type": {
+      "node_id": "442",
+      "node_type": "CLIPLoader",
+      "field": "type",
+      "label": "类型",
+      "default": "ltxv"
+    },
+    "vaeloader_vae_name": {
+      "node_id": "441",
+      "node_type": "VAELoader",
+      "field": "vae_name",
+      "label": "VAE模型",
+      "default": "Ltx-2.5\\ltx-2.5-audio-vae-bf16.safetensors"
+    },
+    "ksamplerselect_sampler_name": {
+      "node_id": "428",
+      "node_type": "KSamplerSelect",
+      "field": "sampler_name",
+      "label": "采样器",
+      "default": "euler_ancestral"
+    },
+    "randomnoise_noise_seed": {
+      "node_id": "429",
+      "node_type": "RandomNoise",
+      "field": "noise_seed",
+      "label": "随机种子",
+      "default": 976268683706182
+    },
+    "ksamplerselect_418_sampler_name": {
+      "node_id": "418",
+      "node_type": "KSamplerSelect",
+      "field": "sampler_name",
+      "label": "采样器",
+      "default": "euler_ancestral"
+    },
+    "cliptextencode_text": {
+      "node_id": "433",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "pc game, console game, video game, cartoon, childish, ugly"
+    },
+    "randomnoise_421_noise_seed": {
+      "node_id": "421",
+      "node_type": "RandomNoise",
+      "field": "noise_seed",
+      "label": "随机种子",
+      "default": 42
+    },
+    "unetloader_unet_name": {
+      "node_id": "439",
+      "node_type": "UNETLoader",
+      "field": "unet_name",
+      "label": "UNet模型",
+      "default": "Ltx-2.5\\ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+    },
+    "unetloader_weight_dtype": {
+      "node_id": "439",
+      "node_type": "UNETLoader",
+      "field": "weight_dtype",
+      "label": "精度",
+      "default": "default"
+    },
+    "vaeloader_440_vae_name": {
+      "node_id": "440",
+      "node_type": "VAELoader",
+      "field": "vae_name",
+      "label": "VAE模型",
+      "default": "Ltx-2.5\\ltx-2.5-video-vae-bf16.safetensors"
+    },
+    "vhs_videocombine_frame_rate": {
+      "node_id": "485",
+      "node_type": "VHS_VideoCombine",
+      "field": "frame_rate",
+      "label": "帧率",
+      "default": 25
+    },
+    "vhs_videocombine_loop_count": {
+      "node_id": "485",
+      "node_type": "VHS_VideoCombine",
+      "field": "loop_count",
+      "label": "循环次数",
+      "default": 0
+    },
+    "vhs_videocombine_filename_prefix": {
+      "node_id": "485",
+      "node_type": "VHS_VideoCombine",
+      "field": "filename_prefix",
+      "label": "文件名前缀",
+      "default": "视频/LTX2.5/文生视频/%date:yyyy-MM-dd%/LTX2.5-文生视频"
+    },
+    "vhs_videocombine_format": {
+      "node_id": "485",
+      "node_type": "VHS_VideoCombine",
+      "field": "format",
+      "label": "输出格式",
+      "default": "video/h264-mp4"
+    },
+    "vhs_videocombine_pix_fmt": {
+      "node_id": "485",
+      "node_type": "VHS_VideoCombine",
+      "field": "pix_fmt",
+      "label": "像素格式",
+      "default": "yuv420p"
+    },
+    "vhs_videocombine_crf": {
+      "node_id": "485",
+      "node_type": "VHS_VideoCombine",
+      "field": "crf",
+      "label": "CRF质量",
+      "default": 19
+    },
+    "cliptextencode_432_text": {
+      "node_id": "432",
+      "node_type": "CLIPTextEncode",
+      "field": "text",
+      "label": "提示词",
+      "default": "制作一部10秒、16:9、8K超高清、原生立体的短片，呈现超逼真的电影质感。画面应融合胶片摄影的柔和色调、RAW格式图像的质感以及高端旅游和时尚广告的风格，营造出真实、优美而宁静的氛围，捕捉日常生活中那些平凡却触动人心的瞬间。女主角是一位二十五六岁中可愛中国的女性，拥有令人惊艳的自然美：精致柔和的椭圆形脸庞，五官比例和谐；清澈明亮的双眸和眉毛；挺拔的鼻梁；以及淡粉色的嘴唇。她举止优雅、温柔，略带一丝疏离感。她的肌肤白皙透亮，散发着如白玉般水润柔和的光泽，同时保留了可见的毛孔、细小的绒毛和自然的纹理——拒绝任何塑料感或过度修图。她独自一人坐在碧绿大海中的一艘白色小船上，身着一件剪裁简洁的低胸浅蓝色长裙，轻盈飘逸。她浓密的长棕发被烫成柔软蓬松的波浪，几缕发丝被海风吹拂得略显凌乱。她微微侧身而坐，一只手扶着船舷，另一只手轻轻抚摸着瀏海，目光平静而沉思地望向远方。远处散落着浅灰色的礁石，被海水环绕；海水一直延伸到深蓝色的天空，营造出一片广袤、纯净而宁静的景象。0-1.8秒：镜头从一个独特的低角度拍摄，靠近水面，模糊而半透明的波浪轻轻地掠过前景。镜头沿着白色的船体缓缓向前移动，逐渐展现出坐在船上的女子。小船随波浪轻轻摇曳；海风轻拂着她浅蓝色的裙摆和棕色的卷发，阳光在碧绿的海面上洒下斑驳的光影。1.8-3.7秒：镜头切换到船头斜前方的中远景；摄影机以极其缓慢的弧线缓缓移动，最终定格在人物的侧脸轮廓上。她保持着优雅的姿态，轻轻抬起一只手轻轻抚摸着瀏海，另一只手自然地搭在船舷上；裙摆在微风中泛起柔和的涟漪。她始终凝视着远方，从未刻意看向镜头，呈现出一个自然流露、不经意间捕捉到的瞬间。3.7-5.8秒：利用飘动的裙摆营造柔和的过渡，镜头转向她的脸部、肩膀和颈部的特写。目光首先落在她被阳光亲吻过的棕色头发，然后缓缓移到她清澈的眼睛上。她缓缓眨眼，嘴唇微微放松，神情平静而沉思；海风吹拂着她脸颊两侧的发丝。光线在她秀发上交织出微妙的光影，轮廓光勾勒出她柔美优雅的侧脸。5.8-7.9秒：镜头切换到船内，略低于拍摄对象的视线，仿佛是从她正对面的私密位置拍摄。前景是略微模糊的白色舷缘和她浅蓝色的裙摆，背景是翠绿色的海水和岩石，画面也柔和地虚化着。随着船身的摇晃，她微微调整重心，手指自然地滑过瀏海，然后缓缓转过头，目光与镜头短暂交汇，眼神温柔、含蓄，充满故事性。7.9-10.0秒：镜头回到宽广的船尾全景。镜头缓缓上升并拉远，呈现出一幅平衡而简约的画面：女子、白色小艇、翠绿色的海水、远处的岩石和蔚蓝的天空。她再次凝视着天际，那里是天与海的交汇之处；她的长发和裙摆在微风中轻轻飘动，小艇静静地漂浮在波光粼粼的海面上。最后0.6秒，镜头停留在阳光和波光粼粼的海面上勾勒出的身影轮廓上，营造出一幅令人屏息、动感十足的水彩画般画面。剪辑与动作：动作顺序如下：小船随波摇曳——海风拂过她的头发和裙摆——女子抬起手，轻轻抚摸着瀏海——她静静地凝视远方——她缓缓眨眼——她微微调整坐姿——目光短暂地扫过镜头——她再次看向地平线。运用波浪预判、裙摆遮挡转场、视线匹配剪辑和柔和的跳切；始终保持小船方向、人物坐姿、阳光方向、风向、头发飘动和波浪节奏的连贯性。动态感源自真实的海风、波浪、裙摆的摆动和镜头的自然漂移；整体表现保持沉稳内敛，避免了夸张的动作。视觉风格：采用RAW超写实摄影、8K超高清HDR渲染，并赋予画面触感，运用虚幻引擎5级环境细节和光照精度；然而，画面必须保留真实摄影的质感，避免任何明显的CG纹理。柔和的胶片风格色彩，包括翠绿色、天蓝色、浅蓝色、象牙白和自然肤色；柔和的对比度、自然的高光渐变、细腻的胶片颗粒和微妙的暗角。利用大面积的自然日光来塑造主体，金色的侧向逆光为头发和轮廓打光，而海面的反射则提供了柔和的补光。中浅景深，前景的波浪和远处的岩石呈现出自然的虚化效果。人物的面部和眼神依然清晰锐利。逼真地描绘了皮肤纹理、裙子的面料、船体上的轻微磨损、水面倒影、波浪的透明度和阳光的闪烁；构图平衡，留白充足，简约而不失诗意。"
+    },
+    "prompt": {
+      "match": {
+        "node": "432"
+      },
+      "field": "inputs.text"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "433"
+      },
+      "field": "inputs.text"
+    },
+    "seed": {
+      "match": {
+        "node": "429"
+      },
+      "field": "inputs.noise_seed"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "VHS_VideoCombine"
+    },
+    "field": "outputs.images"
+  },
+  "required_models": [],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [
+      "节点 456(XB_Sage_BlockSwap) 的 _widgets_values 指向不存在的节点 内置模式 A (128x128x32)",
+      "节点 427(LTXVDualCFGGuider) 的 _widgets_values 指向不存在的节点 1",
+      "节点 419(LTXVDualCFGGuider) 的 _widgets_values 指向不存在的节点 1"
+    ],
+    "warnings": [
+      "节点 456(XB_Sage_BlockSwap) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 430(LTXVConditioning) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 427(LTXVDualCFGGuider) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 426(ManualSigmas) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 419(LTXVDualCFGGuider) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 415(ManualSigmas) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 434(EmptyLTXVLatentVideo) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 446(ComfyMathExpression) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 445(ComfyMathExpression) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 435(LTXVEmptyLatentAudio) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 455(XB_VideoParamsMaster) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 438(LatentUpscaleModelLoader) 使用位置式控件，但没有内置映射表，保持原样",
+      "节点 487(XB_ROCmLTXVAEDecode) 使用位置式控件，但没有内置映射表，保持原样"
+    ],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "432",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "433",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "429",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "cliploader_clip_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "clip_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliploader_type",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "type"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vaeloader_vae_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "vae_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksamplerselect_sampler_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "sampler_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "randomnoise_noise_seed",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "noise_seed"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "ksamplerselect_418_sampler_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "sampler_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliptextencode_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "randomnoise_421_noise_seed",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "noise_seed"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_unet_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "unet_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "unetloader_weight_dtype",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "weight_dtype"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vaeloader_440_vae_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "vae_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_frame_rate",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "frame_rate"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_loop_count",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "loop_count"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_filename_prefix",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "filename_prefix"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_format",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "format"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_pix_fmt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "pix_fmt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "vhs_videocombine_crf",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "crf"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "cliptextencode_432_text",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "text"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "432"
+        },
+        "field": "inputs.text"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "433"
+        },
+        "field": "inputs.text"
+      },
+      "seed": {
+        "match": {
+          "node": "429"
+        },
+        "field": "inputs.noise_seed"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "485",
+        "class_type": "VHS_VideoCombine",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "VHS_VideoCombine"
+      },
+      "field": "outputs.images"
+    },
+    "requirements": {
+      "models": [
+        "Ltx-2.5\\gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "Ltx-2.5\\ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "Ltx-2.5\\ltx-2.5-audio-vae-bf16.safetensors",
+        "Ltx-2.5\\ltx-2.5-video-vae-bf16.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "ComfyMathExpression",
+        "EmptyLTXVLatentVideo",
+        "KSamplerSelect",
+        "LTXVAudioVAEDecode",
+        "LTXVConcatAVLatent",
+        "LTXVConditioning",
+        "LTXVDualCFGGuider",
+        "LTXVEmptyLatentAudio",
+        "LTXVLatentUpsampler",
+        "LTXVSeparateAVLatent",
+        "LatentUpscaleModelLoader",
+        "ManualSigmas",
+        "RandomNoise",
+        "Reroute",
+        "SamplerCustomAdvanced",
+        "UNETLoader",
+        "VAELoader",
+        "VHS_VideoCombine",
+        "XB_CanvasLabel",
+        "XB_ROCmLTXVAEDecode",
+        "XB_Sage_BlockSwap",
+        "XB_VideoParamsMaster"
+      ]
+    },
+    "cost": {
+      "sampler_count": 3,
+      "two_pass": true,
+      "lora_count": 0,
+      "has_upscale": true,
+      "node_count": 47,
+      "score": 30
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "ltx",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

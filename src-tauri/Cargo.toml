@@ -1,0 +1,34 @@
+[package]
+name = "pomelo-workstation"
+version = "1.0.0"
+description = "柚绘 - AI短剧/漫剧批量生成一体化控制台"
+authors = ["Pomelo"]
+license = "MIT"
+repository = ""
+edition = "2021"
+rust-version = "1.70"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", features = ["json"] }
+anyhow = "1"
+thiserror = "1"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+# Release构建优化 - 显著减小二进制体积
+[profile.release]
+opt-level = "z"            # 最小化体积优先
+lto = true                 # 链接时优化，去除死代码
+codegen-units = 1          # 单代码生成单元，更好优化
+panic = "abort"            # 移除panic处理代码
+strip = true               # 剥离调试符号
+overflow-checks = false    # 关闭溢出检查

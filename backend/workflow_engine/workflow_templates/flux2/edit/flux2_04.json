@@ -1,0 +1,698 @@
+{
+  "name": "flux2_04",
+  "description": "04-Flux2-klein 双图编辑",
+  "model_id": "flux2",
+  "category": "edit",
+  "tags": [
+    "Flux-2",
+    "flux2"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 04-Flux2-klein 双图编辑",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/flux2_04.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "6": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Flux-2\\qwen_3_8b_fp8_mixed.safetensors",
+        "type": "flux2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "8": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Flux-2\\flux2-vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "44": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "赛博朋克角色 (5) - 副本.png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "40": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "000_00001_ (1).png"
+      },
+      "_meta": {
+        "title": "LoadImage"
+      }
+    },
+    "47": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Flux2-klein 双图编辑"
+      }
+    },
+    "46": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "1": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Flux-2\\flux-2-klein-9b-kv-fp8.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "55": {
+      "class_type": "ResizeImagesByLongerEdge",
+      "inputs": {
+        "longer_edge": 1024,
+        "images": [
+          "44",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ResizeImagesByLongerEdge"
+      }
+    },
+    "93": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "1",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "94": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 10,
+        "model": [
+          "93",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "96": {
+      "class_type": "XB_CLIPTextEdit",
+      "inputs": {
+        "text": "将图2的人脸替换到图1",
+        "clip": [
+          "6",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_CLIPTextEdit"
+      }
+    },
+    "98": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_a": [
+          "101",
+          0
+        ],
+        "image_b": [
+          "114",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "100": {
+      "class_type": "GetImageSize",
+      "inputs": {
+        "image": [
+          "101",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "GetImageSize"
+      }
+    },
+    "101": {
+      "class_type": "ResizeImagesByLongerEdge",
+      "inputs": {
+        "longer_edge": 1080,
+        "images": [
+          "40",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ResizeImagesByLongerEdge"
+      }
+    },
+    "102": {
+      "class_type": "ReferenceLatent",
+      "inputs": {
+        "conditioning": [
+          "96",
+          0
+        ],
+        "latent": [
+          "104",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceLatent"
+      }
+    },
+    "103": {
+      "class_type": "ReferenceLatent",
+      "inputs": {
+        "conditioning": [
+          "96",
+          1
+        ],
+        "latent": [
+          "104",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceLatent"
+      }
+    },
+    "104": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "101",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncode"
+      }
+    },
+    "105": {
+      "class_type": "CFGGuider",
+      "inputs": {
+        "cfg": 1,
+        "model": [
+          "94",
+          0
+        ],
+        "positive": [
+          "110",
+          0
+        ],
+        "negative": [
+          "112",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CFGGuider"
+      }
+    },
+    "106": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 902301349575653
+      },
+      "_meta": {
+        "title": "RandomNoise"
+      }
+    },
+    "107": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "KSamplerSelect"
+      }
+    },
+    "108": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "55",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAEEncode"
+      }
+    },
+    "109": {
+      "class_type": "Flux2Scheduler",
+      "inputs": {
+        "steps": 4,
+        "width": 1024,
+        "height": 1024
+      },
+      "_meta": {
+        "title": "Flux2Scheduler"
+      }
+    },
+    "110": {
+      "class_type": "ReferenceLatent",
+      "inputs": {
+        "conditioning": [
+          "102",
+          0
+        ],
+        "latent": [
+          "108",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceLatent"
+      }
+    },
+    "111": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "106",
+          0
+        ],
+        "guider": [
+          "105",
+          0
+        ],
+        "sampler": [
+          "107",
+          0
+        ],
+        "sigmas": [
+          "109",
+          0
+        ],
+        "latent_image": [
+          "113",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustomAdvanced"
+      }
+    },
+    "112": {
+      "class_type": "ReferenceLatent",
+      "inputs": {
+        "conditioning": [
+          "103",
+          0
+        ],
+        "latent": [
+          "108",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceLatent"
+      }
+    },
+    "113": {
+      "class_type": "EmptyFlux2LatentImage",
+      "inputs": {
+        "width": [
+          "100",
+          0
+        ],
+        "height": [
+          "100",
+          1
+        ],
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "EmptyFlux2LatentImage"
+      }
+    },
+    "114": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Flux2/双图编辑/Flux2-Klein双图编辑",
+        "images": [
+          "115",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "115": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "111",
+          0
+        ],
+        "vae": [
+          "8",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "116": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "115",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "🔊 播放声音"
+      }
+    }
+  },
+  "param_mapping": {
+    "steps": {
+      "match": {
+        "node": "109"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "106"
+      },
+      "field": "inputs.noise_seed"
+    },
+    "width": {
+      "match": {
+        "node": "109"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "109"
+      },
+      "field": "inputs.height"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "40"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    },
+    "ref_image_2": {
+      "match": {
+        "node": "44"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "qwen_3_8b_fp8_mixed.safetensors",
+      "path": "Flux-2\\qwen_3_8b_fp8_mixed.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "flux2-vae.safetensors",
+      "path": "Flux-2\\flux2-vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "flux-2-klein-9b-kv-fp8.safetensors",
+      "path": "Flux-2\\flux-2-klein-9b-kv-fp8.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "fast",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 4 ≤ 6",
+    "分辨率 1024x1024 ≤ 1.1MP"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "109",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "106",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "109",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "109",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "40",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      },
+      {
+        "name": "ref_image_2",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "44",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "109"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "106"
+        },
+        "field": "inputs.noise_seed"
+      },
+      "width": {
+        "match": {
+          "node": "109"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "109"
+        },
+        "field": "inputs.height"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "40"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      },
+      "ref_image_2": {
+        "match": {
+          "node": "44"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "114",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Flux-2\\flux-2-klein-9b-kv-fp8.safetensors",
+        "Flux-2\\flux2-vae.safetensors",
+        "Flux-2\\qwen_3_8b_fp8_mixed.safetensors"
+      ],
+      "nodes": [
+        "CFGGuider",
+        "CLIPLoader",
+        "EmptyFlux2LatentImage",
+        "Flux2Scheduler",
+        "GetImageSize",
+        "ImageCompare",
+        "KSamplerSelect",
+        "LoadImage",
+        "RandomNoise",
+        "ReferenceLatent",
+        "ResizeImagesByLongerEdge",
+        "SamplerCustomAdvanced",
+        "SaveImage",
+        "UNETLoader",
+        "VAEEncode",
+        "VAELoader",
+        "XB_CLIPTextEdit",
+        "XB_CanvasLabel",
+        "XB_PlaySound",
+        "XB_Sage_BlockSwap",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 4,
+      "total_steps": 4,
+      "width": 1024,
+      "height": 1024,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 29,
+      "pixels": 1048576,
+      "resolution": "1024x1024",
+      "megapixels": 1.05,
+      "score": 30
+    },
+    "tier": "fast",
+    "tier_reason": [
+      "总步数 4 ≤ 6",
+      "分辨率 1024x1024 ≤ 1.1MP"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "flux2",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

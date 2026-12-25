@@ -1,0 +1,448 @@
+{
+  "name": "flux3_04",
+  "description": "04-Flux-3-klein 控制生图",
+  "model_id": "flux3",
+  "category": "control",
+  "tags": [
+    "Flux-3",
+    "flux3"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 04-Flux-3-klein 控制生图",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/flux3_04.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "74": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Flux-3-klein 控制生图"
+      }
+    },
+    "79": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "97": {
+      "class_type": "ImageCompare",
+      "inputs": {
+        "image_b": [
+          "108",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ImageCompare"
+      }
+    },
+    "98": {
+      "class_type": "XB_ImagePreset",
+      "inputs": {
+        "output_lang": "中文 [ZH]",
+        "preset_mode": "无预设",
+        "three_view_text": "",
+        "internal_prompt": "人物的肢体姿态、骨骼朝向与手部摆放严格重合图1。人物穿着完全由图2定义的整套服装，精准还原图2中展示的版型、材质、层次与色彩搭配。饰品与配件严格与图2保持一致：仅呈现图2中可见的单品；图2若无帽子则头部保持无配饰，图2若无包袋则不携带任何包，绝不添加图2展示之外的任何额外衣物、头饰或手提物件。\n\n真人实拍摄影，一个真实的18岁中国女孩，自然白皙细腻的皮肤。",
+        "manager_settings": "",
+        "pose_ref": "",
+        "outfit_ref": "",
+        "xb_image_preset": ""
+      },
+      "_meta": {
+        "title": "XB_ImagePreset"
+      }
+    },
+    "99": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Flux-3\\flux3-image-klein-bf16.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "100": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Flux-3\\qwen3vl_4b_int8_convrot.safetensors",
+        "type": "flux3",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "101": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Flux-3\\flux2-vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "102": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "98",
+          0
+        ],
+        "clip": [
+          "100",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Positive Prompt"
+      }
+    },
+    "103": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "99",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "104": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "102",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "106": {
+      "class_type": "ReferenceMultiLatent",
+      "inputs": {
+        "resolution": "keep resolution",
+        "positive": [
+          "102",
+          0
+        ],
+        "negative": [
+          "104",
+          0
+        ],
+        "vae": [
+          "101",
+          0
+        ],
+        "images.image0": [
+          "113",
+          0
+        ],
+        "images.image1": [
+          "113",
+          1
+        ],
+        "images.image2": [
+          "113",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "ReferenceMultiLatent"
+      }
+    },
+    "107": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 665189980725344,
+        "steps": 16,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "109",
+          0
+        ],
+        "positive": [
+          "106",
+          0
+        ],
+        "negative": [
+          "106",
+          1
+        ],
+        "latent_image": [
+          "106",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "108": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Flux-3/Flux-3-edit",
+        "images": [
+          "111",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "109": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "103",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "110": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "108",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    },
+    "111": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 1920,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "107",
+          0
+        ],
+        "vae": [
+          "101",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "113": {
+      "class_type": "XB_ImageScalePixels",
+      "inputs": {
+        "upscale_method": "lanczos",
+        "megapixels": 1,
+        "resolution_step": 32,
+        "image1": [
+          "98",
+          1
+        ],
+        "image2": [
+          "98",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "XB_ImageScalePixels"
+      }
+    }
+  },
+  "param_mapping": {
+    "steps": {
+      "match": {
+        "node": "107"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "107"
+      },
+      "field": "inputs.seed"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "flux3-image-klein-bf16.safetensors",
+      "path": "Flux-3\\flux3-image-klein-bf16.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_4b_int8_convrot.safetensors",
+      "path": "Flux-3\\qwen3vl_4b_int8_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "flux2-vae.safetensors",
+      "path": "Flux-3\\flux2-vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "含放大/超分环节"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "107",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "107",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "107"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "107"
+        },
+        "field": "inputs.seed"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "108",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Flux-3\\flux2-vae.safetensors",
+        "Flux-3\\flux3-image-klein-bf16.safetensors",
+        "Flux-3\\qwen3vl_4b_int8_convrot.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "ConditioningZeroOut",
+        "ImageCompare",
+        "KSampler",
+        "ReferenceMultiLatent",
+        "SaveImage",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImagePreset",
+        "XB_ImageScalePixels",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 16,
+      "total_steps": 16,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": true,
+      "node_count": 17,
+      "score": 34
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "含放大/超分环节"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "flux3",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

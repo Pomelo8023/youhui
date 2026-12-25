@@ -1,0 +1,37 @@
+{
+  "id": "template_action_sequence",
+  "name": "动作序列",
+  "description": "动作场景模板，快速剪辑节奏",
+  "category": "style",
+  "tags": [
+    "动作",
+    "快节奏",
+    "打斗"
+  ],
+  "shots": [
+    {
+      "index": 1,
+      "shotSize": "全景",
+      "prompt": "动作场景全景",
+      "duration": 3
+    },
+    {
+      "index": 2,
+      "shotSize": "中景",
+      "prompt": "动作中景",
+      "duration": 2
+    },
+    {
+      "index": 3,
+      "shotSize": "特写",
+      "prompt": "关键动作特写",
+      "duration": 2
+    },
+    {
+      "index": 4,
+      "shotSize": "全景",
+      "prompt": "动作结果全景",
+      "duration": 3
+    }
+  ]
+}

@@ -1,0 +1,437 @@
+{
+  "name": "yue2_02",
+  "description": "02-YuE2 歌曲翻唱",
+  "model_id": "yue2",
+  "category": "cover",
+  "tags": [
+    "YuE2",
+    "yue2"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 02-YuE2 歌曲翻唱",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/yue2_02.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "10": {
+      "class_type": "SaveAudioAdvanced",
+      "inputs": {
+        "filename_prefix": "音乐/YuE2/YuE2",
+        "format": "mp3",
+        "format.quality": "V0",
+        "audio": [
+          "81",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveAudioAdvanced"
+      }
+    },
+    "59": {
+      "class_type": "XB_YuE2StylePrompt",
+      "inputs": {
+        "配方": "自定义 / Custom",
+        "演唱语言": "中文 / Chinese",
+        "音乐风格": "华语流行 / Mandopop",
+        "风格融合": "不指定 / Unspecified",
+        "人声编制": "男声独唱 / Male Lead",
+        "人声音色": "清亮 / Clear Bright",
+        "人声唱法": "流行通俗 / Pop Vocal",
+        "人声效果": "暖混响 / Warm Reverb",
+        "速度": "中速 96-108 / Mid 96-108 BPM",
+        "BPM数值": 96,
+        "情绪氛围": "浪漫甜蜜 / Romantic Sweet",
+        "主奏乐器": "原声吉他 / Acoustic Guitar",
+        "辅助乐器": "跟随风格 / Follow Style",
+        "编曲密度": "饱满丰富 / Full",
+        "制作质感": "干净数字 / Clean Digital",
+        "音乐特征": "",
+        "自定义补充": "",
+        "max_duration": 360,
+        "seed": 618905766317707
+      },
+      "_meta": {
+        "title": "XB_YuE2StylePrompt"
+      }
+    },
+    "60": {
+      "class_type": "XB_YuE2Lyrics",
+      "inputs": {
+        "➕ 添加元素": "➕ 添加元素",
+        "🎹 纯音乐骨架": "🎹 纯音乐骨架",
+        "lyrics_text": "[Verse]\n凌晨三点 空荡的街 是谁在失眠\n想你的夜 无法入眠 决定着明天\n你的冷脸 好似假面 吓得我退却 \n只能远远的看你 偷偷想你 不敢告诉你\n\n[Chorus]\n可我每天每夜时刻都在想你\n但却不敢当面跟你澄清\n只好把你写进我的日记\n藏进我的世界里 \n日记每篇每页都有你的痕迹\n字句交错勾勒你的身影\n我的爱意编成我的诗句\n唱进我的melody \n\n[Verse]\n深秋寒夜 孤寂的街 是谁在许愿 \n等你的月 反复翻篇 熬成了执念 \n你的敷衍 像道防线 怕搞砸一切 \n只能默默的盼你 轻轻想你 不敢打扰你\n\n[Verse]\n可我每分每秒每刻都在想你 \n但却不敢当面表达心意\n我的爱意划出一片风景\n夹在每页春天里 \n我的每笔每划偷偷藏着伏笔\n色彩晕染全是你的气息\n也许某天我会鼓足勇气\n唱出我的melody \n也许某天我会鼓足勇气\n唱出我的旋律"
+      },
+      "_meta": {
+        "title": "XB_YuE2Lyrics"
+      }
+    },
+    "73": {
+      "class_type": "XB_AudioSlicerV1",
+      "inputs": {
+        "audio": "10月12日.m4a",
+        "fps": 25,
+        "start_time": 0,
+        "end_time": 185.085,
+        "duration_display": "4629 帧 (185.09s)",
+        "选择音频上传": "image",
+        "xb2_ui": ""
+      },
+      "_meta": {
+        "title": "XB_AudioSlicerV1"
+      }
+    },
+    "74": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "YuE2 歌曲翻唱工作流"
+      }
+    },
+    "75": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "76": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "YuE2\\yue2_3b_bf16.safetensors"
+      },
+      "_meta": {
+        "title": "CheckpointLoaderSimple"
+      }
+    },
+    "77": {
+      "class_type": "YuE2GenerateMusic",
+      "inputs": {
+        "style": [
+          "59",
+          0
+        ],
+        "lyrics": [
+          "60",
+          0
+        ],
+        "abc": [
+          "90",
+          0
+        ],
+        "seed": [
+          "59",
+          2
+        ],
+        "mode": "melody",
+        "max_duration": [
+          "59",
+          1
+        ],
+        "temperature": 1,
+        "top_p": 0.95,
+        "top_k": 100,
+        "repetition_penalty": 1.2,
+        "cfg_scale": 1,
+        "clip": [
+          "76",
+          1
+        ]
+      },
+      "_meta": {
+        "title": "YuE2GenerateMusic"
+      }
+    },
+    "78": {
+      "class_type": "EmptyYuE2LatentAudio",
+      "inputs": {
+        "seconds": [
+          "77",
+          1
+        ],
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "EmptyYuE2LatentAudio"
+      }
+    },
+    "79": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "77",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "80": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": [
+          "59",
+          2
+        ],
+        "steps": 32,
+        "cfg": 1,
+        "sampler_name": "dpm_2",
+        "scheduler": "sgm_uniform",
+        "denoise": 1,
+        "model": [
+          "86",
+          0
+        ],
+        "positive": [
+          "77",
+          0
+        ],
+        "negative": [
+          "79",
+          0
+        ],
+        "latent_image": [
+          "78",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "81": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "80",
+          0
+        ],
+        "vae": [
+          "76",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "VAEDecodeAudio"
+      }
+    },
+    "86": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "76",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "87": {
+      "class_type": "AudioEncoderLoader",
+      "inputs": {
+        "audio_encoder_name": "sheetsage2_bf16.safetensors"
+      },
+      "_meta": {
+        "title": "AudioEncoderLoader"
+      }
+    },
+    "88": {
+      "class_type": "SheetSage2AudioToABC",
+      "inputs": {
+        "mode": "melody",
+        "audio_encoder": [
+          "87",
+          0
+        ],
+        "audio": [
+          "73",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SheetSage2AudioToABC"
+      }
+    },
+    "89": {
+      "class_type": "XB_YuE2CoverPrep",
+      "inputs": {
+        "保留声部": "两条都保留 / Keep Both",
+        "和声处理": "保留和弦 / Keep Chords",
+        "abc": [
+          "88",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_YuE2CoverPrep"
+      }
+    },
+    "90": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "89",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "PreviewAny"
+      }
+    }
+  },
+  "param_mapping": {
+    "steps": {
+      "match": {
+        "node": "80"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "59"
+      },
+      "field": "inputs.seed"
+    }
+  },
+  "output_mapping": {
+    "type": "audio",
+    "match": {
+      "type": "SaveAudioAdvanced"
+    }
+  },
+  "required_models": [
+    {
+      "name": "yue2_3b_bf16.safetensors",
+      "path": "YuE2\\yue2_3b_bf16.safetensors",
+      "comfyui_dir": "checkpoints",
+      "node_type": "CheckpointLoaderSimple",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 32 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "80",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "59",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "steps": {
+        "match": {
+          "node": "80"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "59"
+        },
+        "field": "inputs.seed"
+      }
+    },
+    "outputs": [
+      {
+        "type": "audio",
+        "node": "10",
+        "class_type": "SaveAudioAdvanced",
+        "priority": 2
+      }
+    ],
+    "output_mapping": {
+      "type": "audio",
+      "match": {
+        "type": "SaveAudioAdvanced"
+      }
+    },
+    "requirements": {
+      "models": [
+        "YuE2\\yue2_3b_bf16.safetensors",
+        "sheetsage2_bf16.safetensors"
+      ],
+      "nodes": [
+        "AudioEncoderLoader",
+        "CheckpointLoaderSimple",
+        "ConditioningZeroOut",
+        "EmptyYuE2LatentAudio",
+        "KSampler",
+        "PreviewAny",
+        "SaveAudioAdvanced",
+        "SheetSage2AudioToABC",
+        "VAEDecodeAudio",
+        "XB_AudioSlicerV1",
+        "XB_CanvasLabel",
+        "XB_SageAttentionAccelerator",
+        "XB_YuE2CoverPrep",
+        "XB_YuE2Lyrics",
+        "XB_YuE2StylePrompt",
+        "YuE2GenerateMusic"
+      ]
+    },
+    "cost": {
+      "steps": 32,
+      "total_steps": 32,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 0,
+      "has_upscale": false,
+      "node_count": 17,
+      "score": 35
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "总步数 32 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "yue2",
+    "needs_review": [
+      "prompt(未找到提示词入口)"
+    ]
+  },
+  "executable": true,
+  "blocked_reason": []
+}

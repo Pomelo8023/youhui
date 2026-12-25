@@ -1,0 +1,748 @@
+{
+  "name": "MiniMax H3 文生视频_极速版_Turbo4步",
+  "description": "MiniMax H3 文生视频极速版工作流模板。使用Turbo LoRA加速，4步采样，生成速度提升50%以上。画质略有降低但速度极快，适合预览测试和批量生成。需要下载Turbo LoRA文件。",
+  "model_id": "minimax-h3-local",
+  "category": "文生视频",
+  "tags": [
+    "T2VA",
+    "文生视频",
+    "极速版",
+    "Turbo",
+    "LoRA",
+    "4步",
+    "加速"
+  ],
+  "version": "1.0.0",
+  "optimal_params": {
+    "resolution": "768原生",
+    "duration": 5,
+    "steps": 4,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "shift_video": 12,
+    "shift_audio": 3,
+    "lora_strength": 0.75
+  },
+  "workflow": {
+    "1": {
+      "class_type": "UNETLoader",
+      "_meta": {
+        "title": "加载H3模型"
+      },
+      "inputs": {
+        "unet_name": "minimax_h3_fl2va_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "2": {
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "加载CLIP"
+      },
+      "inputs": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      }
+    },
+    "3": {
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载视频VAE"
+      },
+      "inputs": {
+        "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+      }
+    },
+    "4": {
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载音频VAE"
+      },
+      "inputs": {
+        "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+      }
+    },
+    "5": {
+      "class_type": "LoraLoaderModelOnly",
+      "_meta": {
+        "title": "加载Turbo LoRA加速"
+      },
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "lora_name": "minimax_h3_turbo_4step.safetensors",
+        "strength_model": 0.75
+      }
+    },
+    "6": {
+      "class_type": "MiniMaxH3ImageToVideo",
+      "_meta": {
+        "title": "H3条件编码"
+      },
+      "inputs": {
+        "clip": [
+          "2",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ],
+        "prompt": "",
+        "width": 1344,
+        "height": 768,
+        "length": 124
+      }
+    },
+    "7": {
+      "class_type": "MiniMaxH3SigmaShift",
+      "_meta": {
+        "title": "Sigma偏移优化"
+      },
+      "inputs": {
+        "model": [
+          "5",
+          0
+        ],
+        "shift_video": 12,
+        "shift_audio": 3
+      }
+    },
+    "8": {
+      "class_type": "RandomNoise",
+      "_meta": {
+        "title": "随机噪声"
+      },
+      "inputs": {
+        "noise_seed": 42
+      }
+    },
+    "9": {
+      "class_type": "BasicGuider",
+      "_meta": {
+        "title": "引导器"
+      },
+      "inputs": {
+        "model": [
+          "7",
+          0
+        ],
+        "conditioning": [
+          "6",
+          0
+        ]
+      }
+    },
+    "10": {
+      "class_type": "KSamplerSelect",
+      "_meta": {
+        "title": "采样器选择"
+      },
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "11": {
+      "class_type": "BasicScheduler",
+      "_meta": {
+        "title": "噪声调度"
+      },
+      "inputs": {
+        "model": [
+          "7",
+          0
+        ],
+        "scheduler": "simple",
+        "steps": 4,
+        "denoise": 1.0
+      }
+    },
+    "12": {
+      "class_type": "SamplerCustomAdvanced",
+      "_meta": {
+        "title": "高级采样"
+      },
+      "inputs": {
+        "noise": [
+          "8",
+          0
+        ],
+        "guider": [
+          "9",
+          0
+        ],
+        "sampler": [
+          "10",
+          0
+        ],
+        "sigmas": [
+          "11",
+          0
+        ],
+        "latent_image": [
+          "6",
+          1
+        ]
+      }
+    },
+    "13": {
+      "class_type": "VAEDecode",
+      "_meta": {
+        "title": "解码视频帧"
+      },
+      "inputs": {
+        "samples": [
+          "12",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ]
+      }
+    },
+    "14": {
+      "class_type": "VAEDecodeAudio",
+      "_meta": {
+        "title": "解码音频"
+      },
+      "inputs": {
+        "samples": [
+          "12",
+          0
+        ],
+        "vae": [
+          "4",
+          0
+        ]
+      }
+    },
+    "15": {
+      "class_type": "CreateVideo",
+      "_meta": {
+        "title": "创建音视频"
+      },
+      "inputs": {
+        "images": [
+          "13",
+          0
+        ],
+        "audio": [
+          "14",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8
+      }
+    },
+    "16": {
+      "class_type": "SaveVideo",
+      "_meta": {
+        "title": "保存视频"
+      },
+      "inputs": {
+        "video": [
+          "15",
+          0
+        ],
+        "filename_prefix": "pomelo_h3_turbo",
+        "format": "auto",
+        "codec": "auto"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "title": "H3条件编码",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.prompt"
+    },
+    "width": {
+      "match": {
+        "title": "H3条件编码",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "title": "H3条件编码",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.height"
+    },
+    "length": {
+      "match": {
+        "title": "H3条件编码",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "field": "inputs.length"
+    },
+    "resolution": {
+      "match": {
+        "title": "H3条件编码",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "apply": "set_resolution",
+      "params": [
+        "width",
+        "height"
+      ]
+    },
+    "duration": {
+      "match": {
+        "title": "H3条件编码",
+        "type": "MiniMaxH3ImageToVideo"
+      },
+      "apply": "set_duration",
+      "params": [
+        "length",
+        "frame_rate"
+      ]
+    },
+    "steps": {
+      "match": {
+        "title": "噪声调度",
+        "type": "BasicScheduler"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "title": "随机噪声",
+        "type": "RandomNoise"
+      },
+      "field": "inputs.noise_seed"
+    },
+    "sampler_name": {
+      "match": {
+        "title": "采样器选择",
+        "type": "KSamplerSelect"
+      },
+      "field": "inputs.sampler_name"
+    },
+    "scheduler": {
+      "match": {
+        "title": "噪声调度",
+        "type": "BasicScheduler"
+      },
+      "field": "inputs.scheduler"
+    },
+    "shift_video": {
+      "match": {
+        "title": "Sigma偏移优化",
+        "type": "MiniMaxH3SigmaShift"
+      },
+      "field": "inputs.shift_video"
+    },
+    "shift_audio": {
+      "match": {
+        "title": "Sigma偏移优化",
+        "type": "MiniMaxH3SigmaShift"
+      },
+      "field": "inputs.shift_audio"
+    },
+    "lora_strength": {
+      "match": {
+        "title": "加载Turbo LoRA加速",
+        "type": "LoraLoaderModelOnly"
+      },
+      "field": "inputs.strength_model"
+    },
+    "fps": {
+      "match": {
+        "title": "创建音视频",
+        "type": "CreateVideo"
+      },
+      "field": "inputs.fps"
+    },
+    "frames": {
+      "match": {
+        "node": "6"
+      },
+      "field": "inputs.length"
+    }
+  },
+  "output_mapping": {
+    "type": "video",
+    "match": {
+      "type": "SaveVideo"
+    },
+    "field": "outputs.video",
+    "note": "视频输出在ComfyUI的output目录下，包含音视频"
+  },
+  "notes": {
+    "workflow_structure": "模型加载 → CLIP加载(type=minimax) → 视频VAE加载 → 音频VAE加载 → LoraLoaderModelOnly(Turbo LoRA 0.75) → MiniMaxH3ImageToVideo条件编码 → MiniMaxH3SigmaShift偏移优化 → RandomNoise → BasicGuider → KSamplerSelect(res_multistep) → BasicScheduler(simple, 4步) → SamplerCustomAdvanced采样 → VAEDecode解码视频 → VAEDecodeAudio解码音频 → CreateVideo合并音视频 → SaveVideo保存",
+    "mode": "T2VA（文生视频）极速版 Turbo",
+    "required_inputs": [
+      "prompt"
+    ],
+    "optional_inputs": [
+      "first_frame",
+      "last_frame"
+    ],
+    "speed_optimization": [
+      "Turbo LoRA加速（4步采样，速度提升50%以上）",
+      "LoraLoaderModelOnly（仅加载模型LoRA，不影响CLIP）",
+      "LoRA强度0.75（平衡速度和质量）",
+      "4步采样（Turbo LoRA专用）",
+      "simple调度器（最快的调度器）",
+      "res_multistep采样器（H3官方推荐，速度快）"
+    ],
+    "quality_tradeoff": "画质略有降低，但速度极快。适合预览测试、批量生成、快速迭代。最终成片建议用最优解v2.0（8步）。",
+    "lora_download": {
+      "filename": "minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy.safetensors",
+      "directory": "ComfyUI/models/loras/MiniMax-H3/",
+      "source": "HuggingFace - Comfy-Org/MiniMax-H3",
+      "size": "约1-2GB",
+      "instructions": "下载后放到 ComfyUI/models/loras/MiniMax-H3/ 目录下，如果没有MiniMax-H3文件夹就新建一个"
+    },
+    "model_files": {
+      "diffusion": "minimax_h3_fl2va_int8_convrot.safetensors (31.7GB)",
+      "clip": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors (14.61GB)",
+      "video_vae": "minimax_h3_video_vae_fp16.safetensors (4.85GB)",
+      "audio_vae": "minimax_h3_audio_vae_fp32.safetensors (0.56GB)",
+      "turbo_lora": "minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy.safetensors (需下载)"
+    },
+    "important": "这是极速版工作流，使用Turbo LoRA加速。必须先下载Turbo LoRA文件并放到正确目录，否则会报错。如果还没下载LoRA，可以先用最优解v2.0（8步，不需要LoRA）。"
+  },
+  "required_models": [
+    {
+      "type": "diffusion",
+      "filename": "minimax_h3_fl2va_int8_convrot.safetensors",
+      "directory": "models/diffusion_models",
+      "description": "扩散模型",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_int8_convrot.safetensors"
+    },
+    {
+      "type": "clip",
+      "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "directory": "models/text_encoders",
+      "description": "CLIP文本编码器",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+    },
+    {
+      "type": "vae",
+      "filename": "minimax_h3_video_vae_fp16.safetensors",
+      "directory": "models/vae",
+      "description": "VAE解码器",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors"
+    },
+    {
+      "type": "vae",
+      "filename": "minimax_h3_audio_vae_fp32.safetensors",
+      "directory": "models/vae",
+      "description": "VAE解码器",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors"
+    },
+    {
+      "type": "lora",
+      "filename": "minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy.safetensors",
+      "directory": "models/loras/MiniMax-H3",
+      "description": "LoRA模型",
+      "required": true,
+      "download_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/MiniMax-H3/minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy.safetensors"
+    }
+  ],
+  "tier": "fast",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 4 ≤ 6",
+    "分辨率 1344x768 ≤ 1.1MP",
+    "帧数 124 ≤ 160"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "frames",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "6",
+          "field": "inputs.length"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.prompt"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "length",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.length"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "resolution",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": null
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "duration",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": null
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "sampler_name",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.sampler_name"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "scheduler",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.scheduler"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "shift_video",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.shift_video"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "shift_audio",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.shift_audio"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "lora_strength",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.strength_model"
+        },
+        "note": "模板内已声明的自定义参数"
+      },
+      {
+        "name": "fps",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": null,
+          "field": "inputs.fps"
+        },
+        "note": "模板内已声明的自定义参数"
+      }
+    ],
+    "param_mapping": {
+      "frames": {
+        "match": {
+          "node": "6"
+        },
+        "field": "inputs.length"
+      }
+    },
+    "outputs": [
+      {
+        "type": "video",
+        "node": "16",
+        "class_type": "SaveVideo",
+        "priority": 0
+      }
+    ],
+    "output_mapping": {
+      "type": "video",
+      "match": {
+        "type": "SaveVideo"
+      },
+      "field": "outputs.video",
+      "note": "视频输出在ComfyUI的output目录下，包含音视频"
+    },
+    "requirements": {
+      "models": [
+        "minimax_h3_audio_vae_fp32.safetensors",
+        "minimax_h3_fl2va_int8_convrot.safetensors",
+        "minimax_h3_turbo_4step.safetensors",
+        "minimax_h3_video_vae_fp16.safetensors",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+      ],
+      "nodes": [
+        "BasicGuider",
+        "BasicScheduler",
+        "CLIPLoader",
+        "CreateVideo",
+        "KSamplerSelect",
+        "LoraLoaderModelOnly",
+        "MiniMaxH3ImageToVideo",
+        "MiniMaxH3SigmaShift",
+        "RandomNoise",
+        "SamplerCustomAdvanced",
+        "SaveVideo",
+        "UNETLoader",
+        "VAEDecode",
+        "VAEDecodeAudio",
+        "VAELoader"
+      ]
+    },
+    "cost": {
+      "steps": 4,
+      "total_steps": 4,
+      "width": 1344,
+      "height": 768,
+      "frames": 124,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 16,
+      "pixels": 1032192,
+      "resolution": "1344x768",
+      "megapixels": 1.03,
+      "score": 34
+    },
+    "tier": "fast",
+    "tier_reason": [
+      "总步数 4 ≤ 6",
+      "分辨率 1344x768 ≤ 1.1MP",
+      "帧数 124 ≤ 160"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "minimax-h3-local",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

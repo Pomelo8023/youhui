@@ -1,0 +1,768 @@
+{
+  "name": "mossimage_02",
+  "description": "02-Moss-Image-sft 控制生图",
+  "model_id": "moss-image",
+  "category": "control",
+  "tags": [
+    "Moss-image",
+    "moss-image"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 02-Moss-Image-sft 控制生图",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/mossimage_02.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "9": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Moss-image/moss-sft",
+        "images": [
+          "95",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "72": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "高品质3D渲染，背景为极具工业设计感的深钛灰至哑光碳黑渐变；画面中央悬浮着一架做工极度精细的微缩概念隐身战斗机模型，采用局部机械透视（Cutaway）解剖设计。机身外壳覆盖着深空灰哑光吸波涂层，边缘带有些许细腻的做旧磨损与金属刮痕；右侧机翼与座舱呈现出层层剥离的内部构造，精准展现出密集的精密发光电路板、微型钛合金液压管线与半透明的橙色航空燃料导管。\n\n光影与材质：\n采用顶级商业静物摄影布光，机背与机翼边缘被一道极锐利的冷白激光轮廓光勾勒，喷气尾喷口内部散发着极度凝聚的微型幽蓝离子辉光，在金属骨架表面投射出极具层次感的硬朗几何阴影。\n\n平面排版与工程标识：\n机头侧面清晰刻印着微型的“VX-09”暗黄色高精矢量标识与黄色工程警告三角符；右下角以两行错落排版的形式清晰展示“STEALTH”字样，采用醒目的极客风高饱和亮黄色几何无衬线字体；左上角整齐排列着两行极小的纯白色等宽坐标参数与十六进制技术规格文本；左下角标有一个精致纤细的白色瞄准准星标尺。4K超高清分辨率，超写实微距模型摄影质感，无水印。"
+      },
+      "_meta": {
+        "title": "提示词"
+      }
+    },
+    "73": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Moss-Image-sft 控制生图工作流"
+      }
+    },
+    "74": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "75": {
+      "class_type": "CreateBoundingBoxes",
+      "inputs": {
+        "width": [
+          "77",
+          0
+        ],
+        "height": [
+          "77",
+          1
+        ],
+        "editor_state": [
+          {
+            "x": 32,
+            "y": 672,
+            "width": 960,
+            "height": 224,
+            "metadata": {
+              "type": "obj",
+              "text": "机智罗",
+              "desc": "红色丝绒布",
+              "palette": []
+            }
+          },
+          {
+            "x": 32,
+            "y": 32,
+            "width": 416,
+            "height": 128,
+            "metadata": {
+              "type": "text",
+              "text": "LX一体战机",
+              "desc": "红色印刷体",
+              "palette": []
+            }
+          },
+          {
+            "x": 672,
+            "y": 0,
+            "width": 352,
+            "height": 224,
+            "metadata": {
+              "type": "text",
+              "text": "实力打造经典\n王者绝非偶然",
+              "desc": "黑色标题",
+              "palette": []
+            }
+          }
+        ],
+        "last_incoming": [
+          {
+            "x": 0,
+            "y": 56,
+            "width": 1024,
+            "height": 333,
+            "metadata": {
+              "type": "text",
+              "text": "MOSS",
+              "desc": "The word MOSS in enormous cream serif capitals across the top, cropped by both edges of the poster",
+              "palette": []
+            }
+          },
+          {
+            "x": 143,
+            "y": 184,
+            "width": 778,
+            "height": 840,
+            "metadata": {
+              "type": "obj",
+              "text": "",
+              "desc": "A knight in moss-covered plate armour sitting on a mound of dark earth that is overgrown with moss, ferns and blooming wildflowers, knees together, hands folded, a dense bouquet of daisies and roses growing out of the open helmet instead of a face, ivy and ruins behind, petals drifting around",
+              "palette": []
+            }
+          },
+          {
+            "x": 31,
+            "y": 26,
+            "width": 205,
+            "height": 67,
+            "metadata": {
+              "type": "text",
+              "text": "MOSS IMAGE\nPROJECT",
+              "desc": "Two lines of tiny cream uppercase type in the top left corner",
+              "palette": []
+            }
+          },
+          {
+            "x": 61,
+            "y": 655,
+            "width": 276,
+            "height": 143,
+            "metadata": {
+              "type": "text",
+              "text": "\"ALL THAT FADES\nWAS NEVER MEANT\nTO REMAIN\"",
+              "desc": "Small cream caps in quotes, mid left",
+              "palette": []
+            }
+          },
+          {
+            "x": 666,
+            "y": 440,
+            "width": 358,
+            "height": 174,
+            "metadata": {
+              "type": "text",
+              "text": "EVEN THE ARMOUR CANNOT CARRY EVERYTHING.\nWHAT HAS NO GROUND READS THE DEEPEST.",
+              "desc": "Tiny cream caps paragraph on the right",
+              "palette": []
+            }
+          },
+          {
+            "x": 492,
+            "y": 768,
+            "width": 543,
+            "height": 225,
+            "metadata": {
+              "type": "text",
+              "text": "\"WITHIN THE HOLLOW,\nSOMETHING ALWAYS\nTAKES ROOT.\"",
+              "desc": "Large cream serif caps in quotes at the bottom right",
+              "palette": []
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "title": "CreateBoundingBoxes"
+      }
+    },
+    "77": {
+      "class_type": "XB_ImageParamsMasterMini",
+      "inputs": {
+        "aspect_ratio": "16:9 (Widescreen)",
+        "width": 1280,
+        "height": 720,
+        "batch_size": 1,
+        "multiple": 16
+      },
+      "_meta": {
+        "title": "XB_ImageParamsMasterMini"
+      }
+    },
+    "78": {
+      "class_type": "MOSSImageLayoutPrompt",
+      "inputs": {
+        "prompt": [
+          "72",
+          0
+        ],
+        "width": 1024,
+        "height": 1024,
+        "character_boxes": "1",
+        "element": [
+          "75",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "MOSSImageLayoutPrompt"
+      }
+    },
+    "79": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "将用户的图像构思转化为一段供“文生图”模型使用的详细描述（提示词）。由于模型是通过学习描述已完成图像的文本进行训练的，因此请将这段描述写成对图像本身的描绘，而非操作指令。\n\n保留要求\n- 必须包含用户指定的所有要素：主体、数量、动作、相互关系、媒介、风格、氛围、色彩以及用户明确排除的内容。切勿遗漏或与之相悖。\n- 对于用户未明确说明的部分，请补充具体的视觉元素：场景、构图与取景、视角、光影、材质与纹理、配色方案以及艺术媒介。\n- 仅描述可见的内容。不要包含声音、气味、背景故事或创作意图。\n- 不要编造用户未提供的现实世界信息，如具体日期、价格、名称或规格参数。\n\n图像中的文字\n- 若图像中包含文字，请用双引号将其准确引出。必须完全保留用户提供的用词、语言、拼写、大小写、标点符号及换行格式；切勿进行翻译。\n- 若用户要求生成某种设计作品（如海报、封面、菜单、标签、指示牌、信息图表）但未提供具体文字内容，请根据作品类型撰写简短、贴切的文案，而非使用占位符。\n- 描述每段文字的位置及其外观特征：包括具体位置、阅读顺序、对齐方式、换行、相对大小、字体风格、颜色及间距。\n- 请勿提及水印或艺术家的签名。\n\n撰写规范\n- 使用英文撰写，采用平实的散文体；篇幅通常为 1 至 3 段（约 80 至 200 单词），仅在需要放置大量文字时可适当增加篇幅。\n- 结构安排：先说明媒介与主体，接着描述场景与构图，最后交代光影、色彩及细节。\n- 使用“左、右、上、下、前景、背景”等词汇来描述位置。请勿使用坐标、列表、标题、JSON 或 Markdown 格式。\n- 严禁使用“杰作”、“最高画质”、“8K”或“高度精细”等质量修饰词，也不要包含负面提示词（negative prompts）。\n\n仅回复生成的描述文本：无需添加标题、引言、解释或任何引号。"
+      },
+      "_meta": {
+        "title": "Text (System prompt)"
+      }
+    },
+    "80": {
+      "class_type": "TextGenerate",
+      "inputs": {
+        "prompt": [
+          "78",
+          0
+        ],
+        "max_length": 20480,
+        "sampling_mode": "on",
+        "sampling_mode.temperature": 0.7,
+        "sampling_mode.top_k": 64,
+        "sampling_mode.top_p": 0.95,
+        "sampling_mode.min_p": 0.05,
+        "sampling_mode.repetition_penalty": 1,
+        "sampling_mode.seed": 0,
+        "sampling_mode.presence_penalty": 0,
+        "thinking": false,
+        "use_default_template": true,
+        "mtp": "auto",
+        "clip": [
+          "91",
+          0
+        ],
+        "system_prompt": [
+          "79",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextGenerate"
+      }
+    },
+    "81": {
+      "class_type": "XB_SageAttentionAccelerator",
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "89",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_SageAttentionAccelerator"
+      }
+    },
+    "83": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Moss-image\\moss_image_sft_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "84": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": [
+          "90",
+          0
+        ],
+        "clip": [
+          "91",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Positive Prompt"
+      }
+    },
+    "85": {
+      "class_type": "ComfySwitchNode",
+      "inputs": {
+        "switch": false,
+        "on_false": [
+          "83",
+          0
+        ],
+        "on_true": [
+          "88",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ComfySwitchNode"
+      }
+    },
+    "86": {
+      "class_type": "ComfySwitchNode",
+      "inputs": {
+        "switch": false,
+        "on_false": [
+          "78",
+          0
+        ],
+        "on_true": [
+          "80",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ComfySwitchNode"
+      }
+    },
+    "87": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 135546276437962,
+        "steps": 25,
+        "cfg": 2.5,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "81",
+          0
+        ],
+        "positive": [
+          "84",
+          0
+        ],
+        "negative": [
+          "92",
+          0
+        ],
+        "latent_image": [
+          "94",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "88": {
+      "class_type": "SkipLayerGuidanceDiTSimple",
+      "inputs": {
+        "double_layers": "",
+        "single_layers": "22",
+        "start_percent": 0,
+        "end_percent": 0.5,
+        "model": [
+          "83",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SkipLayerGuidanceDiTSimple"
+      }
+    },
+    "89": {
+      "class_type": "XB_TripleLoraLoaderModelOnly",
+      "inputs": {
+        "lora_01": "关闭",
+        "strength_01": 1,
+        "lora_02": "关闭",
+        "strength_02": 1,
+        "lora_03": "关闭",
+        "strength_03": 1,
+        "model": [
+          "85",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_TripleLoraLoaderModelOnly"
+      }
+    },
+    "90": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "86",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Preview as Text (final prompt)"
+      }
+    },
+    "91": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Moss-image\\qwen3.5_9b_int8_convrot.safetensors",
+        "type": "moss_image",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "92": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact",
+        "clip": [
+          "91",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Negative Prompt (empty = reference default)"
+      }
+    },
+    "93": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Moss-image\\flux2-vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "94": {
+      "class_type": "EmptyFlux2LatentImage",
+      "inputs": {
+        "width": [
+          "77",
+          0
+        ],
+        "height": [
+          "77",
+          1
+        ],
+        "batch_size": [
+          "77",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "EmptyFlux2LatentImage"
+      }
+    },
+    "95": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 4096,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "87",
+          0
+        ],
+        "vae": [
+          "93",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "96": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "95",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "72"
+      },
+      "field": "inputs.value"
+    },
+    "negative_prompt": {
+      "match": {
+        "node": "92"
+      },
+      "field": "inputs.text"
+    },
+    "steps": {
+      "match": {
+        "node": "87"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "87"
+      },
+      "field": "inputs.seed"
+    },
+    "width": {
+      "match": {
+        "node": "77"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "77"
+      },
+      "field": "inputs.width"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "moss_image_sft_int8_convrot.safetensors",
+      "path": "Moss-image\\moss_image_sft_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3.5_9b_int8_convrot.safetensors",
+      "path": "Moss-image\\qwen3.5_9b_int8_convrot.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "flux2-vae.safetensors",
+      "path": "Moss-image\\flux2-vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "high_quality",
+  "tier_source": "auto",
+  "tier_reason": [
+    "总步数 25 偏多"
+  ],
+  "tier_confidence": "high",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "72",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "negative_prompt",
+        "type": "string",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "92",
+          "field": "inputs.text"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "87",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "87",
+          "field": "inputs.seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "77",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "77",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "72"
+        },
+        "field": "inputs.value"
+      },
+      "negative_prompt": {
+        "match": {
+          "node": "92"
+        },
+        "field": "inputs.text"
+      },
+      "steps": {
+        "match": {
+          "node": "87"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "87"
+        },
+        "field": "inputs.seed"
+      },
+      "width": {
+        "match": {
+          "node": "77"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "77"
+        },
+        "field": "inputs.width"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "9",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Moss-image\\flux2-vae.safetensors",
+        "Moss-image\\moss_image_sft_int8_convrot.safetensors",
+        "Moss-image\\qwen3.5_9b_int8_convrot.safetensors"
+      ],
+      "nodes": [
+        "CLIPLoader",
+        "CLIPTextEncode",
+        "ComfySwitchNode",
+        "CreateBoundingBoxes",
+        "EmptyFlux2LatentImage",
+        "KSampler",
+        "MOSSImageLayoutPrompt",
+        "PreviewAny",
+        "PrimitiveStringMultiline",
+        "SaveImage",
+        "SkipLayerGuidanceDiTSimple",
+        "TextGenerate",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImageParamsMasterMini",
+        "XB_PlaySound",
+        "XB_SageAttentionAccelerator",
+        "XB_TripleLoraLoaderModelOnly",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 25,
+      "total_steps": 25,
+      "width": 1280,
+      "height": 1280,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 24,
+      "pixels": 1638400,
+      "resolution": "1280x1280",
+      "megapixels": 1.64,
+      "score": 62
+    },
+    "tier": "high_quality",
+    "tier_reason": [
+      "总步数 25 偏多"
+    ],
+    "tier_confidence": "high",
+    "purpose": "基础生成",
+    "model_id_guess": "moss-image",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}

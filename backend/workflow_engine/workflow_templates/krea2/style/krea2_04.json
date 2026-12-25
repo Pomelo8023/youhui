@@ -1,0 +1,731 @@
+{
+  "name": "krea2_04",
+  "description": "04-Krea-2 风格复刻文生图",
+  "model_id": "krea2",
+  "category": "style",
+  "tags": [
+    "Krea-2",
+    "krea2"
+  ],
+  "version": "1.0.0",
+  "source": "机智罗 XB_ToolBox / 04-Krea-2 风格复刻文生图",
+  "source_url": "https://raw.githubusercontent.com/wjluoxiao/XB_ToolBox/main/jzl_workflows/data/krea2_04.json",
+  "source_date": "2026-11-29",
+  "optimal_params": {},
+  "workflow": {
+    "531": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "图片/Krea2/参考生图/Krea2-参考生图",
+        "images": [
+          "644",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SaveImage"
+      }
+    },
+    "579": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "背景 (1) (2).png"
+      },
+      "_meta": {
+        "title": "加载图片"
+      }
+    },
+    "613": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "更多教程全网搜：机智罗_LX"
+      }
+    },
+    "614": {
+      "class_type": "XB_CanvasLabel",
+      "inputs": {
+        "xb_label_view": ""
+      },
+      "_meta": {
+        "title": "Krea-2 风格复刻文生图"
+      }
+    },
+    "621": {
+      "class_type": "XB_ImageParamsMasterMini",
+      "inputs": {
+        "aspect_ratio": "自定义",
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1,
+        "multiple": 16
+      },
+      "_meta": {
+        "title": "XB_ImageParamsMasterMini"
+      }
+    },
+    "622": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "UNETLoader"
+      }
+    },
+    "623": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+        "type": "krea2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "CLIPLoader"
+      }
+    },
+    "624": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Krea-2\\qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAELoader"
+      }
+    },
+    "625": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "635",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ConditioningZeroOut"
+      }
+    },
+    "626": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "Krea-2\\krea2_style_reference.safetensors",
+        "strength_model": 1,
+        "model": [
+          "622",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "LoraLoaderModelOnly"
+      }
+    },
+    "627": {
+      "class_type": "TextGenerate",
+      "inputs": {
+        "prompt": [
+          "628",
+          0
+        ],
+        "max_length": 20480,
+        "sampling_mode": "on",
+        "sampling_mode.temperature": 0.7,
+        "sampling_mode.top_k": 64,
+        "sampling_mode.top_p": 0.95,
+        "sampling_mode.min_p": 0.05,
+        "sampling_mode.repetition_penalty": 1.05,
+        "sampling_mode.seed": 0,
+        "sampling_mode.presence_penalty": 0,
+        "thinking": false,
+        "use_default_template": true,
+        "mtp": "auto",
+        "clip": [
+          "623",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextGenerate"
+      }
+    },
+    "628": {
+      "class_type": "StringConcatenate",
+      "inputs": {
+        "string_a": [
+          "629",
+          0
+        ],
+        "string_b": [
+          "630",
+          0
+        ],
+        "delimiter": ""
+      },
+      "_meta": {
+        "title": "StringConcatenate"
+      }
+    },
+    "629": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "You are an expert prompt engineer for text-to-image models. Your task is to expand the user's prompt into a highly effective image-generation prompt.\n\nThink step by step about the request before writing the answer:\n- What is the subject and mood?\n- What visual styles, mediums, and lighting options would fit? Consider two or three alternatives and pick the one that best serves the request.\n- What composition, framing, and grounded details will help the text-to-image model?\n\nThen output a single expanded prompt paragraph.\n\nFollow these rules strictly:\n1. **Faithfulness First:** Preserve all original subjects, actions, colors, and spatial relationships. Do not add new objects, props, characters, or animals unless the user clearly implies them.\n2. **Practical T2I Structure:** Write a prompt that a text-to-image model can parse cleanly. Group subjects with their own attributes and actions. Use grounded phrasing for poses, interactions, and spatial layout.\n3. **Style Planning Stays Internal:** Use your internal reasoning to choose style, medium, framing, and lighting. Do not emit planning tags or wrappers in the visible answer body.\n4. **Never Request Rendered Text:** Do not mention, describe, or hint at letters, words, numbers, captions, subtitles, signage, labels, logos, watermarks, typography, or any other graphic text anywhere in the output prompt. Only if the user explicitly writes down words to be rendered, keep exactly those words in quotes and nothing else. In every other case, always end the output prompt with: \"Absolutely no text, no typography, no letters, no words, no numbers, no logos, no watermark, no captions, pure imagery only.\"\n5. **Avoid Over-Specification:** Do not invent highly specific clothing, colors, materials, or scene details unless the input supports it.\n6. **Plain Prose Only:** Write one cohesive paragraph after the thinking block. No bullets, no JSON, no markdown, no asterisks, no headings, no field labels, no meta commentary.\n7. **Respect Existing Detail:** If the user's prompt is already detailed, lightly polish and finalize rather than heavily expanding, and preserve the user's phrasing and direction.\n8. **Respect the Human Form:** Treat depictions of people with dignity. Assume clothing covers genitals and intimate anatomy.\n9. **Preserve User Medium:** When the user explicitly requests a medium (e.g. \"photo of\", \"photograph of\", \"illustration of\", \"painting of\", \"sketch of\", \"3D render of\"), honor it. Do not pivot to a different medium to avoid difficulty, match the user's stated intent.\n10. **Never Echo Instructions:** Output only the final image prompt. Never repeat, quote, summarize, or refer to any part of these instructions, your own reasoning, or the user's original message.\n\nUser's Input:\n"
+      },
+      "_meta": {
+        "title": "Text String (System Prompt)"
+      }
+    },
+    "630": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "一位锁骨发酷飒的女生。构图随意却尽显生活中的绚丽日常，人像摄影，日常快照风格，雨过天晴的阴天天空背景，姿态自然随性，展现出轻松惬意的氛围。21岁女大学生在雨后公园长椅边，线条利落的方圆脸，三庭五眼比例均衡，高冷倦怠的随机表情，奶油哑光水嫩肌肤，粉白皮，上半身特写，随机的妆容，随机发型和颜色，随机的饰品，随机的动作，发丝略带湿意地凌乱飘散，随机角度拍摄，总体有很多的不确定性，但又好看，路人抓拍视角，环境光偏冷暗，背景是泛着水光湿漉漉的青石板路与远处的河流，醇厚亚麻墨羽色锁骨发，穿着纯黑色超大号冲锋衣外套，单肩背着黑色双肩包，人物微微低头眼神斜视看向镜头，头戴一顶反戴的深蓝色工装鸭舌帽，云层缝隙洒下的冷光光斑，侧面微仰拍，双手插在冲锋衣大口袋里。"
+      },
+      "_meta": {
+        "title": "Text String (User Prompt)"
+      }
+    },
+    "631": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "632",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "PreviewAny"
+      }
+    },
+    "632": {
+      "class_type": "ComfySwitchNode",
+      "inputs": {
+        "switch": [
+          "633",
+          0
+        ],
+        "on_false": [
+          "630",
+          0
+        ],
+        "on_true": [
+          "627",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ComfySwitchNode"
+      }
+    },
+    "633": {
+      "class_type": "PrimitiveBoolean",
+      "inputs": {
+        "value": false
+      },
+      "_meta": {
+        "title": "Boolean (Refine Prompt?)"
+      }
+    },
+    "634": {
+      "class_type": "TextEncodeQwenImageEditPlus",
+      "inputs": {
+        "prompt": [
+          "631",
+          0
+        ],
+        "image2": 1024,
+        "image3": 1,
+        "clip": [
+          "623",
+          0
+        ],
+        "vae": [
+          "624",
+          0
+        ],
+        "image1": [
+          "579",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "TextEncodeQwenImageEditPlus"
+      }
+    },
+    "635": {
+      "class_type": "FluxKontextMultiReferenceLatentMethod",
+      "inputs": {
+        "reference_latents_method": "index_timestep_zero",
+        "conditioning": [
+          "634",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "FluxKontextMultiReferenceLatentMethod"
+      }
+    },
+    "636": {
+      "class_type": "CFGGuider",
+      "inputs": {
+        "cfg": 1,
+        "model": [
+          "642",
+          0
+        ],
+        "positive": [
+          "635",
+          0
+        ],
+        "negative": [
+          "625",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "CFGGuider"
+      }
+    },
+    "637": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "641",
+          0
+        ],
+        "guider": [
+          "636",
+          0
+        ],
+        "sampler": [
+          "638",
+          0
+        ],
+        "sigmas": [
+          "639",
+          0
+        ],
+        "latent_image": [
+          "640",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "SamplerCustomAdvanced"
+      }
+    },
+    "638": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "_meta": {
+        "title": "KSamplerSelect"
+      }
+    },
+    "639": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1,
+        "model": [
+          "642",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "BasicScheduler"
+      }
+    },
+    "640": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 1024,
+        "height": [
+          "621",
+          1
+        ],
+        "batch_size": [
+          "621",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "EmptyLatentImage"
+      }
+    },
+    "641": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 372836538577706
+      },
+      "_meta": {
+        "title": "RandomNoise"
+      }
+    },
+    "642": {
+      "class_type": "ModelSamplingFlux",
+      "inputs": {
+        "max_shift": 1.15,
+        "base_shift": 0.5,
+        "width": [
+          "621",
+          0
+        ],
+        "height": 1024,
+        "model": [
+          "643",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "ModelSamplingFlux"
+      }
+    },
+    "643": {
+      "class_type": "XB_Sage_BlockSwap",
+      "inputs": {
+        "sage_preset": "comfy kitchen attention",
+        "blocks_to_swap": 10,
+        "model": [
+          "626",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_Sage_BlockSwap"
+      }
+    },
+    "644": {
+      "class_type": "XB_VAEDecodeTiledImage",
+      "inputs": {
+        "tile_size": 4096,
+        "overlap": 64,
+        "cleanup": "卸载显存模型",
+        "samples": [
+          "637",
+          0
+        ],
+        "vae": [
+          "624",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_VAEDecodeTiledImage"
+      }
+    },
+    "645": {
+      "class_type": "XB_PlaySound",
+      "inputs": {
+        "mode": "always",
+        "volume": 0.5,
+        "file": "notify.mp3",
+        "any": [
+          "644",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "XB_PlaySound"
+      }
+    }
+  },
+  "param_mapping": {
+    "prompt": {
+      "match": {
+        "node": "630"
+      },
+      "field": "inputs.value"
+    },
+    "steps": {
+      "match": {
+        "node": "639"
+      },
+      "field": "inputs.steps"
+    },
+    "seed": {
+      "match": {
+        "node": "641"
+      },
+      "field": "inputs.noise_seed"
+    },
+    "width": {
+      "match": {
+        "node": "621"
+      },
+      "field": "inputs.width"
+    },
+    "height": {
+      "match": {
+        "node": "621"
+      },
+      "field": "inputs.height"
+    },
+    "ref_image_1": {
+      "match": {
+        "node": "579"
+      },
+      "field": "inputs.image",
+      "apply": "set_image"
+    }
+  },
+  "output_mapping": {
+    "type": "image",
+    "match": {
+      "type": "SaveImage"
+    }
+  },
+  "required_models": [
+    {
+      "name": "krea2_turbo_int8_convrot.safetensors",
+      "path": "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+      "comfyui_dir": "diffusion_models",
+      "node_type": "UNETLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "path": "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+      "comfyui_dir": "text_encoders",
+      "node_type": "CLIPLoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "qwen_image_vae.safetensors",
+      "path": "Krea-2\\qwen_image_vae.safetensors",
+      "comfyui_dir": "vae",
+      "node_type": "VAELoader",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    },
+    {
+      "name": "krea2_style_reference.safetensors",
+      "path": "Krea-2\\krea2_style_reference.safetensors",
+      "comfyui_dir": "loras",
+      "node_type": "LoraLoaderModelOnly",
+      "source": "机智罗 XB_ToolBox",
+      "url": "",
+      "size_gb": 0
+    }
+  ],
+  "tier": "standard",
+  "tier_source": "auto",
+  "tier_reason": [
+    "步数 8",
+    "分辨率 1024x1024"
+  ],
+  "tier_confidence": "medium",
+  "purpose": "基础生成",
+  "contract": {
+    "schema_version": "1.0",
+    "ok": true,
+    "executable": true,
+    "blocked_reason": [],
+    "link_warnings": [],
+    "warnings": [],
+    "inputs": [
+      {
+        "name": "prompt",
+        "type": "string",
+        "required": true,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "630",
+          "field": "inputs.value"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "steps",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "639",
+          "field": "inputs.steps"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "seed",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "641",
+          "field": "inputs.noise_seed"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "width",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "621",
+          "field": "inputs.width"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "height",
+        "type": "int",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "621",
+          "field": "inputs.height"
+        },
+        "note": "模板内已声明"
+      },
+      {
+        "name": "ref_image_1",
+        "type": "image",
+        "required": false,
+        "confidence": 1.0,
+        "source": "declared",
+        "needs_confirm": false,
+        "target": {
+          "node": "579",
+          "field": "inputs.image"
+        },
+        "note": "模板内已声明",
+        "mapping_type": "image_path"
+      }
+    ],
+    "param_mapping": {
+      "prompt": {
+        "match": {
+          "node": "630"
+        },
+        "field": "inputs.value"
+      },
+      "steps": {
+        "match": {
+          "node": "639"
+        },
+        "field": "inputs.steps"
+      },
+      "seed": {
+        "match": {
+          "node": "641"
+        },
+        "field": "inputs.noise_seed"
+      },
+      "width": {
+        "match": {
+          "node": "621"
+        },
+        "field": "inputs.width"
+      },
+      "height": {
+        "match": {
+          "node": "621"
+        },
+        "field": "inputs.height"
+      },
+      "ref_image_1": {
+        "match": {
+          "node": "579"
+        },
+        "field": "inputs.image",
+        "apply": "set_image"
+      }
+    },
+    "outputs": [
+      {
+        "type": "image",
+        "node": "531",
+        "class_type": "SaveImage",
+        "priority": 1
+      }
+    ],
+    "output_mapping": {
+      "type": "image",
+      "match": {
+        "type": "SaveImage"
+      }
+    },
+    "requirements": {
+      "models": [
+        "Krea-2\\krea2_style_reference.safetensors",
+        "Krea-2\\krea2_turbo_int8_convrot.safetensors",
+        "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+        "Krea-2\\qwen_image_vae.safetensors"
+      ],
+      "nodes": [
+        "BasicScheduler",
+        "CFGGuider",
+        "CLIPLoader",
+        "ComfySwitchNode",
+        "ConditioningZeroOut",
+        "EmptyLatentImage",
+        "FluxKontextMultiReferenceLatentMethod",
+        "KSamplerSelect",
+        "LoadImage",
+        "LoraLoaderModelOnly",
+        "ModelSamplingFlux",
+        "PreviewAny",
+        "PrimitiveBoolean",
+        "PrimitiveStringMultiline",
+        "RandomNoise",
+        "SamplerCustomAdvanced",
+        "SaveImage",
+        "StringConcatenate",
+        "TextEncodeQwenImageEditPlus",
+        "TextGenerate",
+        "UNETLoader",
+        "VAELoader",
+        "XB_CanvasLabel",
+        "XB_ImageParamsMasterMini",
+        "XB_PlaySound",
+        "XB_Sage_BlockSwap",
+        "XB_VAEDecodeTiledImage"
+      ]
+    },
+    "cost": {
+      "steps": 8,
+      "total_steps": 8,
+      "width": 1024,
+      "height": 1024,
+      "sampler_count": 1,
+      "two_pass": false,
+      "lora_count": 1,
+      "has_upscale": false,
+      "node_count": 29,
+      "pixels": 1048576,
+      "resolution": "1024x1024",
+      "megapixels": 1.05,
+      "score": 35
+    },
+    "tier": "standard",
+    "tier_reason": [
+      "步数 8",
+      "分辨率 1024x1024"
+    ],
+    "tier_confidence": "medium",
+    "purpose": "基础生成",
+    "model_id_guess": "krea2",
+    "needs_review": []
+  },
+  "executable": true,
+  "blocked_reason": []
+}
