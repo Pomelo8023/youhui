@@ -394,8 +394,15 @@ def validate_workflow(
         if object_info:
             available = _available_models_from_object_info(object_info, category)
         if available is None and comfyui_base_dir:
-            folder = Path(comfyui_base_dir) / "models" / category
-            if folder.is_dir():
+            # comfyui_path 有的机器填的是 ComfyUI 本体目录，有的填它上一层（如 backend/comfyui），
+            # 两种都要能定位到 models/；否则离线体检会把已装好的模型误报成缺失
+            base = Path(comfyui_base_dir)
+            models_root = next(
+                (p for p in (base / "models", base / "ComfyUI" / "models") if p.is_dir()),
+                None,
+            )
+            folder = (models_root / category) if models_root else None
+            if folder and folder.is_dir():
                 available = [p.name for p in folder.rglob("*") if p.is_file()]
         if available is None:
             continue
@@ -446,11 +453,13 @@ def validate_workflow_file(path: str, comfyui_url: Optional[str] = None, comfyui
 
 def check_directories() -> Dict[str, Any]:
     """检查关键目录是否可写"""
+    from core.runtime_paths import app_root
+    base = app_root()
     dirs = {
-        "data": BACKEND_DIR / "data",
-        "output": BACKEND_DIR / "output",
-        "temp": BACKEND_DIR / "temp",
-        "storage": BACKEND_DIR / "storage",
+        "data": base / "data",
+        "output": base / "output",
+        "temp": base / "temp",
+        "storage": base / "storage",
     }
     detail = {}
     bad = []
@@ -690,10 +699,13 @@ def cleanup_stale_temp(max_age_hours: float = 24.0) -> Dict[str, int]:
     cutoff = time.time() - max_age_hours * 3600
     removed = {"part_files": 0, "temp_lists": 0, "bytes": 0}
 
-    def _sweep(root: Path, pattern: str, key: str) -> None:
+    def _sweep(root: Path, pattern: str, key: str, recursive: bool = True) -> None:
         if not root.is_dir():
             return
-        for path in root.rglob(pattern):
+        # 系统临时目录里文件成千上万且可能有深层大目录，递归扫描会拖慢启动几十秒；
+        # 本应用写入的临时列表（NamedTemporaryFile / mkstemp）都在 temp 根目录。
+        iterator = root.rglob(pattern) if recursive else root.glob(pattern)
+        for path in iterator:
             try:
                 if path.is_file() and path.stat().st_mtime < cutoff:
                     size = path.stat().st_size
@@ -704,7 +716,7 @@ def cleanup_stale_temp(max_age_hours: float = 24.0) -> Dict[str, int]:
                 continue
 
     _sweep(BACKEND_DIR / "output", "*.part.mp4", "part_files")
-    _sweep(Path(tempfile.gettempdir()), "tmp*.txt", "temp_lists")
+    _sweep(Path(tempfile.gettempdir()), "tmp*.txt", "temp_lists", recursive=False)
     if removed["part_files"] or removed["temp_lists"]:
         logger.info(f"[cleanup] 清理临时文件 {removed}")
     return removed

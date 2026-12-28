@@ -23,7 +23,7 @@ router = APIRouter(prefix="/ai-assistant", tags=["AI助手"])
 # 配置（默认使用Agnes 3.0 Flash）
 LLM_CONFIG = {
     "provider": os.getenv("LLM_PROVIDER", "agnes"),
-    "base_url": os.getenv("LLM_BASE_URL", "https://apihub.agnes-ai.com/v1"),
+    "base_url": os.getenv("LLM_BASE_URL", "https://apihub.agnes-ai.cn/v1"),
     "api_key": os.getenv("LLM_API_KEY", ""),
     "model": os.getenv("LLM_MODEL", "agnes-3.0-flash"),
     "max_concurrency": int(os.getenv("LLM_MAX_CONCURRENCY", "10")),

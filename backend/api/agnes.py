@@ -24,7 +24,7 @@ if not AGNES_API_KEY:
         "AGNES_API_KEY 环境变量未设置，Agnes AI功能将不可用。"
         "请设置环境变量 AGNES_API_KEY 后重启服务。"
     )
-AGNES_BASE_URL = "https://apihub.agnes-ai.com/v1"
+AGNES_BASE_URL = "https://apihub.agnes-ai.cn/v1"
 
 
 def _get_service():

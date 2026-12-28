@@ -14,9 +14,10 @@ from dataclasses import dataclass, field, asdict
 
 logger = logging.getLogger(__name__)
 
+from core.runtime_paths import writable_dir
+
 BACKEND_DIR = Path(__file__).parent.parent.parent
-EPISODE_DIR = BACKEND_DIR / "data" / "episodes"
-EPISODE_DIR.mkdir(parents=True, exist_ok=True)
+EPISODE_DIR = writable_dir("data/episodes")
 
 
 @dataclass

@@ -10,14 +10,14 @@ const STORAGE_KEY = 'youhui_settings';
 
 const defaultSettings: GlobalSettings = {
   defaultModel: 'minimax-h3-local',
-  defaultEngine: 'cloud',
+  defaultEngine: 'local',
   defaultResolution: '720p',
   defaultDuration: 5,
   defaultSteps: 12,
   defaultSeed: -1,
   shortDramaStylePrompt: '',
   llmConfig: {
-    baseUrl: 'https://apihub.agnes-ai.com/v1',
+    baseUrl: 'https://apihub.agnes-ai.cn/v1',
     apiKey: '',
     model: 'agnes-3.0-flash',
     maxTokens: 8192,
@@ -58,6 +58,14 @@ function loadSettings(): GlobalSettings {
       // 旧版本默认浅色：未显式切换过主题的旧设置一次性迁移到暗色
       if (merged.theme === 'light' && parsed?.themeSetByUser !== true) {
         merged.theme = 'dark';
+      }
+      // 旧版本默认用国际站 .com（国内网络解析超时）；官方国内节点为 .cn，原 API Key 通用
+      const savedBaseUrl: string = merged.llmConfig?.baseUrl || '';
+      if (/^https?:\/\/apihub\.agnes-ai\.com(\/|$)/i.test(savedBaseUrl)) {
+        merged.llmConfig = {
+          ...merged.llmConfig,
+          baseUrl: savedBaseUrl.replace('apihub.agnes-ai.com', 'apihub.agnes-ai.cn'),
+        };
       }
       return merged;
     }

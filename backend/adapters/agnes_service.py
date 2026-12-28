@@ -27,7 +27,7 @@ log = logging.getLogger(__name__)
 class AgnesService:
     """Agnes AI 统一服务"""
 
-    def __init__(self, api_key: str = "", base_url: str = "https://apihub.agnes-ai.com/v1"):
+    def __init__(self, api_key: str = "", base_url: str = "https://apihub.agnes-ai.cn/v1"):
         self.base_url = base_url
         self._key_pool = get_key_pool()
         # 如果传入了api_key，添加到密钥池
@@ -108,6 +108,6 @@ def get_agnes_service(api_key: str = "", base_url: str = "") -> AgnesService:
     if _service_instance is None:
         _service_instance = AgnesService(
             api_key=api_key,
-            base_url=base_url or "https://apihub.agnes-ai.com/v1",
+            base_url=base_url or "https://apihub.agnes-ai.cn/v1",
         )
     return _service_instance

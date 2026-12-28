@@ -22,7 +22,7 @@ class AgnesTextAdapter:
     model_id = "agnes-text-cloud"
     model_name = "Agnes 3.0 Flash"
 
-    def __init__(self, api_key: str = "", base_url: str = "https://apihub.agnes-ai.com/v1"):
+    def __init__(self, api_key: str = "", base_url: str = "https://apihub.agnes-ai.cn/v1"):
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = "agnes-3.0-flash"
@@ -270,6 +270,6 @@ def get_agnes_text_adapter(api_key: str = "", base_url: str = "") -> AgnesTextAd
     if _text_adapter is None:
         _text_adapter = AgnesTextAdapter(
             api_key=api_key,
-            base_url=base_url or "https://apihub.agnes-ai.com/v1",
+            base_url=base_url or "https://apihub.agnes-ai.cn/v1",
         )
     return _text_adapter

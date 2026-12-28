@@ -13,7 +13,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
+from core.runtime_paths import writable_dir
+
+_DATA_DIR = writable_dir("data")
 _STORE = _DATA_DIR / "batch_tasks.json"
 
 

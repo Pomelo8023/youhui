@@ -255,7 +255,7 @@ export function useShotGeneration<T extends GenerationShot>(options: UseShotGene
 
   function resolveModelId(cfg: GenerationSettings, shot?: T): string {
     const shotModel = shot ? String((shot as any).modelId || '').trim() : ''
-    return shotModel || selectedModelId?.() || cfg.defaultModel || 'agnes-video-cloud'
+    return shotModel || selectedModelId?.() || cfg.defaultModel || 'minimax-h3-local'
   }
 
   /** 可灵走自己的接口，不进 generationService（否则会先被通用 /generate 拒一次） */

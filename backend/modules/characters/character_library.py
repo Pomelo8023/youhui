@@ -18,7 +18,9 @@ from typing import List, Optional
 
 logger = logging.getLogger(__name__)
 
-DATA_DIR = Path(__file__).parent.parent.parent / "data"
+from core.runtime_paths import writable_dir
+
+DATA_DIR = writable_dir("data")
 STORE_PATH = DATA_DIR / "character_library.json"
 
 

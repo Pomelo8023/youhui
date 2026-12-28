@@ -40,7 +40,7 @@ class AgnesImageAdapter:
         "21:9": {"1K": "1568x672", "2K": "3136x1344", "3K": "4704x2016", "4K": "6272x2688"},
     }
 
-    def __init__(self, api_key: str = "", base_url: str = "https://apihub.agnes-ai.com/v1"):
+    def __init__(self, api_key: str = "", base_url: str = "https://apihub.agnes-ai.cn/v1"):
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = "agnes-image-2.5-flash"
@@ -231,6 +231,6 @@ def get_agnes_image_adapter(api_key: str = "", base_url: str = "") -> AgnesImage
     if _image_adapter is None:
         _image_adapter = AgnesImageAdapter(
             api_key=api_key,
-            base_url=base_url or "https://apihub.agnes-ai.com/v1",
+            base_url=base_url or "https://apihub.agnes-ai.cn/v1",
         )
     return _image_adapter

@@ -3737,8 +3737,10 @@ if (typeof window !== 'undefined') {
   })
 }
 
-// 默认走云端可用的视频模型：本地模型依赖 ComfyUI，没起服务时新人第一次点生成必然失败
-const selectedModelId = ref(localStorage.getItem('youhui_model') || 'agnes-video-cloud')
+// 默认跟随「设置 → 默认模型」（出厂即 MiniMax H3 本地）；只有设置里没有值时才退回旧的本地缓存
+const selectedModelId = ref(
+  settingsStore.settings.defaultModel || localStorage.getItem('youhui_model') || 'minimax-h3-local'
+)
 // 第三方 API Key（仅前端，不写进环境变量）
 const klingApiKey = ref(localStorage.getItem('kling_api_key') || '')
 watch(klingApiKey, (v) => { try { localStorage.setItem('kling_api_key', v) } catch {} })

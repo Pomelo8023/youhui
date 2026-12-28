@@ -16,12 +16,14 @@ from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
+from core.runtime_paths import writable_dir
+
 BACKEND_DIR = Path(__file__).parent.parent.parent
-SHEET_DIR = BACKEND_DIR / "data" / "turnaround_sheets"
-SHEET_DIR.mkdir(parents=True, exist_ok=True)
+# 打包版 _MEIPASS 退出即删，必须落到 exe 同级可写目录
+SHEET_DIR = writable_dir("data/turnaround_sheets")
 
 # Agnes Image API
-AGNES_BASE_URL = os.getenv("AGNES_BASE_URL", "https://apihub.agnes-ai.com/v1")
+AGNES_BASE_URL = os.getenv("AGNES_BASE_URL", "https://apihub.agnes-ai.cn/v1")
 
 # 角色5视角预设（借鉴OrbitSheets的hard-cut方案）
 CHARACTER_VIEWS = [
@@ -70,6 +72,16 @@ class TurnaroundSheetGenerator:
 
     def __init__(self, api_key: str = ""):
         self.api_key = api_key or os.getenv("AGNES_API_KEY", "")
+
+    def _resolve_api_key(self) -> str:
+        """环境变量没配时，回退到「设置 → 密钥池」里保存的 key（打包版只靠密钥池）"""
+        if self.api_key:
+            return self.api_key
+        try:
+            from utils.key_pool import get_key_pool
+            return get_key_pool().get_current_key() or ""
+        except Exception:  # noqa: BLE001
+            return ""
 
     def generate_character_sheet(
         self,
@@ -139,12 +151,13 @@ class TurnaroundSheetGenerator:
 
     def _call_image_api(self, prompt: str, size: str = "2K", ratio: str = "1:1") -> str:
         """调用Agnes Image API生成图片，返回URL"""
-        if not self.api_key:
+        api_key = self._resolve_api_key()
+        if not api_key:
             raise RuntimeError("未配置Agnes API Key")
 
         url = f"{AGNES_BASE_URL}/images/generations"
         headers = {
-            "Authorization": f"Bearer {self.api_key}",
+            "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
         payload = {

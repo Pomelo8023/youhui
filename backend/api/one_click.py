@@ -13,8 +13,9 @@ from typing import List, Optional
 router = APIRouter(prefix="/one-click", tags=["one-click"])
 logger = logging.getLogger(__name__)
 
-BACKEND_DIR = Path(__file__).parent.parent
-DATA_DIR = BACKEND_DIR / "data"
+from core.runtime_paths import writable_dir
+
+DATA_DIR = writable_dir("data")
 
 
 class ShotItem(BaseModel):

@@ -14,9 +14,10 @@ from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
+from core.runtime_paths import writable_dir
+
 BACKEND_DIR = Path(__file__).parent.parent.parent
-GRID_DIR = BACKEND_DIR / "data" / "grid_sheets"
-GRID_DIR.mkdir(parents=True, exist_ok=True)
+GRID_DIR = writable_dir("data/grid_sheets")
 
 
 @dataclass

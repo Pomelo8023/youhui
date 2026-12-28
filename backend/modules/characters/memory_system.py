@@ -15,9 +15,10 @@ from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
+from core.runtime_paths import writable_dir
+
 BACKEND_DIR = Path(__file__).parent.parent.parent
-MEMORY_DIR = BACKEND_DIR / "data" / "memory"
-MEMORY_DIR.mkdir(parents=True, exist_ok=True)
+MEMORY_DIR = writable_dir("data/memory")
 
 
 @dataclass

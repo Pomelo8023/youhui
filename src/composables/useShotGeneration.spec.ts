@@ -150,7 +150,7 @@ describe('useShotGeneration', () => {
     await api.generateShot()
 
     const [modelId, params] = createTask.mock.calls[0] as unknown as [string, any]
-    expect(modelId).toBe('agnes-video-cloud')
+    expect(modelId).toBe('minimax-h3-local')
     expect(params.prompt).toContain('场景：天台')
     expect(params.prompt).toContain('冷月光')
     expect(params.prompt).toContain('出场角色：林晚')
@@ -206,7 +206,7 @@ describe('useShotGeneration', () => {
     await api.generateShot()
 
     expect(submit).toHaveBeenCalledTimes(1)
-    expect(createTask.mock.calls[0][0]).toBe('agnes-video-cloud')
+    expect(createTask.mock.calls[0][0]).toBe('minimax-h3-local')
     expect(updates.some((u) => u.patch.status === 'generating' && u.patch.taskId)).toBe(true)
     expect(api.isGenerating.value).toBe(false)
   })

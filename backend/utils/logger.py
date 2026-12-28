@@ -33,6 +33,15 @@ class PomeloLogger:
             datefmt='%Y-%m-%d %H:%M:%S'
         )
         
+        # Windows 控制台/重定向管道默认可能是 GBK，遇到 ✓/⚠/中文会抛 UnicodeEncodeError
+        # 导致每次日志都打印 "--- Logging error ---"（甚至污染启动日志），这里统一按 UTF-8 输出
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                if stream is not None and hasattr(stream, "reconfigure"):
+                    stream.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError, AttributeError):
+                pass
+
         # 控制台处理器
         console_handler = logging.StreamHandler(sys.stdout)
         console_handler.setFormatter(console_format)

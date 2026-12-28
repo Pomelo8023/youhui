@@ -57,7 +57,7 @@ class TestCharacterLibrary:
         assert any(c["name"] == name for c in body["characters"])
         assert body["stats"]["total"] >= 1
 
-        from characters.character_library import get_character_library
+        from modules.characters.character_library import get_character_library
         assert get_character_library().delete(name) is True
 
 

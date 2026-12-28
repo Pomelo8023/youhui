@@ -14,9 +14,11 @@ from dataclasses import dataclass
 logger = logging.getLogger(__name__)
 
 # 参考图保存目录
+from core.runtime_paths import writable_dir
+
 BACKEND_DIR = Path(__file__).parent.parent.parent
-REFERENCE_DIR = BACKEND_DIR / "data" / "character_references"
-REFERENCE_DIR.mkdir(parents=True, exist_ok=True)
+# 打包版 _MEIPASS 退出即删，必须落到 exe 同级可写目录（与 /data 静态挂载一致）
+REFERENCE_DIR = writable_dir("data/character_references")
 
 # 多角度预设
 ANGLES = [

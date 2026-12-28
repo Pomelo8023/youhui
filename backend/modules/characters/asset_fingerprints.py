@@ -15,8 +15,11 @@ from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
+from core.runtime_paths import writable_dir
+
 BACKEND_DIR = Path(__file__).parent.parent.parent
-DATA_DIR = BACKEND_DIR / "data"
+# 打包版 _MEIPASS 退出即删，统一落到 exe 同级可写目录（与 /data 静态挂载一致）
+DATA_DIR = writable_dir("data")
 
 # 扫描的媒体子目录
 MEDIA_SUBDIRS = (

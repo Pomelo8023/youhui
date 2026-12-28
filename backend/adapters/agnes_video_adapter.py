@@ -33,7 +33,7 @@ class AgnesVideoAdapter:
     MIN_SECONDS = 4
     MAX_SECONDS = 12
 
-    def __init__(self, api_key: str = "", base_url: str = "https://apihub.agnes-ai.com/v1"):
+    def __init__(self, api_key: str = "", base_url: str = "https://apihub.agnes-ai.cn/v1"):
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = "agnes-video-2.5-flash"
@@ -283,6 +283,6 @@ def get_agnes_video_adapter(api_key: str = "", base_url: str = "") -> AgnesVideo
     if _adapter_instance is None:
         _adapter_instance = AgnesVideoAdapter(
             api_key=api_key,
-            base_url=base_url or "https://apihub.agnes-ai.com/v1",
+            base_url=base_url or "https://apihub.agnes-ai.cn/v1",
         )
     return _adapter_instance

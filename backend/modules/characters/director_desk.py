@@ -14,9 +14,10 @@ from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
+from core.runtime_paths import writable_dir
+
 BACKEND_DIR = Path(__file__).parent.parent.parent
-DESK_DIR = BACKEND_DIR / "data" / "director_desk"
-DESK_DIR.mkdir(parents=True, exist_ok=True)
+DESK_DIR = writable_dir("data/director_desk")
 
 
 @dataclass

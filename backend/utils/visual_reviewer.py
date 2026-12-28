@@ -15,7 +15,7 @@ from typing import Optional, List, Dict, Any
 log = logging.getLogger(__name__)
 
 MODEL = "agnes-3.0-flash"
-BASE_URL = "https://apihub.agnes-ai.com/v1"
+BASE_URL = "https://apihub.agnes-ai.cn/v1"
 
 REVIEW_SYSTEM = (
     "你是一名严格的AI视频/图像质检官。用户会给你一张生成结果图（首帧或抽帧）和对应提示词。"

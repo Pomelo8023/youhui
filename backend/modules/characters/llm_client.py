@@ -56,7 +56,10 @@ class OpenAICompatClient:
             "stream": False,
         }
         try:
-            with httpx.Client(timeout=self.timeout) as client:
+            # 连接阶段单独设短超时：域名被墙/DNS 污染时 Windows 默认要等 40 多秒才报错，
+            # 期间前端一直转圈；读取阶段仍保留完整的 120s 给长文本生成
+            client_timeout = httpx.Timeout(self.timeout, connect=min(5.0, float(self.timeout)))
+            with httpx.Client(timeout=client_timeout) as client:
                 resp = client.post(url, headers=headers, json=payload)
         except httpx.RequestError as e:
             raise LLMError(f"连不上模型服务 {self.base_url}：{e}") from e
@@ -118,6 +121,19 @@ def build_client(provider: str, base_url: str = "", api_key: str = "", model: st
         return OpenAICompatClient(url, m, api_key=""), "local"
 
     if base_url and model:
-        return OpenAICompatClient(base_url, model, api_key=api_key), "cloud"
+        # 旧默认国际站域名在国内解析被污染/超时，官方国内节点为 apihub.agnes-ai.cn，原 key 通用；
+        # 这里把历史保存的 .com 自动切到 .cn，避免旧配置一直连不上
+        if "apihub.agnes-ai.com" in base_url:
+            base_url = base_url.replace("apihub.agnes-ai.com", "apihub.agnes-ai.cn")
+        # 前端默认带着 Agnes 的 base_url/model、但把 api_key 留空，靠后端密钥池兜底；
+        # 这里不补 key 就会裸发请求（401）并悄悄降级成正则提取
+        key = api_key
+        if not key and "apihub.agnes-ai.cn" in base_url:
+            try:
+                from utils.key_pool import get_key_pool
+                key = get_key_pool().get_current_key() or ""
+            except Exception:  # noqa: BLE001
+                key = ""
+        return OpenAICompatClient(base_url, model, api_key=key), "cloud"
 
     return AgnesLLMClient(api_key=api_key or None), "cloud"

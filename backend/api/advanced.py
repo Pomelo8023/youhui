@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 
+from core.runtime_paths import app_root, writable_dir
 from services.advanced_features import (
     get_advanced_features_service,
     SubtitleGenerator,
@@ -89,8 +90,8 @@ service = get_advanced_features_service()
 
 # 输出目录
 BACKEND_DIR = os.path.dirname(os.path.dirname(__file__))
-OUTPUT_DIR = os.path.join(BACKEND_DIR, "outputs")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+# 打包版 _MEIPASS 退出即删，输出/字幕统一落到 exe 同级可写目录
+OUTPUT_DIR = str(writable_dir("outputs"))
 
 
 # ============================================================
@@ -248,8 +249,7 @@ async def generate_subtitles(request: SubtitleGenerateRequest):
         else:
             raise HTTPException(status_code=400, detail="必须提供text或dialogues参数")
         
-        output_dir = os.path.join(BACKEND_DIR, 'data', 'subtitles')
-        os.makedirs(output_dir, exist_ok=True)
+        output_dir = str(writable_dir("data/subtitles"))
         output_path = os.path.join(output_dir, f'subtitle_{int(time.time())}.srt')
         
         success = await run_in_threadpool(service.subtitle_generator.export_srt, subtitles, output_path)
@@ -317,7 +317,7 @@ async def compose_with_transition(request: ComposeWithTransitionRequest):
         clips = [VideoClip(path=p) for p in request.video_paths]
         
         output_path = request.output_path or os.path.join(
-            BACKEND_DIR, 'data', 'output',
+            str(writable_dir("data/output")),
             f'composed_{int(time.time())}.mp4'
         )
         
@@ -367,7 +367,7 @@ async def download_model(request: ModelDownloadRequest):
             raise HTTPException(status_code=400, detail="下载地址不安全：仅允许公网http/https地址，禁止内网地址")
         # 路径遍历防护：清理模型名称并校验保存路径
         safe_model_name = _sanitize_model_name(request.model_name)
-        base_save_dir = Path(BACKEND_DIR) / target_dir
+        base_save_dir = writable_dir(target_dir)
         if request.save_path:
             # 用户指定路径时，必须在允许的模型目录内
             if not _is_safe_path(request.save_path, base_save_dir):
@@ -403,7 +403,7 @@ async def get_model_library():
     model_types = ["checkpoints", "loras", "vae", "clip", "controlnet"]
     
     for model_type in model_types:
-        model_dir = os.path.join(BACKEND_DIR, "models", model_type)
+        model_dir = os.path.join(str(app_root()), "models", model_type)
         if os.path.exists(model_dir):
             for filename in os.listdir(model_dir):
                 if filename.endswith(('.safetensors', '.ckpt', '.pt', '.pth')):

@@ -9,7 +9,7 @@ import requests
 from typing import List, Dict, Any, Optional
 
 MODEL = "agnes-3.0-flash"
-BASE_URL = "https://apihub.agnes-ai.com/v1"
+BASE_URL = "https://apihub.agnes-ai.cn/v1"
 
 SYSTEM = """你是一名专业AI短剧分镜师。用户会给你一段小说/剧本文本。
 你要把它拆成多个镜头，每个镜头 4-6 秒，画面独立。
