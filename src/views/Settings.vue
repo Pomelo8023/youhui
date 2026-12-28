@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="settings">
     <!-- 顶部标题栏 -->
     <div class="settings-header">
@@ -93,7 +93,7 @@
           <div class="form-grid">
             <div class="form-item full">
               <label class="form-label">接口地址</label>
-              <input v-model="settings.llmConfig.baseUrl" type="text" class="form-input" placeholder="https://apihub.agnes-ai.com/v1" />
+              <input v-model="settings.llmConfig.baseUrl" type="text" class="form-input" placeholder="https://apihub.agnes-ai.cn/v1" />
             </div>
             <div class="form-item full">
               <label class="form-label">API Key</label>
@@ -220,7 +220,8 @@
         <div v-if="activeSection === 'workflow'" class="settings-panel">
           <h3 class="panel-title">工作流模板管理</h3>
           <p class="panel-desc">管理和测试视频生成工作流模板，先测试通过后才能使用</p>
-          <WorkflowManager @use="onUseWorkflow" />
+          <WorkflowUpdatePanel @updated="onWorkflowUpdated" />
+          <WorkflowManager :key="workflowListKey" @use="onUseWorkflow" />
         </div>
 
         <!-- 缓存管理 -->
@@ -374,6 +375,7 @@ import { useRoute } from 'vue-router'
 import { API_BASE_URL, WS_BASE_URL, apiFetch } from '../lib/api-base'
 import { useSettingsStore } from '../stores/settings'
 import WorkflowManager from '../components/WorkflowManager.vue'
+import WorkflowUpdatePanel from '../components/WorkflowUpdatePanel.vue'
 import { useShortDramaStore } from '../stores/shortDrama'
 import { useAssetLibraryStore } from '../stores/assetLibrary'
 import { getIconSvg } from '../assets/icons'
@@ -391,6 +393,7 @@ const assetLibraryStore = useAssetLibraryStore()
 const settings = computed(() => settingsStore.settings)
 const models = computed(() => settingsStore.models)
 const workflowCount = ref(11)
+const workflowListKey = ref(0)
 
 // API密钥池状态
 const keyPoolKeys = ref<any[]>([])
@@ -603,6 +606,10 @@ async function testConnection() {
   } catch (e) {
     toast.notify('连不上后端，请确认服务在运行：' + (e instanceof Error ? e.message : String(e)))
   }
+}
+
+function onWorkflowUpdated() {
+  workflowListKey.value += 1
 }
 
 function onUseWorkflow(workflow: any) {

@@ -36,6 +36,7 @@ from api import (
     models_router,
     generation_router,
     workflows_router,
+    workflow_updates_router,
     video_router,
     websocket_router,
     advanced_router,
@@ -254,6 +255,12 @@ async def startup_event():
     except Exception as e:  # noqa: BLE001
         logger.debug(f"临时文件清理跳过: {e}")
 
+    try:
+        from workflow_engine.updater import start_workflow_update_scheduler
+        start_workflow_update_scheduler()
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"工作流自动更新调度器启动失败: {e}")
+
     logger.info("=" * 60)
     logger.info(f"  访问地址: http://{config.host}:{config.port}")
     logger.info(f"  API文档: http://{config.host}:{config.port}/docs")
@@ -274,6 +281,7 @@ async def shutdown_event():
 app.include_router(health_router)
 app.include_router(models_router)
 app.include_router(generation_router)
+app.include_router(workflow_updates_router)
 app.include_router(workflows_router)
 app.include_router(video_router)
 app.include_router(websocket_router)

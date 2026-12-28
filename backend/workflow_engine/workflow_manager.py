@@ -80,6 +80,12 @@ class WorkflowTemplateManager:
                 except Exception as e:
                     log.error(f"加载工作流模板失败 {filename}: {e}")
 
+    def reload(self) -> int:
+        """重新扫描模板目录（自动更新写入新模板后调用），返回加载数量。"""
+        self._templates = {}
+        self._load_all_templates()
+        return len(self._templates)
+
     def _resolve_model_id(self, template: Dict[str, Any], template_id: str) -> str:
         """统一模板归属的模型 ID。
 
@@ -151,6 +157,14 @@ class WorkflowTemplateManager:
                 "blocked_reason": (self._blocked_reason(template_id) or [])[:3],
                 "needs_review": contract.get("needs_review") or [],
                 "cost_score": cost_score,
+                "author": template.get("author") or "",
+                "author_slug": template.get("author_slug") or "",
+                "category_label": template.get("category_label") or template.get("category") or "",
+                "source": template.get("source") or "",
+                "source_url": template.get("source_url") or "",
+                "license": template.get("license") or "",
+                "community": bool(template.get("community") or template_id.startswith("community/")),
+                "updatable": bool(template.get("updatable", template.get("source") == "youhui-official")),
             })
         return sorted(templates, key=lambda x: x.get("name", ""))
 

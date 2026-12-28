@@ -88,6 +88,36 @@ export async function getStructuredWorkflows(): Promise<any> {
   return res.data
 }
 
+// 工作流仓库自动更新（官方内置 + 官方收录社区模板）
+export async function getWorkflowUpdateStatus(): Promise<any> {
+  const res = await apiRequest('/workflows/updates/status')
+  return res.data
+}
+
+export async function checkWorkflowUpdates(payload: { trigger?: string; apply?: boolean; force?: boolean } = {}): Promise<any> {
+  const res = await apiRequest('/workflows/updates/check', {
+    method: 'POST',
+    body: { trigger: 'manual', apply: true, force: true, ...payload },
+  })
+  return res.data
+}
+
+export async function rollbackWorkflowUpdates(templateId?: string): Promise<any> {
+  const res = await apiRequest('/workflows/updates/rollback', {
+    method: 'POST',
+    body: { template_id: templateId || null },
+  })
+  return res.data
+}
+
+export async function updateWorkflowUpdatePreferences(prefs: { auto_check?: boolean; auto_apply?: boolean }): Promise<any> {
+  const res = await apiRequest('/workflows/updates/preferences', {
+    method: 'PUT',
+    body: prefs,
+  })
+  return res.data
+}
+
 // 视频合成
 export async function composeVideo(videoPaths: string[], outputPath?: string): Promise<any> {
   const res = await apiRequest('/video-compose/compose', {

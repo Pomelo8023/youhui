@@ -2,6 +2,14 @@
 
 每个版本的安装包下载与校验信息见 [GitHub Releases](https://github.com/Pomelo8023/youhui/releases)。
 
+## [Unreleased]
+
+### ✨ 新特性
+
+- **工作流仓库自动更新**：冷启动 / 回前台自动检查 `Pomelo8023/youhui` 的 `workflows/manifest.json`，多镜像竞速下载、SHA256 校验、合同与依赖预检、原子替换、旧版备份与一键回滚；缺依赖或版本不兼容时保留旧版并挂起，不覆盖用户导入或本地修改过的模板。
+- **多作者社区工作流嫁接层**：按名称自动识别模型族与分类（如 `community/<作者>/<模型族>/<分类>/<模板>`），新增社区来源/许可证登记表 `workflows/community/sources.json` 与清单生成脚本 `backend/tools/build_workflow_manifest.py`。
+- **设置页工作流更新面板**：显示更新源、上次检查、待启用项与最近更新，支持自动检查/自动应用开关和单模板/整批回滚。
+
 ## [v1.0.0] - 2026-12-25
 
 首个开源版本：Windows 一键安装包 `YouHui-Setup-1.0.0-Windows.exe`（43.28 MB）。

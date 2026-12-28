@@ -7,6 +7,7 @@ from .health import router as health_router
 from .models import router as models_router
 from .generation import router as generation_router
 from .workflows import router as workflows_router
+from .workflow_updates import router as workflow_updates_router
 from .video import router as video_router
 from .websocket import router as websocket_router
 from .advanced import router as advanced_router
@@ -48,6 +49,7 @@ __all__ = [
     "models_router",
     "generation_router",
     "workflows_router",
+    "workflow_updates_router",
     "video_router",
     "websocket_router",
     "advanced_router",

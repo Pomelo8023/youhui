@@ -34,8 +34,19 @@ WIDGET_SCHEMAS: Dict[str, List[Optional[str]]] = {
     "CLIPLoader": ["clip_name", "type", "device"],
     "DualCLIPLoader": ["clip_name1", "clip_name2", "type"],
     "VAELoader": ["vae_name"],
+    # 社区常见加载器（ComfyUI-GGUF / 多卡分发节点）：不补表的话 UI 转 API 后
+    # 模型名会被丢掉，依赖检查就看不到真正的权重文件
+    "UnetLoaderGGUF": ["unet_name"],
+    # 社区 Qwen-Image 2.1 编码节点：widgets_values 顺序为 prompt, negative_prompt, resolution
+    "TextEncodeQwenImage21": ["prompt", "negative_prompt", "resolution"],
+    "CLIPLoaderGGUF": ["clip_name", "type"],
+    "DualCLIPLoaderGGUF": ["clip_name1", "clip_name2", "type"],
+    "UnetLoaderDisTorch2MultiGPU": ["unet_name", "weight_dtype"],
+    "CLIPLoaderDisTorch2MultiGPU": ["clip_name", "type", "device"],
+    "VAELoaderMultiGPU": ["vae_name"],
     "LoraLoader": ["lora_name", "strength_model", "strength_clip"],
     "LoraLoaderModelOnly": ["lora_name", "strength_model"],
+    "LoraLoaderGGUF": ["lora_name", "strength_model"],
     "EmptyLatentImage": ["width", "height", "batch_size"],
     "EmptySD3LatentImage": ["width", "height", "batch_size"],
     "EmptyHunyuanLatentVideo": ["width", "height", "length", "batch_size"],

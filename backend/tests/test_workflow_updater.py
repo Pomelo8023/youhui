@@ -1,0 +1,374 @@
+# -*- coding: utf-8 -*-
+"""工作流仓库自动更新 + 嫁接分类层测试（不联网）。"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = BACKEND_DIR.parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from workflow_engine.updater import (  # noqa: E402
+    FetchError,
+    HttpResponse,
+    WorkflowUpdater,
+    classify_category,
+    classify_model_family,
+    is_safe_template_path,
+    normalize_template,
+    sha256_bytes,
+)
+from workflow_engine.updater.adapter import _ensure_prompt_mapping  # noqa: E402
+
+
+def _workflow_raw(ckpt: str = "model.safetensors", prompt: str = "a cat") -> dict:
+    return {
+        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": ckpt}},
+        "2": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["1", 0]}},
+        "3": {"class_type": "EmptyLatentImage", "inputs": {"width": 512, "height": 512, "batch_size": 1}},
+        "4": {"class_type": "KSampler", "inputs": {
+            "seed": 1, "steps": 20, "cfg": 7, "sampler_name": "euler", "scheduler": "normal",
+            "model": ["1", 0], "positive": ["2", 0], "negative": ["2", 0], "latent_image": ["3", 0],
+        }},
+        "5": {"class_type": "VAEDecode", "inputs": {"samples": ["4", 0], "vae": ["1", 2]}},
+        "6": {"class_type": "SaveImage", "inputs": {"images": ["5", 0], "filename_prefix": "x"}},
+    }
+
+
+def _raw_bytes(**kwargs) -> bytes:
+    return json.dumps(_workflow_raw(**kwargs), ensure_ascii=False).encode("utf-8")
+
+
+class FakeHttp:
+    def __init__(self, routes: dict):
+        self.routes = routes
+        self.calls: list = []
+
+    def get(self, url: str, *, headers=None, timeout: float = 8.0, max_bytes: int = 2 * 1024 * 1024):
+        self.calls.append((url, dict(headers or {})))
+        if url not in self.routes:
+            raise FetchError(f"HTTP 404: {url}")
+        value = self.routes[url]
+        if callable(value):
+            value = value(dict(headers or {}))
+        if isinstance(value, HttpResponse):
+            return value
+        return HttpResponse(status=200, body=value, headers={"etag": '"v1"'}, url=url)
+
+
+MANIFEST_URL = "https://example.test/workflows/manifest.json"
+BASE = "https://example.test/"
+
+
+def _manifest(entries: list, app_min_version: str = "1.0.0") -> bytes:
+    payload = {
+        "schema_version": 1,
+        "generated_at": "2026-12-29T00:00:00Z",
+        "app_min_version": app_min_version,
+        "source": {"repo": "test/repo", "branch": "main", "raw_base": BASE},
+        "templates": entries,
+    }
+    return json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+
+def _entry(tid: str, repo_path: str, raw: bytes, version: str = "1.0.0", **extra) -> dict:
+    entry = {
+        "id": tid,
+        "name": extra.pop("name", "Demo 文生图"),
+        "version": version,
+        "format": "comfyui-workflow",
+        "repo_path": repo_path,
+        "sha256": sha256_bytes(raw),
+        "size": len(raw),
+        "author": "tester",
+        "license": "MIT",
+    }
+    entry.update(extra)
+    return entry
+
+
+def _make_updater(tmp_path: Path, routes: dict, *, comfy_models: list | None = None) -> WorkflowUpdater:
+    comfy_base = tmp_path / "comfyui"
+    models_dir = comfy_base / "ComfyUI" / "models" / "checkpoints"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    for name in (comfy_models if comfy_models is not None else ["model.safetensors"]):
+        (models_dir / name).write_bytes(b"fake-weight")
+    return WorkflowUpdater(
+        templates_dir=str(tmp_path / "templates"),
+        state_dir=str(tmp_path / "state"),
+        manifest_url=MANIFEST_URL,
+        manifest_mirrors=[],
+        template_bases=[BASE],
+        comfyui_url="",
+        comfyui_base_dir=str(comfy_base),
+        app_version="2.2.0",
+        http=FakeHttp(routes),
+        now_fn=lambda: routes.get("__now__", 1_800_000_000.0),
+    )
+
+
+def test_adapter_classifies_by_name_and_model_family():
+    assert classify_category(name="Qwen-Image 2.1 GGUF 图片编辑")["category"] == "edit"
+    assert classify_category(name="MiniMax H3 视频超分放大")["category"] == "upscale"
+    assert classify_category(name="文生视频_minimax_h3_t2v")["category"] == "t2v"
+    assert classify_category(name="basic-workflow-v03", path_text="basics/building-up")["category"] == "other"
+
+    h3_video = classify_model_family(
+        name="MiniMax H3 视频超分放大",
+        path_text="minimax-h3/workflows/04-upscale.json",
+    )
+    assert h3_video["model_id"] == "minimax-h3-local"
+    h3_image = classify_model_family(
+        name="MiniMax H3 Image 图片编辑",
+        path_text="image_minimax_h3_image_edit.json",
+    )
+    assert h3_image["model_id"] == "minimax-image"
+    h3_i2v = classify_model_family(
+        name="MiniMax H3 Image to Video",
+        path_text="video_minimax_h3_i2v.json",
+    )
+    assert h3_i2v["model_id"] == "minimax-h3-local"
+
+
+def test_adapter_safe_paths_and_community_sources_are_valid():
+    assert is_safe_template_path("community/alesha-pro/qwen-image/t2i/demo")
+    for bad in ("../evil", "/abs/path", "C:/win", "a/../b", ".hidden/x", "a//b"):
+        assert not is_safe_template_path(bad)
+
+    sources = json.loads((PROJECT_ROOT / "workflows" / "community" / "sources.json").read_text(encoding="utf-8"))
+    authors = {e["author"] for e in sources["entries"]}
+    assert len(authors) >= 3, "应包含多个不同作者"
+    for item in sources["entries"]:
+        raw = json.loads((PROJECT_ROOT / item["repo_path"]).read_text(encoding="utf-8-sig"))
+        template = normalize_template(raw, item)
+        assert template["id"] == item["id"]
+        assert template["executable"] is True, item["id"]
+        assert template["param_mapping"].get("prompt") or "upscale" in item["id"], f"缺提示词入口: {item['id']}"
+        assert item["author"] == template["author"]
+        assert item["license"] == "MIT"
+
+
+def test_adapter_prompt_fallback_for_custom_text_encode_node():
+    template = {
+        "workflow": {
+            "4": {"class_type": "TextEncodeQwenImage21", "inputs": {"prompt": "hello", "negative_prompt": ""}},
+        },
+        "param_mapping": {},
+    }
+    _ensure_prompt_mapping(template)
+    assert template["param_mapping"]["prompt"] == {"match": {"node": "4"}, "field": "inputs.prompt"}
+
+
+def test_auto_install_normalizes_and_classifies_community_workflow(tmp_path):
+    raw = _raw_bytes()
+    manifest = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", raw)])
+    updater = _make_updater(tmp_path, {MANIFEST_URL: manifest, BASE + "workflows/demo.json": raw})
+
+    result = updater.check(trigger="manual", apply=True)
+    assert result["success"] is True
+    assert result["updated"] and result["updated"][0]["action"] == "install"
+    target = tmp_path / "templates" / "community/tester/custom/t2i/demo.json"
+    assert target.is_file()
+    data = json.loads(target.read_text(encoding="utf-8"))
+    assert data["id"] == "community/tester/custom/t2i/demo"
+    assert data["category"] == "t2i"
+    assert data["category_label"] == "文生图"
+    assert data["author"] == "tester"
+    assert data["param_mapping"]["prompt"]["field"] == "inputs.text"
+    assert data["required_models"][0]["filename"] == "model.safetensors"
+    status = updater.status()
+    assert status["installed_count"] == 1
+    assert updater._state["last_transaction"]["entries"][0]["action"] == "install"
+
+
+def test_manifest_304_cache_skips_redownload(tmp_path):
+    raw = _raw_bytes()
+    manifest = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", raw)])
+
+    def manifest_route(headers):
+        if headers.get("If-None-Match") == '"v1"':
+            return HttpResponse(status=304, headers={"etag": '"v1"'}, url=MANIFEST_URL)
+        return HttpResponse(status=200, body=manifest, headers={"etag": '"v1"'}, url=MANIFEST_URL)
+
+    routes = {MANIFEST_URL: manifest_route, BASE + "workflows/demo.json": raw}
+    updater = _make_updater(tmp_path, routes)
+    first = updater.check(trigger="manual", apply=True)
+    assert first["success"] and first["updated"]
+    routes["__now__"] = 1_800_000_100.0
+    second = updater.check(trigger="manual", apply=True)
+    assert second["success"] is True
+    assert second["manifest"]["unchanged_304"] is True
+    template_calls = [u for u, _ in updater.http.calls if u.endswith("workflows/demo.json")]
+    assert len(template_calls) == 1
+
+
+def test_user_modified_template_is_never_overwritten(tmp_path):
+    v1 = _raw_bytes(prompt="v1")
+    manifest1 = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", v1, "1.0.0")])
+    routes = {MANIFEST_URL: manifest1, BASE + "workflows/demo.json": v1}
+    updater = _make_updater(tmp_path, routes)
+    assert updater.check(trigger="manual", apply=True)["updated"]
+    target = tmp_path / "templates/community/tester/custom/t2i/demo.json"
+    user_text = target.read_text(encoding="utf-8").replace("a cat", "my own prompt")
+    target.write_text(user_text, encoding="utf-8")
+
+    v2 = _raw_bytes(prompt="v2")
+    manifest2 = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", v2, "1.0.1")])
+    routes[MANIFEST_URL] = manifest2
+    routes[BASE + "workflows/demo.json"] = v2
+    result = updater.check(trigger="manual", apply=True)
+    assert any(s.get("reason") == "user_modified" for s in result["skipped"])
+    assert target.read_text(encoding="utf-8") == user_text
+
+
+def test_missing_dependency_is_pending_then_auto_applied_when_model_appears(tmp_path):
+    raw = _raw_bytes()
+    manifest = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", raw)])
+    updater = _make_updater(tmp_path, {MANIFEST_URL: manifest, BASE + "workflows/demo.json": raw}, comfy_models=[])
+    first = updater.check(trigger="manual", apply=True)
+    assert first["updated"] == []
+    assert first["pending"] and first["pending"][0]["reason"] == "missing_dependencies"
+    assert "model.safetensors" in first["pending"][0]["missing_models"]
+    target = tmp_path / "templates/community/tester/custom/t2i/demo.json"
+    assert not target.exists()
+
+    model_path = tmp_path / "comfyui/ComfyUI/models/checkpoints/model.safetensors"
+    model_path.write_bytes(b"now-present")
+    second = updater.check(trigger="manual", apply=True)
+    assert second["updated"] and second["updated"][0]["action"] == "install"
+    assert target.is_file()
+
+
+def test_min_app_version_pending_and_bad_sha_rejected(tmp_path):
+    raw = _raw_bytes()
+    high = _entry("community/tester/custom/t2i/future", "workflows/future.json", raw, min_app_version="9.0.0")
+    good = _raw_bytes(prompt="good")
+    bad = _entry("community/tester/custom/t2i/bad", "workflows/bad.json", good)
+    bad["sha256"] = "0" * 64
+    manifest = _manifest([high, bad])
+    routes = {
+        MANIFEST_URL: manifest,
+        BASE + "workflows/future.json": raw,
+        BASE + "workflows/bad.json": good,
+    }
+    updater = _make_updater(tmp_path, routes)
+    result = updater.check(trigger="manual", apply=True)
+    assert result["updated"] == []
+    assert any(p["reason"] == "app_version" for p in result["pending"])
+    assert any(f["id"].endswith("/bad") for f in result["failed"])
+    assert not (tmp_path / "templates/community/tester/custom/t2i/bad.json").exists()
+
+
+def test_update_then_rollback_and_hold_prevents_reapply(tmp_path):
+    v1 = _raw_bytes(prompt="v1")
+    manifest1 = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", v1, "1.0.0")])
+    routes = {MANIFEST_URL: manifest1, BASE + "workflows/demo.json": v1}
+    updater = _make_updater(tmp_path, routes)
+    assert updater.check(trigger="manual", apply=True)["updated"]
+    target = tmp_path / "templates/community/tester/custom/t2i/demo.json"
+    old_bytes = target.read_bytes()
+
+    v2 = _raw_bytes(prompt="v2")
+    manifest2 = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", v2, "1.0.1")])
+    routes[MANIFEST_URL] = manifest2
+    routes[BASE + "workflows/demo.json"] = v2
+    second = updater.check(trigger="manual", apply=True)
+    assert second["updated"] and second["updated"][0]["action"] == "update"
+    new_bytes = target.read_bytes()
+    assert new_bytes != old_bytes
+
+    rb = updater.rollback("community/tester/custom/t2i/demo")
+    assert rb.get("success") is True
+    assert target.read_bytes() == old_bytes
+    assert updater._state["holds"]["community/tester/custom/t2i/demo"]["hold_version"] == "1.0.1"
+
+    third = updater.check(trigger="manual", apply=True)
+    assert any(s.get("reason") == "rolled_back" for s in third["skipped"])
+    assert target.read_bytes() == old_bytes
+
+    v3 = _raw_bytes(prompt="v3")
+    manifest3 = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", v3, "1.0.2")])
+    routes[MANIFEST_URL] = manifest3
+    routes[BASE + "workflows/demo.json"] = v3
+    fourth = updater.check(trigger="manual", apply=True)
+    assert fourth["updated"]
+    assert json.loads(target.read_text(encoding="utf-8"))["workflow"]["2"]["inputs"]["text"] == "v3"
+
+
+def test_repo_manifest_is_valid_and_every_file_matches_sha256():
+    from workflow_engine.updater import validate_manifest_schema
+
+    manifest = json.loads((PROJECT_ROOT / "workflows" / "manifest.json").read_text(encoding="utf-8"))
+    validate_manifest_schema(manifest)
+    community = [e for e in manifest["templates"] if str(e["id"]).startswith("community/")]
+    assert len(community) >= 5
+    assert len({e.get("author") for e in community}) >= 3
+    for entry in manifest["templates"]:
+        path = PROJECT_ROOT / entry["repo_path"]
+        assert path.is_file(), entry["repo_path"]
+        assert sha256_bytes(path.read_bytes()) == entry["sha256"], entry["id"]
+        if entry["id"].startswith("community/"):
+            assert is_safe_template_path(entry["id"])
+            assert entry.get("license") == "MIT"
+
+
+def test_full_rollback_consumes_backup_records(tmp_path):
+    v1 = _raw_bytes(prompt="v1")
+    manifest1 = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", v1, "1.0.0")])
+    routes = {MANIFEST_URL: manifest1, BASE + "workflows/demo.json": v1}
+    updater = _make_updater(tmp_path, routes)
+    assert updater.check(trigger="manual", apply=True)["updated"]
+    target = tmp_path / "templates/community/tester/custom/t2i/demo.json"
+    old_bytes = target.read_bytes()
+
+    v2 = _raw_bytes(prompt="v2")
+    routes[MANIFEST_URL] = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", v2, "1.0.1")])
+    routes[BASE + "workflows/demo.json"] = v2
+    assert updater.check(trigger="manual", apply=True)["updated"]
+    assert updater.status()["rollback_available"]
+
+    rb = updater.rollback()
+    assert rb.get("success") is True
+    assert target.read_bytes() == old_bytes
+    assert updater.status()["rollback_available"] == []
+
+
+def test_startup_check_runs_again_after_cooldown(tmp_path):
+    manifest = _manifest([])
+    routes = {MANIFEST_URL: manifest, "__now__": 1_800_000_000.0}
+    updater = _make_updater(tmp_path, routes)
+    assert updater.check(trigger="foreground", apply=True)["success"] is True
+    routes["__now__"] = 1_800_000_001.0
+    assert updater.wait_for_initial_check().get("skipped") is True
+    routes["__now__"] = 1_800_000_100.0
+    assert updater.wait_for_initial_check()["success"] is True
+
+
+def test_foreground_cooldown_and_backoff(tmp_path):
+    manifest = _manifest([])
+    routes = {MANIFEST_URL: manifest, "__now__": 1_800_000_000.0}
+    updater = _make_updater(tmp_path, routes)
+    first = updater.check(trigger="startup", apply=True)
+    assert first["success"] is True
+    second = updater.check(trigger="foreground", apply=True)
+    assert second.get("skipped") is True and second.get("reason") == "cooldown"
+    routes["__now__"] = 1_800_000_020.0
+    third = updater.check(trigger="foreground", apply=True)
+    assert third["success"] is True
+
+    # 清单拉取失败：首次退避 10 分钟，不立即重试
+    routes.pop(MANIFEST_URL)
+    routes["__now__"] = 1_800_000_100.0
+    failed = updater.check(trigger="foreground", apply=True)
+    assert failed["success"] is False and failed["fail_count"] == 1
+    assert failed["retry_in_seconds"] == 600
+    routes["__now__"] = 1_800_000_200.0
+    backed_off = updater.check(trigger="foreground", apply=True)
+    assert backed_off.get("skipped") is True and backed_off.get("reason") == "backoff"
