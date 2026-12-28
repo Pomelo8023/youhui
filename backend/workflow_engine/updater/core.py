@@ -342,7 +342,9 @@ class WorkflowUpdater:
         """拉取最新 manifest；返回 (manifest, etag, source_url, from_cache_304)。"""
         cache = self._load_manifest_cache() or {}
         cached_manifest = cache.get("manifest") if isinstance(cache.get("manifest"), dict) else None
-        cached_etag = cache.get("etag") if cache.get("url") == self.manifest_url else None
+        # ETag 不绑定某一个镜像：所有镜像都会收到 If-None-Match，
+        # 不匹配的镜像自然返回 200，匹配的返回 304，避免 jsDelivr 抢先时缓存失效
+        cached_etag = cache.get("etag") if cached_manifest is not None else None
         headers: Dict[str, str] = {}
         if cached_etag and cached_manifest is not None:
             headers["If-None-Match"] = str(cached_etag)
@@ -351,7 +353,7 @@ class WorkflowUpdater:
             if resp.status == 304 and cached_manifest is not None:
                 merged = copy.deepcopy(cached_manifest)
                 merged["_cached"] = True
-                return ("cached", merged, cached_etag, self.manifest_url)
+                return ("cached", merged, cached_etag, cache.get("url") or self.manifest_url)
             if resp.status != 200:
                 return None
             if len(resp.body) > MAX_MANIFEST_BYTES:
@@ -362,6 +364,9 @@ class WorkflowUpdater:
                 raise ManifestError(f"manifest 不是合法 JSON: {exc}") from exc
             manifest = validate_manifest_schema(payload)
             etag = resp.headers.get("etag") if isinstance(resp.headers, dict) else None
+            if not etag and cached_manifest is not None and cached_etag and manifest == cached_manifest:
+                # 有些镜像不带 ETag；内容没变时沿用旧 ETag，下一次仍有机会 304
+                etag = cached_etag
             return ("fresh", manifest, etag, resp.url or self.manifest_url)
 
         result = self._race_get(
@@ -652,6 +657,18 @@ class WorkflowUpdater:
 
         # 只检查不应用：返回可用更新，不下载
         if not apply:
+            raw_category = str(entry.get("category") or "").strip()
+            if raw_category:
+                category = normalize_category(raw_category)
+                category_label = str(entry.get("category_label") or CATEGORY_LABELS.get(category, category))
+            else:
+                cls = classify_category(
+                    name=str(entry.get("name") or ""),
+                    path_text=tid,
+                    tags=entry.get("tags") if isinstance(entry.get("tags"), list) else None,
+                )
+                category = str(cls.get("category") or "other")
+                category_label = str(entry.get("category_label") or cls.get("label") or CATEGORY_LABELS.get(category, category))
             return {
                 "status": "available",
                 "id": tid,
@@ -661,7 +678,9 @@ class WorkflowUpdater:
                     "current_version": (st or {}).get("version"),
                     "version": entry_version,
                     "author": str(entry.get("author") or ""),
-                    "category": str(entry.get("category") or ""),
+                    "category": category,
+                    "category_label": category_label,
+                    "model_id": str(entry.get("model_id") or ""),
                     "changelog": str(entry.get("changelog") or ""),
                     "action": "update" if local_exists else "install",
                 },
@@ -1039,6 +1058,7 @@ class WorkflowUpdater:
             now = self._now()
             tx = state.get("last_transaction")
             entries_to_restore: List[Dict[str, Any]] = []
+            single = bool(template_id)
             if template_id:
                 if not is_safe_template_path(template_id):
                     return {"success": False, "error": "模板 ID 不合法"}
@@ -1051,7 +1071,7 @@ class WorkflowUpdater:
                     else:
                         return {"success": False, "error": "没有可回滚的备份"}
                 else:
-                    backup = backups[-1]
+                    backup = sorted(backups, key=lambda b: str(b.get("backed_up_at") or ""), reverse=True)[0]
                     current_state = copy.deepcopy(state.get("templates", {}).get(template_id))
                     current_version = (current_state or {}).get("version")
                     entries_to_restore.append({
@@ -1069,17 +1089,32 @@ class WorkflowUpdater:
                     return {"success": False, "error": "没有可回滚的更新记录"}
                 entries_to_restore = list(reversed(tx.get("entries") or []))
 
+            # 先校验所有要用的备份都存在，避免回滚到一半才发现缺文件
+            for item in entries_to_restore:
+                if item.get("_remove_only"):
+                    continue
+                backup_rel = item.get("backup_path")
+                if not backup_rel:
+                    return {"success": False, "error": "回滚失败: 缺少备份路径"}
+                backup_file = self._resolve_state_path(str(backup_rel))
+                if not backup_file.is_file():
+                    return {"success": False, "error": f"回滚失败: 备份文件不存在: {backup_rel}"}
+
+            before_state = copy.deepcopy(state)
+            file_snapshots: List[Tuple[Path, Optional[bytes]]] = []
+            consumed_backups: List[Path] = []
             rolled: List[Dict[str, Any]] = []
+            rolled_ids = {str(item["id"]) for item in entries_to_restore}
             try:
                 for item in entries_to_restore:
                     tid = str(item["id"])
                     target = self._target_path(tid)
+                    file_snapshots.append((target, target.read_bytes() if target.is_file() else None))
                     backup_rel = item.get("backup_path")
                     if not item.get("_remove_only") and backup_rel:
                         backup_file = self._resolve_state_path(str(backup_rel))
-                        if not backup_file.is_file():
-                            raise FileNotFoundError(f"备份文件不存在: {backup_rel}")
                         atomic_write_bytes(target, backup_file.read_bytes())
+                        consumed_backups.append(backup_file)
                         restored_sha = sha256_file(target)
                         old_state = copy.deepcopy(item.get("old_state")) if item.get("old_state") else None
                         if not old_state:
@@ -1140,13 +1175,37 @@ class WorkflowUpdater:
                             "version": (state.get("templates", {}).get(tid) or {}).get("version"),
                             "at": _utc_now_iso(now),
                         }
-                state["last_transaction"] = None
+                # 单模板回滚只移除这一项，保留同批其他更新可继续“全部回滚”
+                if single:
+                    if isinstance(tx, dict) and tx.get("entries"):
+                        remaining = [e for e in tx["entries"] if str(e.get("id")) not in rolled_ids]
+                        state["last_transaction"] = {**tx, "entries": remaining} if remaining else None
+                else:
+                    state["last_transaction"] = None
                 state["last_rollback"] = {"at": _utc_now_iso(now), "entries": rolled}
                 self._save_state()
                 self._reload_workflow_manager()
+                # 状态落盘后再清理已消费的备份文件；删除失败不影响回滚结果
+                for backup_file in consumed_backups:
+                    try:
+                        if backup_file.is_file():
+                            backup_file.unlink()
+                    except OSError:
+                        pass
                 return {"success": True, "rolled_back": rolled, "message": f"已回滚 {len(rolled)} 个模板"}
             except Exception as exc:  # noqa: BLE001
                 log.error("回滚工作流失败: %s", exc, exc_info=True)
+                # 回滚到一半出错：恢复被改动的文件和内存状态，避免文件与状态不一致
+                for target, old_bytes in reversed(file_snapshots):
+                    try:
+                        if old_bytes is None:
+                            if target.is_file():
+                                target.unlink()
+                        else:
+                            atomic_write_bytes(target, old_bytes)
+                    except Exception as restore_exc:  # noqa: BLE001
+                        log.error("恢复回滚前文件失败 %s: %s", target, restore_exc)
+                self._state = before_state
                 return {"success": False, "error": f"回滚失败: {exc}"}
 
     # ------------------------------------------------------------------

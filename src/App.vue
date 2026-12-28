@@ -46,7 +46,7 @@ function runWorkflowUpdateCheck(trigger: 'startup' | 'foreground') {
   const now = Date.now()
   if (now - lastWorkflowUpdateTriggerAt < 15000) return
   lastWorkflowUpdateTriggerAt = now
-  void checkWorkflowUpdates({ trigger, apply: undefined, force: false })
+  void checkWorkflowUpdates({ trigger, force: false })
     .then((result) => {
       if (result?.skipped) return
       const updated = result?.updated?.length || 0

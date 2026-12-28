@@ -95,9 +95,11 @@ export async function getWorkflowUpdateStatus(): Promise<any> {
 }
 
 export async function checkWorkflowUpdates(payload: { trigger?: string; apply?: boolean; force?: boolean } = {}): Promise<any> {
+  // 不在这里硬塞 apply:true：自动检查按后端偏好决定是否应用，
+  // 需要立即应用时由调用方显式传 apply: true
   const res = await apiRequest('/workflows/updates/check', {
     method: 'POST',
-    body: { trigger: 'manual', apply: true, force: true, ...payload },
+    body: payload,
   })
   return res.data
 }

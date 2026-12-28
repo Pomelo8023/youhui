@@ -372,3 +372,186 @@ def test_foreground_cooldown_and_backoff(tmp_path):
     routes["__now__"] = 1_800_000_200.0
     backed_off = updater.check(trigger="foreground", apply=True)
     assert backed_off.get("skipped") is True and backed_off.get("reason") == "backoff"
+
+def test_manifest_etag_cache_survives_mirror_winner(tmp_path):
+    raw = _raw_bytes()
+    manifest = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", raw)])
+    primary = "https://primary.test/workflows/manifest.json"
+    mirror = "https://mirror.test/workflows/manifest.json"
+
+    def primary_route(headers):
+        raise FetchError("primary unavailable")
+
+    def mirror_route(headers):
+        if headers.get("If-None-Match") == '"v1"':
+            return HttpResponse(status=304, headers={"etag": '"v1"'}, url=mirror)
+        return HttpResponse(status=200, body=manifest, headers={"etag": '"v1"'}, url=mirror)
+
+    comfy_base = tmp_path / "comfyui"
+    models_dir = comfy_base / "ComfyUI" / "models" / "checkpoints"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    (models_dir / "model.safetensors").write_bytes(b"fake-weight")
+    routes = {primary: primary_route, mirror: mirror_route, BASE + "workflows/demo.json": raw}
+    updater = WorkflowUpdater(
+        templates_dir=str(tmp_path / "templates"),
+        state_dir=str(tmp_path / "state"),
+        manifest_url=primary,
+        manifest_mirrors=[mirror],
+        template_bases=[BASE],
+        comfyui_url="",
+        comfyui_base_dir=str(comfy_base),
+        app_version="2.2.0",
+        http=FakeHttp(routes),
+    )
+    first = updater.check(trigger="manual", apply=True, force=True)
+    assert first["success"] is True and first["updated"]
+    assert updater._state["manifest_url"] == mirror
+
+    second = updater.check(trigger="manual", apply=True, force=True)
+    assert second["success"] is True
+    assert second["manifest"]["unchanged_304"] is True
+    mirror_calls = [h for u, h in updater.http.calls if u == mirror]
+    assert any(h.get("If-None-Match") == '"v1"' for h in mirror_calls)
+
+
+def test_auto_apply_disabled_lists_available_then_manual_apply(tmp_path):
+    raw = _raw_bytes()
+    manifest = _manifest([_entry("community/tester/custom/t2i/demo", "workflows/demo.json", raw)])
+    updater = _make_updater(tmp_path, {MANIFEST_URL: manifest, BASE + "workflows/demo.json": raw})
+    updater.set_preferences(auto_apply=False)
+
+    first = updater.check(trigger="manual", force=True)
+    assert first["success"] is True
+    assert first["updated"] == []
+    assert first["available"] and first["available"][0]["id"] == "community/tester/custom/t2i/demo"
+    assert first["available"][0]["category_label"] == "文生图"
+    target = tmp_path / "templates/community/tester/custom/t2i/demo.json"
+    assert not target.exists()
+    status = updater.status()
+    assert len(status["last_result"]["available"]) == 1
+
+    second = updater.check(trigger="manual", apply=True, force=True)
+    assert second["updated"] and target.is_file()
+    assert second["available"] == []
+
+
+def test_single_rollback_preserves_rest_of_batch(tmp_path):
+    id1 = "community/tester/custom/t2i/demo1"
+    id2 = "community/tester/custom/t2i/demo2"
+    p1, p2 = "workflows/demo1.json", "workflows/demo2.json"
+    raw1, raw2 = _raw_bytes(prompt="a1"), _raw_bytes(prompt="b1")
+    manifest1 = _manifest([_entry(id1, p1, raw1), _entry(id2, p2, raw2)])
+    routes = {MANIFEST_URL: manifest1, BASE + p1: raw1, BASE + p2: raw2}
+    updater = _make_updater(tmp_path, routes)
+    assert len(updater.check(trigger="manual", apply=True, force=True)["updated"]) == 2
+    t1 = tmp_path / "templates" / (id1 + ".json")
+    t2 = tmp_path / "templates" / (id2 + ".json")
+    old1, old2 = t1.read_bytes(), t2.read_bytes()
+
+    new1, new2 = _raw_bytes(prompt="a2"), _raw_bytes(prompt="b2")
+    routes[MANIFEST_URL] = _manifest([
+        _entry(id1, p1, new1, "1.0.1"),
+        _entry(id2, p2, new2, "1.0.1"),
+    ])
+    routes[BASE + p1] = new1
+    routes[BASE + p2] = new2
+    assert len(updater.check(trigger="manual", apply=True, force=True)["updated"]) == 2
+    assert t1.read_bytes() != old1 and t2.read_bytes() != old2
+
+    rb = updater.rollback(id1)
+    assert rb.get("success") is True
+    assert t1.read_bytes() == old1
+    assert t2.read_bytes() != old2
+    status = updater.status()
+    assert [item["id"] for item in status["recent_updates"]] == [id2]
+    assert [item["id"] for item in updater._state["last_transaction"]["entries"]] == [id2]
+
+    rb_all = updater.rollback()
+    assert rb_all.get("success") is True
+    assert t2.read_bytes() == old2
+    assert updater.status()["recent_updates"] == []
+    assert updater._state["last_transaction"] is None
+
+
+def test_full_rollback_prevalidates_all_backups(tmp_path):
+    id1 = "community/tester/custom/t2i/demo1"
+    id2 = "community/tester/custom/t2i/demo2"
+    p1, p2 = "workflows/demo1.json", "workflows/demo2.json"
+    raw1, raw2 = _raw_bytes(prompt="a1"), _raw_bytes(prompt="b1")
+    routes = {
+        MANIFEST_URL: _manifest([_entry(id1, p1, raw1), _entry(id2, p2, raw2)]),
+        BASE + p1: raw1,
+        BASE + p2: raw2,
+    }
+    updater = _make_updater(tmp_path, routes)
+    assert len(updater.check(trigger="manual", apply=True, force=True)["updated"]) == 2
+    t1 = tmp_path / "templates" / (id1 + ".json")
+    t2 = tmp_path / "templates" / (id2 + ".json")
+
+    new1, new2 = _raw_bytes(prompt="a2"), _raw_bytes(prompt="b2")
+    routes[MANIFEST_URL] = _manifest([
+        _entry(id1, p1, new1, "1.0.1"),
+        _entry(id2, p2, new2, "1.0.1"),
+    ])
+    routes[BASE + p1] = new1
+    routes[BASE + p2] = new2
+    assert len(updater.check(trigger="manual", apply=True, force=True)["updated"]) == 2
+    v2_1, v2_2 = t1.read_bytes(), t2.read_bytes()
+
+    # 删掉第二个模板的备份文件，整批回滚必须在动手前就拒绝，不能只回滚一半
+    backup_rel = updater._state["backups"][id2][0]["path"]
+    updater._resolve_state_path(backup_rel).unlink()
+    rb = updater.rollback()
+    assert rb.get("success") is False
+    assert t1.read_bytes() == v2_1
+    assert t2.read_bytes() == v2_2
+    assert len(updater._state["last_transaction"]["entries"]) == 2
+    assert updater._state["templates"][id1]["version"] == "1.0.1"
+    assert updater._state["templates"][id2]["version"] == "1.0.1"
+
+
+def test_rollback_write_failure_restores_files_and_state(tmp_path, monkeypatch):
+    import workflow_engine.updater.core as core_mod
+
+    id1 = "community/tester/custom/t2i/demo1"
+    id2 = "community/tester/custom/t2i/demo2"
+    p1, p2 = "workflows/demo1.json", "workflows/demo2.json"
+    raw1, raw2 = _raw_bytes(prompt="a1"), _raw_bytes(prompt="b1")
+    routes = {
+        MANIFEST_URL: _manifest([_entry(id1, p1, raw1), _entry(id2, p2, raw2)]),
+        BASE + p1: raw1,
+        BASE + p2: raw2,
+    }
+    updater = _make_updater(tmp_path, routes)
+    assert len(updater.check(trigger="manual", apply=True, force=True)["updated"]) == 2
+    t1 = tmp_path / "templates" / (id1 + ".json")
+    t2 = tmp_path / "templates" / (id2 + ".json")
+
+    new1, new2 = _raw_bytes(prompt="a2"), _raw_bytes(prompt="b2")
+    routes[MANIFEST_URL] = _manifest([
+        _entry(id1, p1, new1, "1.0.1"),
+        _entry(id2, p2, new2, "1.0.1"),
+    ])
+    routes[BASE + p1] = new1
+    routes[BASE + p2] = new2
+    assert len(updater.check(trigger="manual", apply=True, force=True)["updated"]) == 2
+    v2_1, v2_2 = t1.read_bytes(), t2.read_bytes()
+
+    real_write = core_mod.atomic_write_bytes
+    failed_once = {"done": False}
+
+    def flaky_write(path, data):
+        if str(path).endswith("demo1.json") and not failed_once["done"]:
+            failed_once["done"] = True
+            raise OSError("simulated disk full")
+        return real_write(path, data)
+
+    monkeypatch.setattr(core_mod, "atomic_write_bytes", flaky_write)
+    rb = updater.rollback()
+    assert rb.get("success") is False
+    # demo2 已经先恢复成功，失败后必须把 demo2 也还原回更新后的版本，状态保持不变
+    assert t1.read_bytes() == v2_1
+    assert t2.read_bytes() == v2_2
+    assert updater._state["templates"][id1]["version"] == "1.0.1"
+    assert updater._state["templates"][id2]["version"] == "1.0.1"
+    assert len(updater._state["last_transaction"]["entries"]) == 2

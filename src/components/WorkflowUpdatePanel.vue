@@ -5,7 +5,7 @@
         <span v-html="getIconSvg('download', 18, '#8AAE3C')"></span>
         <span>工作流仓库更新</span>
       </div>
-      <button class="wup-btn primary" :disabled="checking" @click="manualCheck">
+      <button class="wup-btn primary" :disabled="checking || applying" @click="manualCheck">
         <span v-if="checking" v-html="getIconSvg('refresh', 13)"></span>
         <span v-else v-html="getIconSvg('refresh', 13)"></span>
         <span>{{ checking ? '检查中…' : '检查更新' }}</span>
@@ -13,7 +13,7 @@
     </div>
 
     <p class="wup-desc">
-      只自动更新官方内置和官方收录模板，不碰你导入或改过的模板；缺模型/节点或版本不兼容时保留旧版并挂起。
+      只自动更新官方内置和官方收录模板，不碰你导入或改过的模板；缺模型/节点或版本不兼容时保留旧版并挂起。关闭“自动应用”后，检查到的更新会先列在“可用更新”里，由你手动点击应用。
     </p>
 
     <div class="wup-card">
@@ -50,8 +50,27 @@
       </label>
     </div>
 
+    <div class="wup-section" v-if="availableUpdates.length">
+      <div class="wup-section-title">
+        可用更新（{{ availableUpdates.length }}）
+        <button class="wup-link" :disabled="applying || checking" @click="applyUpdates">{{ applying ? '更新中…' : '立即更新' }}</button>
+      </div>
+      <div v-for="item in availableUpdates" :key="item.id" class="wup-item available">
+        <div class="wup-item-main">
+          <strong>{{ item.name || item.id }}</strong>
+          <span class="wup-version">{{ item.current_version ? `v${item.current_version} → v${item.version}` : `v${item.version}` }}</span>
+          <span class="wup-badge">{{ item.category_label || item.category || '未分类' }}</span>
+          <span class="wup-badge author" v-if="item.author">{{ item.author }}</span>
+        </div>
+        <div class="wup-item-detail" v-if="item.changelog">{{ item.changelog }}</div>
+      </div>
+    </div>
+
     <div class="wup-section" v-if="pending.length">
-      <div class="wup-section-title">待启用（{{ pending.length }}）</div>
+      <div class="wup-section-title">
+        待启用（{{ pending.length }}）
+        <button class="wup-link" :disabled="applying || checking" @click="applyUpdates">{{ applying ? '检查中…' : '重新检查依赖' }}</button>
+      </div>
       <div v-for="item in pending" :key="item.id" class="wup-item pending">
         <div class="wup-item-main">
           <strong>{{ item.name || item.id }}</strong>
@@ -95,7 +114,7 @@
       </div>
     </div>
 
-    <div class="wup-empty" v-if="!pending.length && !recentUpdates.length && !rollbackAvailable.length">
+    <div class="wup-empty" v-if="!availableUpdates.length && !pending.length && !recentUpdates.length && !rollbackAvailable.length">
       暂无更新记录，点击「检查更新」从仓库拉取最新模板清单。
     </div>
   </div>
@@ -116,9 +135,11 @@ const emit = defineEmits<{ (e: 'updated'): void }>()
 
 const status = ref<any>(null)
 const checking = ref(false)
+const applying = ref(false)
 const busy = ref(false)
 const savingPrefs = ref(false)
 
+const availableUpdates = computed(() => status.value?.last_result?.available || [])
 const pending = computed(() => status.value?.pending || [])
 const recentUpdates = computed(() => status.value?.recent_updates || [])
 const rollbackAvailable = computed(() => status.value?.rollback_available || [])
@@ -142,27 +163,55 @@ async function loadStatus() {
   }
 }
 
+function showUpdateResult(result: any) {
+  if (result?.success === false) {
+    toast.error('检查更新失败', result.error || result.message || '')
+    return
+  }
+  const updated = result?.updated?.length || 0
+  const availableCount = result?.available?.length || 0
+  const pendingCount = result?.pending?.length || 0
+  const failed = result?.failed?.length || 0
+  if (updated > 0) {
+    toast.success(`已更新 ${updated} 个工作流模板`)
+    emit('updated')
+  } else if (availableCount > 0) {
+    toast.info(`发现 ${availableCount} 个可用更新，点击「立即更新」应用`)
+  } else if (pendingCount > 0) {
+    toast.info(`有 ${pendingCount} 个更新待满足依赖后启用`)
+  } else if (failed > 0) {
+    toast.warning(`检查完成，${failed} 个模板未通过校验`)
+  } else {
+    toast.info(result?.message || '工作流已是最新')
+  }
+}
+
 async function manualCheck() {
-  if (checking.value) return
+  if (checking.value || applying.value) return
   checking.value = true
   try {
-    const result = await checkWorkflowUpdates({ trigger: 'manual', apply: true, force: true })
-    if (result?.success === false) {
-      toast.error('检查更新失败', result.error || result.message || '')
-    } else {
-      const updated = result?.updated?.length || 0
-      const pendingCount = result?.pending?.length || 0
-      const failed = result?.failed?.length || 0
-      if (updated > 0) toast.success(`已自动更新 ${updated} 个工作流模板`)
-      else if (pendingCount > 0) toast.info(`有 ${pendingCount} 个更新待满足依赖后启用`)
-      else if (failed > 0) toast.warning(`检查完成，${failed} 个模板未通过校验`)
-      else toast.info(result?.message || '工作流已是最新')
-      if (updated > 0) emit('updated')
-    }
+    // 不显式传 apply：由后端按“通过校验后自动应用”偏好决定，
+    // 关闭自动应用时只列出可用更新，不会偷偷替换
+    const result = await checkWorkflowUpdates({ trigger: 'manual', force: true })
+    showUpdateResult(result)
   } catch (e: any) {
     toast.error('检查更新失败', e?.message || '')
   } finally {
     checking.value = false
+    await loadStatus()
+  }
+}
+
+async function applyUpdates() {
+  if (applying.value || checking.value) return
+  applying.value = true
+  try {
+    const result = await checkWorkflowUpdates({ trigger: 'manual', apply: true, force: true })
+    showUpdateResult(result)
+  } catch (e: any) {
+    toast.error('应用更新失败', e?.message || '')
+  } finally {
+    applying.value = false
     await loadStatus()
   }
 }
@@ -250,6 +299,7 @@ onUnmounted(() => {
 .wup-section { margin-top: 12px; }
 .wup-section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: #5A6547; }
 .wup-item { padding: 8px 10px; border-radius: 8px; background: #FAFBF8; border: 1px solid #EDF1E6; margin-bottom: 6px; }
+.wup-item.available { border-color: #CFE0B0; background: #F8FBF3; }
 .wup-item.pending { border-color: #F0DDB7; background: #FFF9EE; }
 .wup-item-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #2C3323; }
 .wup-item-detail { margin-top: 4px; font-size: 11px; color: #9A7A3A; line-height: 1.5; }
