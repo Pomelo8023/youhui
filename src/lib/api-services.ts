@@ -120,6 +120,32 @@ export async function updateWorkflowUpdatePreferences(prefs: { auto_check?: bool
   return res.data
 }
 
+export async function addWorkflowSubscription(url: string, name?: string): Promise<any> {
+  const res = await apiRequest('/workflows/updates/subscriptions', {
+    method: 'POST',
+    body: name ? { url, name } : { url },
+  })
+  return res.data
+}
+
+export async function updateWorkflowSubscription(
+  subscriptionId: string,
+  payload: { enabled?: boolean; name?: string },
+): Promise<any> {
+  const res = await apiRequest(`/workflows/updates/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+    method: 'PUT',
+    body: payload,
+  })
+  return res.data
+}
+
+export async function removeWorkflowSubscription(subscriptionId: string): Promise<any> {
+  const res = await apiRequest(`/workflows/updates/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+    method: 'DELETE',
+  })
+  return res.data
+}
+
 // 视频合成
 export async function composeVideo(videoPaths: string[], outputPath?: string): Promise<any> {
   const res = await apiRequest('/video-compose/compose', {

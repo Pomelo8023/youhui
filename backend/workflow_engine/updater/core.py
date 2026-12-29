@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from core.runtime_paths import app_root, writable_dir, workflow_templates_dir
 
@@ -137,6 +137,25 @@ def _short_hash(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
 
+def normalize_subscription_url(value: Any) -> str:
+    """校验并规范化用户填写的自定义订阅源链接（仅允许 http/https）。"""
+    url = str(value or "").strip()
+    if not url:
+        raise ValueError("请输入订阅链接")
+    if len(url) > 2048:
+        raise ValueError("订阅链接过长")
+    if any(ch.isspace() for ch in url):
+        raise ValueError("订阅链接不能包含空格或换行")
+    parsed = urlsplit(url)
+    if parsed.scheme.lower() not in ("http", "https"):
+        raise ValueError("订阅链接只支持 http:// 或 https://")
+    if not parsed.hostname:
+        raise ValueError("订阅链接缺少域名")
+    if parsed.username or parsed.password:
+        raise ValueError("订阅链接请勿包含账号或密码")
+    return url
+
+
 def _guess_template_version_from_file(path: Path) -> str:
     data = _read_json(path)
     if data and data.get("version"):
@@ -167,6 +186,7 @@ class WorkflowUpdater:
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.state_path = self.state_dir / "state.json"
         self.manifest_cache_path = self.state_dir / "manifest_cache.json"
+        self.subscription_cache_path = self.state_dir / "subscription_cache.json"
 
         env_url = os.environ.get("YOUHUI_WORKFLOW_MANIFEST_URL", "").strip()
         self.manifest_url = (manifest_url or env_url or DEFAULT_MANIFEST_URL).strip()
@@ -199,6 +219,7 @@ class WorkflowUpdater:
             "etag": None,
             "manifest_url": None,
             "manifest_generated_at": None,
+            "subscriptions": [],
             "templates": {},
             "pending": {},
             "backups": {},
@@ -220,6 +241,11 @@ class WorkflowUpdater:
                         state["preferences"] = merged
                     else:
                         state[key] = value
+                elif key == "subscriptions" and isinstance(value, list):
+                    state[key] = [
+                        dict(item) for item in value
+                        if isinstance(item, dict) and item.get("id") and item.get("url")
+                    ]
                 else:
                     state[key] = value
         return state
@@ -235,6 +261,16 @@ class WorkflowUpdater:
             atomic_write_json(self.manifest_cache_path, cache)
         except OSError as exc:
             log.warning("写入 manifest 缓存失败: %s", exc)
+
+    def _load_subscription_cache(self) -> Dict[str, Any]:
+        data = _read_json(self.subscription_cache_path)
+        return data if isinstance(data, dict) else {}
+
+    def _save_subscription_cache(self, cache: Dict[str, Any]) -> None:
+        try:
+            atomic_write_json(self.subscription_cache_path, cache)
+        except OSError as exc:
+            log.warning("写入自定义订阅缓存失败: %s", exc)
 
     # ------------------------------------------------------------------
     # 运行时配置解析
@@ -258,6 +294,26 @@ class WorkflowUpdater:
             app_version = str(getattr(cfg, "version", "") or "0.0.0") if cfg else "0.0.0"
         return str(comfy_url).rstrip("/"), (str(comfy_path).strip() or None), str(app_version)
 
+    def _manifest_source_bases(self, manifest: Dict[str, Any], manifest_url: Optional[str] = None) -> List[str]:
+        bases: List[str] = []
+        source = manifest.get("source") if isinstance(manifest.get("source"), dict) else {}
+        for key in ("raw_base", "mirrors"):
+            val = source.get(key)
+            if isinstance(val, str) and val.strip():
+                bases.append(val.strip())
+            elif isinstance(val, list):
+                bases.extend(str(x).strip() for x in val if isinstance(x, str) and x.strip())
+        if manifest_url:
+            # 订阅清单没有写 raw_base 时，默认按清单所在目录解析 repo_path
+            derived = manifest_url.split("?", 1)[0].split("#", 1)[0].rstrip("/").rsplit("/", 1)[0]
+            if derived:
+                bases.append(derived + "/")
+        deduped: List[str] = []
+        for base in bases:
+            if base and base not in deduped:
+                deduped.append(base)
+        return deduped
+
     def _template_urls(self, entry: Dict[str, Any], manifest: Dict[str, Any]) -> List[str]:
         urls: List[str] = []
         for u in entry.get("urls") or []:
@@ -266,16 +322,13 @@ class WorkflowUpdater:
         repo_path = str(entry.get("repo_path") or "").lstrip("/")
         encoded = quote(repo_path, safe="/")
         bases: List[str] = []
-        if self._explicit_template_bases is not None:
+        if entry.get("_subscription_id"):
+            # 自定义订阅源只允许从该源声明的地址下载，绝不回落官方仓库
+            bases.extend(str(x).strip() for x in (entry.get("_source_bases") or []) if isinstance(x, str) and x.strip())
+        elif self._explicit_template_bases is not None:
             bases.extend(self._explicit_template_bases)
         else:
-            source = manifest.get("source") if isinstance(manifest.get("source"), dict) else {}
-            for key in ("raw_base", "mirrors"):
-                val = source.get(key)
-                if isinstance(val, str) and val.strip():
-                    bases.append(val.strip())
-                elif isinstance(val, list):
-                    bases.extend(str(x).strip() for x in val if isinstance(x, str) and x.strip())
+            bases.extend(self._manifest_source_bases(manifest))
             bases.extend(DEFAULT_TEMPLATE_BASES)
         for base in bases:
             if not base:
@@ -338,9 +391,14 @@ class WorkflowUpdater:
             executor.shutdown(wait=False, cancel_futures=True)
         raise FetchError("所有下载地址均失败：" + "; ".join(errors[:4]))
 
-    def fetch_manifest(self) -> Tuple[Dict[str, Any], Optional[str], str, bool]:
-        """拉取最新 manifest；返回 (manifest, etag, source_url, from_cache_304)。"""
-        cache = self._load_manifest_cache() or {}
+    def _fetch_manifest_document(
+        self,
+        urls: List[str],
+        *,
+        cache: Dict[str, Any],
+        fallback_url: str,
+    ) -> Tuple[Dict[str, Any], Optional[str], str, bool]:
+        """拉取一份 manifest 文档；返回 (manifest, etag, source_url, from_cache_304)。"""
         cached_manifest = cache.get("manifest") if isinstance(cache.get("manifest"), dict) else None
         # ETag 不绑定某一个镜像：所有镜像都会收到 If-None-Match，
         # 不匹配的镜像自然返回 200，匹配的返回 304，避免 jsDelivr 抢先时缓存失效
@@ -353,7 +411,7 @@ class WorkflowUpdater:
             if resp.status == 304 and cached_manifest is not None:
                 merged = copy.deepcopy(cached_manifest)
                 merged["_cached"] = True
-                return ("cached", merged, cached_etag, cache.get("url") or self.manifest_url)
+                return ("cached", merged, cached_etag, cache.get("url") or fallback_url)
             if resp.status != 200:
                 return None
             if len(resp.body) > MAX_MANIFEST_BYTES:
@@ -367,10 +425,10 @@ class WorkflowUpdater:
             if not etag and cached_manifest is not None and cached_etag and manifest == cached_manifest:
                 # 有些镜像不带 ETag；内容没变时沿用旧 ETag，下一次仍有机会 304
                 etag = cached_etag
-            return ("fresh", manifest, etag, resp.url or self.manifest_url)
+            return ("fresh", manifest, etag, resp.url or fallback_url)
 
         result = self._race_get(
-            self._manifest_urls(),
+            urls,
             headers=headers,
             timeout=MANIFEST_RACE_TIMEOUT,
             max_bytes=MAX_MANIFEST_BYTES,
@@ -378,6 +436,32 @@ class WorkflowUpdater:
         )
         kind, manifest, etag, source_url = result
         unchanged = kind == "cached" or bool(manifest.pop("_cached", False))
+        return manifest, etag, source_url, unchanged
+
+    def fetch_manifest(self) -> Tuple[Dict[str, Any], Optional[str], str, bool]:
+        """拉取官方 manifest；返回 (manifest, etag, source_url, from_cache_304)。"""
+        return self._fetch_manifest_document(
+            self._manifest_urls(),
+            cache=self._load_manifest_cache() or {},
+            fallback_url=self.manifest_url,
+        )
+
+    def _fetch_subscription_manifest(self, subscription: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str], str, bool]:
+        cache = self._load_subscription_cache()
+        sub_id = str(subscription.get("id") or "")
+        entry_cache = cache.get(sub_id) if isinstance(cache.get(sub_id), dict) else {}
+        manifest, etag, source_url, unchanged = self._fetch_manifest_document(
+            [str(subscription.get("url") or "")],
+            cache=entry_cache,
+            fallback_url=str(subscription.get("url") or ""),
+        )
+        cache[sub_id] = {
+            "etag": etag,
+            "url": source_url,
+            "manifest": manifest,
+            "fetched_at": _utc_now_iso(self._now()),
+        }
+        self._save_subscription_cache(cache)
         return manifest, etag, source_url, unchanged
 
     def _download_entry(self, entry: Dict[str, Any], manifest: Dict[str, Any]) -> bytes:
@@ -458,6 +542,7 @@ class WorkflowUpdater:
             "category": str(template.get("category") or entry.get("category") or ""),
             "category_label": CATEGORY_LABELS.get(str(template.get("category") or entry.get("category") or ""), str(template.get("category") or "")),
             "model_id": str(template.get("model_id") or entry.get("model_id") or ""),
+            "subscription_id": str(entry.get("_subscription_id") or ""),
             "reason": reason,
             "missing_models": list(missing_models or []),
             "missing_nodes": list(missing_nodes or []),
@@ -503,6 +588,8 @@ class WorkflowUpdater:
             "model_id": str(template.get("model_id") or entry.get("model_id") or ""),
             "format": str(entry.get("format") or ""),
             "community": bool(template.get("community")),
+            "subscription_id": str(entry.get("_subscription_id") or ""),
+            "source_url": str(entry.get("source_url") or ""),
             "installed_at": _utc_now_iso(self._now()),
             "updated_from": old_version,
             "adopted": adopted,
@@ -886,6 +973,134 @@ class WorkflowUpdater:
                 return {"success": True, "skipped": True, "reason": "backoff_wait", "message": "未到重试时间"}
         return None
 
+    # ------------------------------------------------------------------
+    # 自定义订阅源
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _subscription_view(sub: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "id": str(sub.get("id") or ""),
+            "name": str(sub.get("name") or "自定义源"),
+            "url": str(sub.get("url") or ""),
+            "enabled": bool(sub.get("enabled", True)),
+            "added_at": sub.get("added_at"),
+            "last_check_at": sub.get("last_check_at"),
+            "last_success_at": sub.get("last_success_at"),
+            "last_error": sub.get("last_error"),
+            "template_count": int(sub.get("template_count") or 0),
+            "manifest_generated_at": sub.get("manifest_generated_at"),
+            "manifest_source_url": sub.get("manifest_source_url"),
+        }
+
+    def _find_subscription(self, subscription_id: str) -> Optional[Dict[str, Any]]:
+        for sub in self._state.get("subscriptions") or []:
+            if isinstance(sub, dict) and str(sub.get("id") or "") == str(subscription_id):
+                return sub
+        return None
+
+    def add_subscription(self, url: str, name: Optional[str] = None) -> Dict[str, Any]:
+        """添加自定义 manifest 订阅源；添加时立即预检一次，失败也保留以便后续重试。"""
+        normalized = normalize_subscription_url(url)
+        with self._lock:
+            subs = self._state.setdefault("subscriptions", [])
+            if any(isinstance(s, dict) and str(s.get("url") or "") == normalized for s in subs):
+                raise ValueError("该订阅源已存在")
+            now = self._now()
+            sub: Dict[str, Any] = {
+                "id": f"sub-{_short_hash(normalized)}",
+                "name": (name or "").strip(),
+                "url": normalized,
+                "enabled": True,
+                "added_at": _utc_now_iso(now),
+                "last_check_at": None,
+                "last_success_at": None,
+                "last_error": None,
+                "template_count": 0,
+                "manifest_generated_at": None,
+                "manifest_source_url": None,
+            }
+            subs.append(sub)
+            preview: Dict[str, Any] = {"success": False, "template_count": 0, "error": ""}
+            try:
+                manifest, _etag, source_url, _unchanged = self._fetch_subscription_manifest(sub)
+                source = manifest.get("source") if isinstance(manifest.get("source"), dict) else {}
+                repo = str(source.get("repo") or "").strip()
+                if not sub["name"]:
+                    sub["name"] = repo or (urlsplit(normalized).hostname or "自定义源")
+                sub["last_check_at"] = _utc_now_iso(now)
+                sub["last_success_at"] = _utc_now_iso(now)
+                sub["last_error"] = None
+                sub["template_count"] = len(manifest.get("templates") or [])
+                sub["manifest_generated_at"] = manifest.get("generated_at")
+                sub["manifest_source_url"] = source_url
+                preview = {"success": True, "template_count": sub["template_count"], "error": ""}
+            except Exception as exc:  # noqa: BLE001
+                if not sub["name"]:
+                    sub["name"] = urlsplit(normalized).hostname or "自定义源"
+                sub["last_check_at"] = _utc_now_iso(now)
+                sub["last_error"] = str(exc)
+                preview = {"success": False, "template_count": 0, "error": str(exc)}
+            self._save_state()
+            return {"subscription": self._subscription_view(sub), "preview": preview}
+
+    def update_subscription(
+        self,
+        subscription_id: str,
+        *,
+        enabled: Optional[bool] = None,
+        name: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            sub = self._find_subscription(subscription_id)
+            if sub is None:
+                return None
+            if enabled is not None:
+                sub["enabled"] = bool(enabled)
+            if name is not None:
+                trimmed = str(name).strip()
+                sub["name"] = trimmed or (urlsplit(str(sub.get("url") or "")).hostname or "自定义源")
+            self._save_state()
+            return self._subscription_view(sub)
+
+    def remove_subscription(self, subscription_id: str) -> bool:
+        with self._lock:
+            subs = self._state.get("subscriptions") or []
+            kept = [s for s in subs if not (isinstance(s, dict) and str(s.get("id") or "") == str(subscription_id))]
+            if len(kept) == len(subs):
+                return False
+            self._state["subscriptions"] = kept
+            cache = self._load_subscription_cache()
+            if subscription_id in cache:
+                cache.pop(subscription_id, None)
+                self._save_subscription_cache(cache)
+            # 清理该订阅源留下的待启用暂存项，已安装的模板保持不动
+            for tid, info in list((self._state.get("pending") or {}).items()):
+                if isinstance(info, dict) and str(info.get("subscription_id") or "") == str(subscription_id):
+                    self._clear_pending(tid)
+            self._save_state()
+            return True
+
+    def _decorate_subscription_entries(
+        self,
+        manifest: Dict[str, Any],
+        subscription: Dict[str, Any],
+        manifest_url: str,
+    ) -> List[Dict[str, Any]]:
+        source_bases = self._manifest_source_bases(manifest, manifest_url)
+        decorated: List[Dict[str, Any]] = []
+        for raw in manifest.get("templates") or []:
+            if not isinstance(raw, dict):
+                continue
+            entry = copy.deepcopy(raw)
+            entry["_subscription_id"] = str(subscription.get("id") or "")
+            entry["_subscription_url"] = str(subscription.get("url") or "")
+            entry["_source_manifest_url"] = manifest_url
+            entry["_source_bases"] = list(source_bases)
+            if not entry.get("min_app_version"):
+                entry["min_app_version"] = str(manifest.get("app_min_version") or "0.0.0")
+            decorated.append(entry)
+        return decorated
+
     def check(self, trigger: str = "manual", *, apply: Optional[bool] = None, force: bool = False) -> Dict[str, Any]:
         with self._lock:
             now = self._now()
@@ -900,57 +1115,118 @@ class WorkflowUpdater:
             state["last_check_at"] = _utc_now_iso(now)
             state["last_check_trigger"] = trigger
 
+            source_errors: List[Dict[str, str]] = []
+            combined_entries: List[Dict[str, Any]] = []
+            seen_ids: set = set()
+            early_failed: List[Dict[str, str]] = []
+            official_manifest: Optional[Dict[str, Any]] = None
+            official_manifest_url: Optional[str] = None
+            official_unchanged = False
+            official_loaded = False
+            subscription_loaded = False
+
             try:
                 manifest, etag, manifest_url, unchanged = self.fetch_manifest()
+                official_manifest = manifest
+                official_manifest_url = manifest_url
+                official_unchanged = unchanged
+                official_loaded = True
+                state["etag"] = etag
+                state["manifest_url"] = manifest_url
+                state["manifest_generated_at"] = manifest.get("generated_at")
+                self._save_manifest_cache({
+                    "etag": etag,
+                    "url": manifest_url,
+                    "manifest": manifest,
+                    "fetched_at": _utc_now_iso(now),
+                })
+                for entry in manifest.get("templates") or []:
+                    if isinstance(entry, dict):
+                        tid = str(entry.get("id") or "")
+                        if tid in seen_ids:
+                            early_failed.append({"id": tid, "error": "manifest 中 ID 重复"})
+                            continue
+                        seen_ids.add(tid)
+                        combined_entries.append(entry)
             except Exception as exc:  # noqa: BLE001
+                source_errors.append({"source": "官方仓库", "error": str(exc)})
+
+            # 追加所有启用的自定义订阅源；单个源失败不影响其他源
+            for sub in state.get("subscriptions") or []:
+                if not isinstance(sub, dict) or not sub.get("enabled", True):
+                    continue
+                if not str(sub.get("url") or "").startswith(("http://", "https://")):
+                    sub["last_error"] = "订阅链接无效"
+                    source_errors.append({"source": str(sub.get("name") or "自定义源"), "error": "订阅链接无效"})
+                    continue
+                sub["last_check_at"] = _utc_now_iso(now)
+                try:
+                    sub_manifest, _sub_etag, sub_url, _sub_unchanged = self._fetch_subscription_manifest(sub)
+                    subscription_loaded = True
+                    sub["last_success_at"] = _utc_now_iso(now)
+                    sub["last_error"] = None
+                    sub["template_count"] = len(sub_manifest.get("templates") or [])
+                    sub["manifest_generated_at"] = sub_manifest.get("generated_at")
+                    sub["manifest_source_url"] = sub_url
+                    for entry in self._decorate_subscription_entries(sub_manifest, sub, sub_url):
+                        tid = str(entry.get("id") or "")
+                        if tid in seen_ids:
+                            early_failed.append({
+                                "id": tid,
+                                "error": f"与已有模板 ID 冲突，已跳过（{sub.get('name') or sub.get('url')}）",
+                            })
+                            continue
+                        seen_ids.add(tid)
+                        combined_entries.append(entry)
+                except Exception as exc:  # noqa: BLE001
+                    sub["last_error"] = str(exc)
+                    source_errors.append({"source": str(sub.get("name") or sub.get("url") or "自定义源"), "error": str(exc)})
+
+            loaded_any = official_loaded or subscription_loaded
+            if not loaded_any:
+                # 所有源都失败：进入与原来一致的失败退避
+                error_text = "；".join(f"{item['source']}: {item['error']}" for item in source_errors) or "没有可用的更新源"
                 fail_count = int(state.get("fail_count") or 0) + 1
                 delay = min(RETRY_BASE_SECONDS * (2 ** (fail_count - 1)), RETRY_MAX_SECONDS)
                 result = {
                     "success": False,
                     "trigger": trigger,
-                    "error": str(exc),
+                    "error": error_text,
+                    "source_errors": source_errors,
                     "fail_count": fail_count,
                     "retry_in_seconds": delay,
                     "next_retry_at": _utc_now_iso(now + delay),
                     "checked_at": _utc_now_iso(now),
                 }
-                state["last_error"] = str(exc)
+                state["last_error"] = error_text
                 state["fail_count"] = fail_count
                 state["next_retry_at"] = result["next_retry_at"]
                 state["last_result"] = result
                 self._save_state()
                 return result
 
-            # 清单拉取成功
-            state["etag"] = etag
-            state["manifest_url"] = manifest_url
-            state["manifest_generated_at"] = manifest.get("generated_at")
+            # 至少有一个源拉取成功
             state["last_error"] = None
             state["fail_count"] = 0
             state["next_retry_at"] = None
             state["last_success_at"] = _utc_now_iso(now)
-            self._save_manifest_cache({
-                "etag": etag,
-                "url": manifest_url,
-                "manifest": manifest,
-                "fetched_at": _utc_now_iso(now),
-            })
 
             result: Dict[str, Any] = {
                 "success": True,
                 "trigger": trigger,
                 "checked_at": _utc_now_iso(now),
                 "manifest": {
-                    "generated_at": manifest.get("generated_at"),
-                    "source_url": manifest_url,
-                    "unchanged_304": unchanged,
-                    "entry_count": len(manifest.get("templates") or []),
+                    "generated_at": official_manifest.get("generated_at") if official_manifest else None,
+                    "source_url": official_manifest_url,
+                    "unchanged_304": bool(official_unchanged),
+                    "entry_count": len(combined_entries),
                 },
+                "source_errors": source_errors,
                 "updated": [],
                 "pending": [],
                 "available": [],
                 "skipped": [],
-                "failed": [],
+                "failed": list(early_failed),
                 "up_to_date": 0,
                 "started_at": _utc_now_iso(now),
             }
@@ -967,16 +1243,16 @@ class WorkflowUpdater:
                     deps_loaded = True
                 return deps_cache
 
-            for entry in manifest.get("templates") or []:
+            for entry in combined_entries:
                 if not isinstance(entry, dict):
                     continue
-                errs = validate_entry_basic(entry, manifest=manifest)
+                errs = validate_entry_basic(entry, manifest=official_manifest or {})
                 tid = str(entry.get("id") or "")
                 if errs:
                     result["failed"].append({"id": tid, "error": "; ".join(errs)})
                     continue
                 try:
-                    outcome = self._process_entry(entry, manifest, apply=apply, deps_ctx=_deps_ctx)
+                    outcome = self._process_entry(entry, official_manifest or {}, apply=apply, deps_ctx=_deps_ctx)
                 except Exception as exc:  # noqa: BLE001
                     log.error("处理工作流更新条目 %s 失败: %s", tid, exc, exc_info=True)
                     result["failed"].append({"id": tid, "error": str(exc)})
@@ -1274,6 +1550,11 @@ class WorkflowUpdater:
                     "manifest_url": self.manifest_url,
                     "mirrors": self._manifest_urls()[1:],
                 },
+                "subscriptions": [
+                    self._subscription_view(sub)
+                    for sub in (state.get("subscriptions") or [])
+                    if isinstance(sub, dict)
+                ],
                 "preferences": dict(state.get("preferences") or {"auto_check": True, "auto_apply": True}),
                 "last_check_at": state.get("last_check_at"),
                 "last_check_trigger": state.get("last_check_trigger"),

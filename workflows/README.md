@@ -22,3 +22,13 @@ python backend/tools/build_workflow_manifest.py --check
 ```
 
 提交并推送到 `main` 分支后，客户端即可通过 GitHub raw / jsDelivr 多镜像竞速拉取新清单。
+
+## 自定义订阅源
+
+设置页「工作流仓库更新 → 自定义订阅源」支持填入任意 http/https 的 `manifest.json` 直链，格式与仓库根 `workflows/manifest.json` 一致：
+
+- 顶层需包含 `schema_version: 1` 和 `templates` 数组，可选 `generated_at`、`app_min_version`。
+- 每条模板需包含 `id`、`name`、`version`、`format`、`repo_path`、`sha256`、`size` 等字段。
+- 下载地址按条目顺序解析：`urls` 直链 → 清单 `source.raw_base` / `source.mirrors` → 清单所在目录（按 `repo_path` 相对解析）。
+- 自定义源只从自身声明的地址下载，不会回落到官方仓库；订阅源支持启用/停用、移除、独立 ETag 缓存与单源失败隔离。
+- 移除订阅源或停用后，已安装的模板会保留，但不再跟随该源自动更新。

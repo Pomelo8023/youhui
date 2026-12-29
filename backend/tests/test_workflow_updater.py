@@ -555,3 +555,152 @@ def test_rollback_write_failure_restores_files_and_state(tmp_path, monkeypatch):
     assert updater._state["templates"][id1]["version"] == "1.0.1"
     assert updater._state["templates"][id2]["version"] == "1.0.1"
     assert len(updater._state["last_transaction"]["entries"]) == 2
+
+
+SUB_URL = "https://custom.test/sub/workflows/manifest.json"
+SUB_BASE = "https://custom.test/sub/workflows/"
+
+
+def _custom_manifest(entries: list, *, source: dict | None = None, app_min_version: str = "1.0.0") -> bytes:
+    payload = {
+        "schema_version": 1,
+        "generated_at": "2026-12-29T01:00:00Z",
+        "app_min_version": app_min_version,
+        "templates": entries,
+    }
+    if source is not None:
+        payload["source"] = source
+    return json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+
+def test_custom_subscription_works_when_official_source_fails(tmp_path):
+    raw = _raw_bytes(prompt="custom")
+    manifest = _custom_manifest([
+        _entry("custom/tester/t2i/demo", "demo.json", raw, name="订阅文生图"),
+    ])
+    # 官方源不可用，自定义源仍应独立完成预检、下载并安装
+    routes = {SUB_URL: manifest, SUB_BASE + "demo.json": raw}
+    updater = _make_updater(tmp_path, routes)
+
+    added = updater.add_subscription(SUB_URL)
+    assert added["preview"]["success"] is True
+    assert added["preview"]["template_count"] == 1
+    sub = added["subscription"]
+    assert sub["enabled"] is True
+    assert sub["name"] == "custom.test"
+
+    result = updater.check(trigger="manual", apply=True, force=True)
+    assert result["success"] is True
+    assert result["updated"] and result["updated"][0]["action"] == "install"
+    assert any(e["source"] == "官方仓库" for e in result["source_errors"])
+    target = tmp_path / "templates/custom/tester/t2i/demo.json"
+    assert target.is_file()
+    assert not any(u == BASE + "demo.json" for u, _ in updater.http.calls), "自定义源不应回落到官方模板地址"
+    status = updater.status()
+    assert status["subscriptions"][0]["template_count"] == 1
+    assert status["subscriptions"][0]["last_error"] is None
+    assert updater._state["templates"]["custom/tester/t2i/demo"]["subscription_id"] == sub["id"]
+
+
+def test_custom_subscription_uses_declared_base_disable_and_remove_keeps_installed(tmp_path):
+    raw = _raw_bytes(prompt="from-cdn")
+    base = "https://cdn.custom.test/files/"
+    manifest = _custom_manifest(
+        [_entry("custom/tester/t2i/demo", "pack/demo.json", raw, name="CDN 文生图")],
+        source={"repo": "custom-author/pack", "raw_base": base},
+    )
+    official = _manifest([])
+    routes = {MANIFEST_URL: official, SUB_URL: manifest, base + "pack/demo.json": raw}
+    updater = _make_updater(tmp_path, routes)
+
+    added = updater.add_subscription(SUB_URL, name="我的订阅")
+    assert added["subscription"]["name"] == "我的订阅"
+    with pytest.raises(ValueError):
+        updater.add_subscription(SUB_URL)
+    with pytest.raises(ValueError):
+        updater.add_subscription("file:///tmp/manifest.json")
+    with pytest.raises(ValueError):
+        updater.add_subscription("https://user:pass@example.test/manifest.json")
+
+    sub_id = added["subscription"]["id"]
+    updated = updater.update_subscription(sub_id, enabled=False)
+    assert updated and updated["enabled"] is False
+    first = updater.check(trigger="manual", apply=True, force=True)
+    assert first["success"] is True and first["updated"] == []
+    target = tmp_path / "templates/custom/tester/t2i/demo.json"
+    assert not target.exists()
+
+    updater.update_subscription(sub_id, enabled=True)
+    second = updater.check(trigger="manual", apply=True, force=True)
+    assert second["success"] is True and second["updated"]
+    assert target.is_file()
+
+    assert updater.remove_subscription(sub_id) is True
+    assert updater.status()["subscriptions"] == []
+    assert target.is_file(), "移除订阅源不应删除已安装模板"
+
+
+def test_custom_subscription_error_is_saved_then_recovers(tmp_path):
+    official = _manifest([])
+    raw = _raw_bytes(prompt="recovered")
+    manifest = _custom_manifest([_entry("custom/tester/t2i/demo", "demo.json", raw)])
+    routes = {MANIFEST_URL: official, SUB_URL: b"not-json", SUB_BASE + "demo.json": raw}
+    updater = _make_updater(tmp_path, routes)
+
+    added = updater.add_subscription(SUB_URL)
+    assert added["preview"]["success"] is False
+    assert added["subscription"]["last_error"]
+    sub_id = added["subscription"]["id"]
+    # 拉取失败也保留订阅，后续修复链接内容后自动恢复
+    routes[SUB_URL] = manifest
+    result = updater.check(trigger="manual", apply=True, force=True)
+    assert result["success"] is True
+    assert result["updated"]
+    sub = updater.status()["subscriptions"][0]
+    assert sub["last_error"] is None
+    assert sub["template_count"] == 1
+
+
+def test_custom_subscription_etag_cache(tmp_path):
+    raw = _raw_bytes(prompt="cached")
+    sub_entry = _entry("custom/tester/t2i/demo", "demo.json", raw)
+    sub_manifest = _custom_manifest([sub_entry])
+    official = _manifest([])
+    seen_304 = {"value": False}
+
+    def sub_route(headers):
+        if headers.get("If-None-Match") == '"v1"':
+            seen_304["value"] = True
+            return HttpResponse(status=304, headers={"etag": '"v1"'}, url=SUB_URL)
+        return HttpResponse(status=200, body=sub_manifest, headers={"etag": '"v1"'}, url=SUB_URL)
+
+    routes = {MANIFEST_URL: official, SUB_URL: sub_route, SUB_BASE + "demo.json": raw}
+    updater = _make_updater(tmp_path, routes)
+    added = updater.add_subscription(SUB_URL)
+    assert added["preview"]["success"] is True
+
+    result = updater.check(trigger="manual", apply=True, force=True)
+    assert result["success"] is True
+    assert seen_304["value"] is True
+    assert result["updated"] and result["updated"][0]["id"] == "custom/tester/t2i/demo"
+
+
+def test_custom_subscription_id_collision_does_not_override_official(tmp_path):
+    tid = "custom/tester/t2i/demo"
+    official_raw = _raw_bytes(prompt="official")
+    custom_raw = _raw_bytes(prompt="custom")
+    routes = {
+        MANIFEST_URL: _manifest([_entry(tid, "demo.json", official_raw)]),
+        BASE + "demo.json": official_raw,
+        SUB_URL: _custom_manifest([_entry(tid, "demo.json", custom_raw)]),
+        SUB_BASE + "demo.json": custom_raw,
+    }
+    updater = _make_updater(tmp_path, routes)
+    updater.add_subscription(SUB_URL)
+
+    result = updater.check(trigger="manual", apply=True, force=True)
+    assert result["success"] is True
+    assert any("ID 冲突" in str(item.get("error") or "") for item in result["failed"])
+    target = tmp_path / "templates" / (tid + ".json")
+    data = json.loads(target.read_text(encoding="utf-8"))
+    assert data["workflow"]["2"]["inputs"]["text"] == "official"
