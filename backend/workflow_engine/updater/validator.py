@@ -118,10 +118,8 @@ def validate_entry_basic(entry: Dict[str, Any], *, manifest: Optional[Dict[str, 
         except (TypeError, ValueError):
             errors.append("size 不是整数")
     min_app = entry.get("min_app_version") or (manifest or {}).get("app_min_version")
-    if min_app and compare_versions(min_app, (manifest or {}).get("_current_app_version") or "999.0.0") > 0:
-        # 单条兼容性由更新器判断，这里只做格式粗检
-        if not re.match(r"^\d+(\.\d+)*$", str(min_app)):
-            errors.append("min_app_version 格式不合法")
+    if min_app and not re.match(r"^\d+(\.\d+)*$", str(min_app).strip()):
+        errors.append("min_app_version 格式不合法")
     return errors
 
 

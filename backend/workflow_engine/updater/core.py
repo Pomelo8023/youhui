@@ -16,7 +16,6 @@ import hashlib
 import json
 import logging
 import os
-import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -137,6 +136,26 @@ def _short_hash(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
 
+def is_allowed_download_url(value: Any) -> bool:
+    """更新器只允许从未带账号密码的 http/https 地址下载内容。"""
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    if not text:
+        return False
+    try:
+        parsed = urlsplit(text)
+        hostname = parsed.hostname
+    except ValueError:
+        return False
+    return (
+        parsed.scheme.lower() in ("http", "https")
+        and bool(hostname)
+        and not parsed.username
+        and not parsed.password
+    )
+
+
 def normalize_subscription_url(value: Any) -> str:
     """校验并规范化用户填写的自定义订阅源链接（仅允许 http/https）。"""
     url = str(value or "").strip()
@@ -146,10 +165,14 @@ def normalize_subscription_url(value: Any) -> str:
         raise ValueError("订阅链接过长")
     if any(ch.isspace() for ch in url):
         raise ValueError("订阅链接不能包含空格或换行")
-    parsed = urlsplit(url)
+    try:
+        parsed = urlsplit(url)
+        hostname = parsed.hostname
+    except ValueError as exc:
+        raise ValueError("订阅链接格式不正确") from exc
     if parsed.scheme.lower() not in ("http", "https"):
         raise ValueError("订阅链接只支持 http:// 或 https://")
-    if not parsed.hostname:
+    if not hostname:
         raise ValueError("订阅链接缺少域名")
     if parsed.username or parsed.password:
         raise ValueError("订阅链接请勿包含账号或密码")
@@ -319,8 +342,10 @@ class WorkflowUpdater:
     def _template_urls(self, entry: Dict[str, Any], manifest: Dict[str, Any]) -> List[str]:
         urls: List[str] = []
         for u in entry.get("urls") or []:
-            if isinstance(u, str) and u.strip():
-                urls.append(u.strip())
+            if is_allowed_download_url(u):
+                normalized = str(u).strip()
+                if normalized not in urls:
+                    urls.append(normalized)
         repo_path = str(entry.get("repo_path") or "").lstrip("/")
         encoded = quote(repo_path, safe="/")
         bases: List[str] = []
@@ -333,9 +358,7 @@ class WorkflowUpdater:
             bases.extend(self._manifest_source_bases(manifest))
             bases.extend(DEFAULT_TEMPLATE_BASES)
         for base in bases:
-            if not base:
-                continue
-            if not re.match(r"^https?://", base, re.I):
+            if not is_allowed_download_url(base):
                 continue
             url = base.rstrip("/") + "/" + encoded
             if url not in urls:
@@ -370,13 +393,14 @@ class WorkflowUpdater:
         validator: Callable[[HttpResponse], Any],
     ) -> Any:
         """并发请求多个 URL，返回第一个通过 validator 的结果；全部失败抛 FetchError。"""
-        if not urls:
+        safe_urls = [u.strip() for u in urls if is_allowed_download_url(u)]
+        if not safe_urls:
             raise FetchError("没有可用的下载地址")
         errors: List[str] = []
-        executor = ThreadPoolExecutor(max_workers=min(len(urls), 4), thread_name_prefix="wf-update-dl")
+        executor = ThreadPoolExecutor(max_workers=min(len(safe_urls), 4), thread_name_prefix="wf-update-dl")
         futures = {
             executor.submit(self.http.get, url, headers=headers, timeout=timeout, max_bytes=max_bytes): url
-            for url in urls
+            for url in safe_urls
         }
         try:
             for fut in as_completed(futures):
@@ -554,9 +578,9 @@ class WorkflowUpdater:
         self._state.setdefault("pending", {})[tid] = info
         return {"status": "pending", "id": tid, "info": info}
 
-    def _clear_pending(self, template_id: str) -> None:
+    def _clear_pending(self, template_id: str, *, delete_file: bool = True) -> None:
         info = self._state.setdefault("pending", {}).pop(template_id, None)
-        if info and info.get("staged_file"):
+        if delete_file and info and info.get("staged_file"):
             path = self._resolve_state_path(info["staged_file"])
             try:
                 if path.is_file():
@@ -822,14 +846,23 @@ class WorkflowUpdater:
     def _backup_dir(self, template_id: str) -> Path:
         return self.state_dir / "backups" / _short_hash(template_id)
 
-    def _prune_backups(self, template_id: str) -> List[Dict[str, Any]]:
+    def _prune_backups(
+        self,
+        template_id: str,
+        *,
+        deferred_deletions: Optional[List[Path]] = None,
+    ) -> List[Dict[str, Any]]:
         backups = list(self._state.get("backups", {}).get(template_id) or [])
         backups.sort(key=lambda b: str(b.get("backed_up_at") or ""), reverse=True)
         keep, drop = backups[:BACKUPS_KEEP], backups[BACKUPS_KEEP:]
         for item in drop:
             try:
                 path = self._resolve_state_path(str(item.get("path") or ""))
-                if path.is_file():
+                if not path.is_file():
+                    continue
+                if deferred_deletions is not None:
+                    deferred_deletions.append(path)
+                else:
                     path.unlink()
             except OSError:
                 pass
@@ -839,25 +872,38 @@ class WorkflowUpdater:
     def _apply_planned(self, planned: List[Dict[str, Any]]) -> Dict[str, Any]:
         state = self._state
         now = self._now()
+        before_state = copy.deepcopy(state)
         tx_entries: List[Dict[str, Any]] = []
         updated: List[Dict[str, Any]] = []
+        file_snapshots: Dict[str, Optional[bytes]] = {}
+        newly_created_backups: List[Path] = []
+        deferred_deletions: List[Path] = []
         try:
+            # 先对本次会触碰的所有目标文件拍快照；任何失败都按快照完整恢复
+            for act in planned:
+                tid = act["entry"]["id"]
+                if tid in file_snapshots:
+                    continue
+                target = self._target_path(tid)
+                file_snapshots[tid] = target.read_bytes() if target.is_file() else None
+
             for act in planned:
                 entry = act["entry"]
                 tid = entry["id"]
                 target = self._target_path(tid)
-                old_existed = target.is_file()
-                old_state = copy.deepcopy(state.get("templates", {}).get(tid))
+                old_bytes = file_snapshots.get(tid)
+                old_existed = old_bytes is not None
+                old_state = copy.deepcopy(before_state.get("templates", {}).get(tid))
                 old_version = None
                 backup_path: Optional[Path] = None
                 old_sha = None
                 if old_existed:
-                    old_bytes = target.read_bytes()
-                    old_sha = sha256_bytes(old_bytes)
+                    old_sha = sha256_bytes(old_bytes or b"")
                     old_version = (old_state or {}).get("version") or _guess_template_version_from_file(target)
                     backup_dir = self._backup_dir(tid)
-                    backup_file = backup_dir / f"{slugify(old_version, 'old', 24)}__{int(now * 1000)}.json"
-                    atomic_write_bytes(backup_file, old_bytes)
+                    backup_file = backup_dir / f"{slugify(old_version, 'old', 24)}__{int(now * 1000)}__{(old_sha or '')[:8]}.json"
+                    atomic_write_bytes(backup_file, old_bytes or b"")
+                    newly_created_backups.append(backup_file)
                     backup_path = backup_file
                     state.setdefault("backups", {}).setdefault(tid, []).append({
                         "version": old_version,
@@ -876,9 +922,12 @@ class WorkflowUpdater:
                     adopted=False,
                 )
                 state.setdefault("templates", {})[tid] = new_record
-                self._clear_pending(tid)
+                pending_info = (state.get("pending") or {}).get(tid)
+                if isinstance(pending_info, dict) and pending_info.get("staged_file"):
+                    deferred_deletions.append(self._resolve_state_path(str(pending_info["staged_file"])))
+                self._clear_pending(tid, delete_file=False)
                 state.setdefault("holds", {}).pop(tid, None)
-                self._prune_backups(tid)
+                self._prune_backups(tid, deferred_deletions=deferred_deletions)
                 tx_entries.append({
                     "id": tid,
                     "name": act["info"].get("name"),
@@ -910,29 +959,41 @@ class WorkflowUpdater:
             if tx_entries:
                 state["last_transaction"] = {"at": _utc_now_iso(now), "entries": tx_entries}
             self._save_state()
+            # 状态落盘成功后再删除旧备份/待启用暂存文件，避免回滚时引用丢失
+            for path in deferred_deletions:
+                try:
+                    if path.is_file():
+                        path.unlink()
+                except OSError as exc:
+                    log.warning("清理旧更新文件失败 %s: %s", path, exc)
             self._reload_workflow_manager()
             return {"updated": updated, "failed": []}
         except Exception as exc:  # noqa: BLE001
             log.error("应用工作流更新失败，开始回滚本次事务: %s", exc, exc_info=True)
-            # 本次事务已落盘的文件逐个恢复，确保不留下半更新状态
-            for tx in reversed(tx_entries):
+            # 按事务开始前快照恢复所有目标文件，避免只更新一半
+            for tid, old_bytes in file_snapshots.items():
                 try:
-                    target = Path(tx["target_path"])
-                    if tx.get("old_existed") and tx.get("backup_path"):
-                        backup = self._resolve_state_path(str(tx["backup_path"]))
-                        if backup.is_file():
-                            atomic_write_bytes(target, backup.read_bytes())
-                    else:
+                    target = self._target_path(tid)
+                    if old_bytes is None:
                         if target.is_file():
                             target.unlink()
+                    else:
+                        atomic_write_bytes(target, old_bytes)
                 except Exception as restore_exc:  # noqa: BLE001
-                    log.error("回滚 %s 失败: %s", tx.get("id"), restore_exc)
-                old_state = tx.get("old_state")
-                if old_state:
-                    state.setdefault("templates", {})[tx["id"]] = old_state
-                else:
-                    state.setdefault("templates", {}).pop(tx["id"], None)
-            self._save_state()
+                    log.error("回滚 %s 失败: %s", tid, restore_exc)
+            self._state = before_state
+            try:
+                self._save_state()
+            except Exception as save_exc:  # noqa: BLE001
+                log.error("保存回滚后的更新状态失败: %s", save_exc)
+            # 清理失败事务中新写出的备份文件（状态已恢复到事务前）
+            for backup_file in newly_created_backups:
+                try:
+                    if backup_file.is_file():
+                        backup_file.unlink()
+                except OSError:
+                    pass
+            self._reload_workflow_manager()
             return {
                 "updated": [],
                 "failed": [{

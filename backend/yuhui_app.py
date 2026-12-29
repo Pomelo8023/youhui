@@ -273,6 +273,11 @@ async def startup_event():
 async def shutdown_event():
     """应用关闭事件"""
     logger.info("柚绘 API 服务正在关闭...")
+    try:
+        from workflow_engine.updater import stop_workflow_update_scheduler
+        stop_workflow_update_scheduler()
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"工作流自动更新调度器停止失败: {e}")
     logger.info("柚绘 API 服务已关闭")
 
 

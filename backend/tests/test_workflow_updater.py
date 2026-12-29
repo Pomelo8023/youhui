@@ -18,6 +18,7 @@ if str(BACKEND_DIR) not in sys.path:
 from workflow_engine.updater import (  # noqa: E402
     FetchError,
     HttpResponse,
+    UrllibFetcher,
     WorkflowUpdater,
     classify_category,
     classify_model_family,
@@ -26,6 +27,8 @@ from workflow_engine.updater import (  # noqa: E402
     sha256_bytes,
 )
 from workflow_engine.updater.adapter import _ensure_prompt_mapping  # noqa: E402
+from workflow_engine.updater.http_client import ensure_http_url  # noqa: E402
+from workflow_engine.updater.validator import validate_entry_basic  # noqa: E402
 
 
 def _workflow_raw(ckpt: str = "model.safetensors", prompt: str = "a cat") -> dict:
@@ -722,3 +725,118 @@ def test_custom_subscription_id_collision_does_not_override_official(tmp_path):
     target = tmp_path / "templates" / (tid + ".json")
     data = json.loads(target.read_text(encoding="utf-8"))
     assert data["workflow"]["2"]["inputs"]["text"] == "official"
+
+
+def test_download_urls_reject_non_http_schemes(tmp_path):
+    raw = _raw_bytes(prompt="safe-url")
+    entry = _entry(
+        "community/tester/t2i/safe",
+        "safe.json",
+        raw,
+        urls=[
+            "file:///C:/Windows/win.ini",
+            "ftp://example.test/safe.json",
+            "https://mirror.example.test/safe.json",
+        ],
+    )
+    routes = {
+        MANIFEST_URL: _manifest([entry]),
+        BASE + "safe.json": raw,
+        "https://mirror.example.test/safe.json": raw,
+    }
+    updater = _make_updater(tmp_path, routes)
+
+    urls = updater._template_urls(entry, _manifest([entry]))
+    assert "https://mirror.example.test/safe.json" in urls
+    assert all(url.startswith(("http://", "https://")) for url in urls)
+    assert not any(url.startswith(("file://", "ftp://")) for url in urls)
+
+    result = updater.check(trigger="manual", apply=True, force=True)
+    assert result["success"] is True
+    assert result["updated"]
+    called = [url for url, _headers in updater.http.calls]
+    assert all(url.startswith(("http://", "https://")) for url in called)
+    assert not any("win.ini" in url for url in called)
+
+
+def test_urllib_fetcher_rejects_non_http_urls_without_network():
+    for bad in (
+        "file:///C:/Windows/win.ini",
+        "ftp://example.test/a.json",
+        "https://user:pass@example.test/a.json",
+        "https:///missing-host",
+        "http://[::1",
+    ):
+        with pytest.raises(FetchError):
+            ensure_http_url(bad)
+        with pytest.raises(FetchError):
+            UrllibFetcher().get(bad, timeout=0.1)
+
+
+def test_validate_entry_basic_rejects_malformed_min_app_version():
+    entry = {
+        "id": "community/tester/t2i/demo",
+        "repo_path": "demo.json",
+        "sha256": "a" * 64,
+        "format": "comfyui-workflow",
+        "version": "1.0.0",
+        "min_app_version": "v2.0",
+    }
+    errors = validate_entry_basic(entry, manifest={"app_min_version": "1.0.0"})
+    assert any("min_app_version" in err for err in errors)
+
+
+def test_apply_planned_failure_restores_files_and_full_state(tmp_path, monkeypatch):
+    import workflow_engine.updater.core as core_mod
+
+    id1 = "community/tester/custom/t2i/demo1"
+    id2 = "community/tester/custom/t2i/demo2"
+    p1, p2 = "workflows/demo1.json", "workflows/demo2.json"
+    raw1_v1 = _raw_bytes(prompt="v1-one")
+    raw2_v1 = _raw_bytes(prompt="v1-two")
+    raw1_v2 = _raw_bytes(prompt="v2-one")
+    raw2_v2 = _raw_bytes(prompt="v2-two")
+    routes = {
+        MANIFEST_URL: _manifest([
+            _entry(id1, p1, raw1_v1, version="1.0.0"),
+            _entry(id2, p2, raw2_v1, version="1.0.0"),
+        ]),
+        BASE + p1: raw1_v1,
+        BASE + p2: raw2_v1,
+    }
+    updater = _make_updater(tmp_path, routes)
+    first = updater.check(trigger="manual", apply=True, force=True)
+    assert len(first["updated"]) == 2
+    t1 = tmp_path / "templates" / (id1 + ".json")
+    t2 = tmp_path / "templates" / (id2 + ".json")
+    assert t1.is_file() and t2.is_file()
+    v1_t1, v1_t2 = t1.read_bytes(), t2.read_bytes()
+
+    routes[MANIFEST_URL] = _manifest([
+        _entry(id1, p1, raw1_v2, version="2.0.0"),
+        _entry(id2, p2, raw2_v2, version="2.0.0"),
+    ])
+    routes[BASE + p1] = raw1_v2
+    routes[BASE + p2] = raw2_v2
+
+    real_write = core_mod.atomic_write_bytes
+    failed_once = {"done": False}
+
+    def flaky_write(path, data):
+        if not failed_once["done"] and str(path).replace("\\", "/").endswith("/templates/" + id2 + ".json"):
+            failed_once["done"] = True
+            raise OSError("simulated disk full")
+        return real_write(path, data)
+
+    monkeypatch.setattr(core_mod, "atomic_write_bytes", flaky_write)
+    second = updater.check(trigger="manual", apply=True, force=True)
+    assert second["updated"] == []
+    assert second["failed"]
+    assert t1.read_bytes() == v1_t1
+    assert t2.read_bytes() == v1_t2
+    assert updater._state["templates"][id1]["version"] == "1.0.0"
+    assert updater._state["templates"][id2]["version"] == "1.0.0"
+    disk_state = json.loads((tmp_path / "state" / "state.json").read_text(encoding="utf-8"))
+    assert disk_state["templates"][id1]["version"] == "1.0.0"
+    assert disk_state["templates"][id2]["version"] == "1.0.0"
+    assert list((tmp_path / "state" / "backups").rglob("*.json")) == []
