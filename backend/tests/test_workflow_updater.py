@@ -685,6 +685,24 @@ def test_custom_subscription_etag_cache(tmp_path):
     assert result["updated"] and result["updated"][0]["id"] == "custom/tester/t2i/demo"
 
 
+def test_custom_subscription_root_manifest_url_derives_root_base(tmp_path):
+    sub_url = "https://root-custom.test?manifest=1"
+    raw = _raw_bytes(prompt="root")
+    manifest = _custom_manifest([_entry("custom/root/demo", "demo.json", raw)])
+    routes = {
+        MANIFEST_URL: _manifest([]),
+        sub_url: manifest,
+        "https://root-custom.test/demo.json": raw,
+    }
+    updater = _make_updater(tmp_path, routes)
+    added = updater.add_subscription(sub_url)
+    assert added["preview"]["success"] is True
+    result = updater.check(trigger="manual", apply=True, force=True)
+    assert result["updated"]
+    data = json.loads((tmp_path / "templates/custom/root/demo.json").read_text(encoding="utf-8"))
+    assert data["workflow"]["2"]["inputs"]["text"] == "root"
+
+
 def test_custom_subscription_id_collision_does_not_override_official(tmp_path):
     tid = "custom/tester/t2i/demo"
     official_raw = _raw_bytes(prompt="official")

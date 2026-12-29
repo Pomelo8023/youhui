@@ -305,9 +305,11 @@ class WorkflowUpdater:
                 bases.extend(str(x).strip() for x in val if isinstance(x, str) and x.strip())
         if manifest_url:
             # 订阅清单没有写 raw_base 时，默认按清单所在目录解析 repo_path
-            derived = manifest_url.split("?", 1)[0].split("#", 1)[0].rstrip("/").rsplit("/", 1)[0]
-            if derived:
-                bases.append(derived + "/")
+            parsed = urlsplit(manifest_url)
+            path = parsed.path or "/"
+            parent_path = path.rsplit("/", 1)[0] + "/" if "/" in path else "/"
+            if parsed.scheme and parsed.netloc:
+                bases.append(f"{parsed.scheme}://{parsed.netloc}{parent_path}")
         deduped: List[str] = []
         for base in bases:
             if base and base not in deduped:
