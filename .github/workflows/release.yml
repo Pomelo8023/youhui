@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: 构建并发布 Windows 版本
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 设置 Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 缓存 Rust 构建
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 构建前端产物
+        run: npm run build
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+
+      - name: 安装后端打包依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt pyinstaller==6.22.3
+
+      - name: 构建后端单文件
+        working-directory: backend
+        run: python -m PyInstaller backend.spec --distpath ../build_pyi --workpath ../build_pyi/work --noconfirm
+
+      - name: 同步后端可执行文件
+        shell: pwsh
+        run: Copy-Item -LiteralPath "build_pyi/backend.exe" -Destination "src-tauri/resources/backend.exe" -Force
+
+      - name: 构建并发布 Tauri 应用
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 柚绘 ${{ github.ref_name }}
+          releaseBody: |
+            ## 柚绘 ${{ github.ref_name }}
+
+            Windows 安装包由 GitHub Actions 自动构建发布。
+          releaseDraft: false
+          prerelease: false
