@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-模型注册表 - 统一管理所有模型适配器
+模型注册表 - 统一管理所有模型适配器（内置 / 配置 / 模板自动发现 / 用户配置）
 """
-
-from utils.logger import get_logger
-logger = get_logger("adapters.model_registry")
-
 
 import os
 import sys
+from typing import Dict, Any
+
+from utils.logger import get_logger
+
+logger = get_logger("adapters.model_registry")
 
 # 添加父目录到路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -17,6 +18,7 @@ from adapters.model_adapters import (
     ModelRegistry,
     register_default_models,
     MODEL_CAPABILITIES,
+    is_local_model,
 )
 from configs.model_configs import (
     MODEL_CONFIGS,
@@ -27,72 +29,96 @@ from configs.model_configs import (
 # 全局模型注册表实例（单例）
 _registry = None
 
+_MODEL_ID_ALIASES = {
+    "minimax-h3": "minimax-h3-local",
+}
+
+
 def get_model_registry() -> ModelRegistry:
     """获取全局模型注册表实例（单例）"""
     global _registry
     if _registry is None:
         _registry = ModelRegistry()
-        # 先注册内置默认模型（含 agnes-video-cloud wrapper）
+        # 注册内置默认模型（含 agnes wrapper、模板自动发现、用户模型配置）
         try:
             register_default_models()
-        except Exception as re:
+        except Exception as re:  # noqa: BLE001
             logger.warning(f"[registry] register_default_models 失败: {re}")
-        for model_id, config in MODEL_CONFIGS.items():
-            if model_id not in _registry._adapters:
-                # 确保config中包含model_id
-                adapter_config = dict(config)
-                adapter_config["model_id"] = model_id
-                
-                # 根据配置创建适配器（只传一个config参数，适配器从config中获取model_id）
-                try:
-                    if config.get("adapter") == "GenericLocalAdapter":
-                        from adapters.model_adapters import GenericLocalAdapter
-                        adapter = GenericLocalAdapter(adapter_config)
-                        _registry.register(model_id, adapter)
-                    elif config.get("adapter") == "GenericCloudAdapter":
-                        from adapters.model_adapters import GenericCloudAdapter
-                        adapter = GenericCloudAdapter(adapter_config)
-                        _registry.register(model_id, adapter)
-                except ImportError as ie:
-                    logger.warning(f"[registry] 跳过 {model_id}: {ie}")
-        
         # 动态添加get_adapter方法（兼容main.py的调用）
-        if not hasattr(_registry, 'get_adapter'):
+        if not hasattr(_registry, "get_adapter"):
             _registry.get_adapter = lambda model_id: _get_adapter(model_id)
     return _registry
 
 
+def resolve_model_id(model_id: str) -> str:
+    """解析常用模型别名（minimax-h3 -> minimax-h3-local）"""
+    mid = str(model_id or "").strip()
+    return _MODEL_ID_ALIASES.get(mid, mid)
+
+
 def _get_adapter(model_id: str):
     """获取模型适配器实例（兼容方法）"""
-    # 优先从ModelRegistry类方法获取
-    adapter = ModelRegistry.get(model_id)
+    mid = resolve_model_id(model_id)
+    adapter = ModelRegistry.get(mid)
     if adapter:
         return adapter
-    
-    # 如果类方法没有，从实例的_adapters字典获取
     registry = get_model_registry()
-    if model_id in registry._adapters:
-        adapter_info = registry._adapters[model_id]
-        # 如果是已经实例化的适配器，直接返回
+    adapter = ModelRegistry.get(mid)
+    if adapter:
+        return adapter
+    if mid in registry._adapters:
+        adapter_info = registry._adapters[mid]
         if isinstance(adapter_info, dict) and "class" in adapter_info:
-            return adapter_info["class"](adapter_info.get("config", {}))
-        # 如果已经是适配器实例，直接返回
+            target = adapter_info["class"]
+            if isinstance(target, type):
+                return target(adapter_info.get("config", {}))
+            return target
         return adapter_info
-    
     return None
 
+
+def refresh_model_registry(reload_templates: bool = False, refresh_service: bool = True):
+    """配置变更 / 工作流上传后刷新：模板库 -> 注册表 -> ModelService 一条链路同步。
+
+    - reload_templates=True 时先让 WorkflowTemplateManager 重新扫描模板目录
+    - 失败不抛出，保留旧注册表，避免把可用模型弄没
+    """
+    global _registry
+    if _registry is None:
+        _registry = ModelRegistry()
+        if not hasattr(_registry, "get_adapter"):
+            _registry.get_adapter = lambda model_id: _get_adapter(model_id)
+    if reload_templates:
+        try:
+            from workflow_engine.workflow_manager import get_workflow_manager
+
+            get_workflow_manager().reload()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("[registry] 模板库重新加载失败（保留旧缓存）: %s", exc)
+    try:
+        register_default_models()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("[registry] 刷新注册表失败（保留旧状态）: %s", exc)
+    if refresh_service:
+        try:
+            from services.model_service import get_model_service
+
+            get_model_service().refresh()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("[registry] 刷新 ModelService 失败: %s", exc)
+    return _registry
+
+
 def list_models() -> list:
-    """获取所有已注册模型列表"""
-    # 优先从配置文件获取模型列表
+    """获取所有已注册模型列表（兼容旧接口）"""
     config_models = list_all_models()
     if config_models:
         return config_models
-    
-    # 如果配置文件没有，从注册表获取
+
     registry = get_model_registry()
     models = []
-    for model_id, adapter in registry._adapters.items():
-        config = MODEL_CONFIGS.get(model_id, {})
+    for model_id, info in list(registry._adapters.items()):
+        config = (info or {}).get("config") or MODEL_CONFIGS.get(model_id, {})
         models.append({
             "id": model_id,
             "name": config.get("name", model_id),
@@ -102,12 +128,17 @@ def list_models() -> list:
         })
     return models
 
-def get_model_capabilities() -> dict:
-    """获取所有模型的能力声明"""
+
+def get_model_capabilities() -> Dict[str, Any]:
+    """获取所有模型的能力声明（兼容旧接口，静态声明）"""
     return get_all_capabilities()
+
 
 __all__ = [
     "get_model_registry",
+    "refresh_model_registry",
+    "resolve_model_id",
+    "is_local_model",
     "list_models",
     "get_model_capabilities",
 ]

@@ -22,8 +22,8 @@
           {{ model.name }}
         </option>
       </optgroup>
-      <optgroup label="我的模型" v-if="userModels.length > 0">
-        <option v-for="model in userModels" :key="model.id" :value="model.id">
+      <optgroup label="我的模型" v-if="userOnlyModels.length > 0">
+        <option v-for="model in userOnlyModels" :key="model.id" :value="model.id">
           {{ model.name }}
         </option>
       </optgroup>
@@ -82,7 +82,11 @@ const imageModels = computed(() => builtinModels.value.filter(m => m.category ==
 const digitalHumanModels = computed(() => builtinModels.value.filter(m => m.category === 'digital_human'))
 const audioModels = computed(() => builtinModels.value.filter(m => m.category === 'audio'))
 
-const allModels = computed(() => [...builtinModels.value, ...userModels.value])
+const userOnlyModels = computed(() => {
+  const builtinIds = new Set(builtinModels.value.map(m => m.id))
+  return userModels.value.filter(m => !builtinIds.has(m.id))
+})
+const allModels = computed(() => [...builtinModels.value, ...userOnlyModels.value])
 
 const selectedModel = computed(() => {
   return allModels.value.find(m => m.id === selectedModelId.value)

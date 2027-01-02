@@ -47,7 +47,7 @@
         <!-- 版本信息 -->
         <div class="version-badge">
           <span class="version-dot"></span>
-          <span class="version-text">v1.0.0 稳定版</span>
+          <span class="version-text">v{{ APP_VERSION }} 稳定版</span>
         </div>
 
         <!-- 折叠 / 展开 -->
@@ -162,6 +162,7 @@ import ComfyStatusPill from '../components/ComfyStatusPill.vue'
 import { getIconSvg } from '../assets/icons'
 import { useShortDramaStore } from '../stores/shortDrama'
 import { getGenerationService } from '../services/generationService'
+import { APP_VERSION } from '../lib/version'
 
 const route = useRoute()
 const settingsStore = useSettingsStore()
@@ -375,8 +376,20 @@ function importProject() {
       if (!data || typeof data !== 'object') throw new Error('不是有效的备份文件')
       let count = 0
       for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
-        if (key === '_meta' || !key.startsWith('youhui')) continue
-        localStorage.setItem(key, JSON.stringify(value))
+        if (key === '_meta' || key === 'youhui_pair_token' || !key.startsWith('youhui')) continue
+        if (key === 'youhui_settings' && value && typeof value === 'object') {
+          const settingsData = value as Record<string, any>
+          const next = { ...settingsData }
+          if (next.llmConfig && typeof next.llmConfig === 'object') {
+            next.llmConfig = { ...next.llmConfig, apiKey: '' }
+          }
+          // 导入备份不恢复 API Key（避免 Secret 随备份传播），保留当前会话已填的 Key
+          const currentKey = settingsStore.settings.llmConfig?.apiKey || ''
+          if (currentKey && next.llmConfig) next.llmConfig.apiKey = currentKey
+          localStorage.setItem(key, JSON.stringify(next))
+        } else {
+          localStorage.setItem(key, JSON.stringify(value))
+        }
         count++
       }
       if (count === 0) throw new Error('备份里没有可导入的数据')
@@ -392,13 +405,20 @@ function importProject() {
 function exportProject() {
   try {
     const payload: Record<string, unknown> = {
-      _meta: { app: '柚绘', version: '1.0.0', exportedAt: new Date().toISOString() },
+      _meta: { app: '柚绘', version: APP_VERSION, exportedAt: new Date().toISOString(), secretsOmitted: true },
     }
     for (const key of Object.keys(localStorage)) {
       if (!key.startsWith('youhui')) continue
+      // 配对令牌不进备份；设置里的 API Key 脱敏
+      if (key === 'youhui_pair_token') continue
       const raw = localStorage.getItem(key)
       try {
-        payload[key] = raw ? JSON.parse(raw) : null
+        const parsed = raw ? JSON.parse(raw) : null
+        if (key === 'youhui_settings' && parsed && typeof parsed === 'object') {
+          if (parsed.llmConfig) parsed.llmConfig.apiKey = ''
+          parsed.__secretsOmitted = true
+        }
+        payload[key] = parsed
       } catch {
         payload[key] = raw
       }

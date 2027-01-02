@@ -24,7 +24,7 @@ async def health_check():
     return {
         "success": True,
         "status": "healthy",
-        "version": "2.2.0",
+        "version": config.version,
         "timestamp": health["timestamp"],
         "checks": health
     }
@@ -37,7 +37,7 @@ async def get_app_config():
         "success": True,
         "config": {
             "app_name": config.app_name,
-            "version": "2.2.0",
+            "version": config.version,
             "comfyui_url": config.comfyui_url,
             "comfyui_port": config.comfyui_port,
             "output_dir": config.output_dir,

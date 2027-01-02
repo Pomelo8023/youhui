@@ -123,6 +123,15 @@
                 </select>
               </div>
               <div class="form-group">
+                <label>输出类型</label>
+                <select v-model="form.output_type">
+                  <option value="video">视频</option>
+                  <option value="image">图片</option>
+                  <option value="audio">音频</option>
+                  <option value="text">文本</option>
+                </select>
+              </div>
+              <div class="form-group">
                 <label>适配器类型</label>
                 <select v-model="form.adapter_type">
                   <option value="generic">通用适配器 (推荐)</option>
@@ -157,6 +166,34 @@
               <label>API密钥</label>
               <input type="password" v-model="form.api_key" placeholder="输入API密钥" />
             </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>接口协议</label>
+                <select v-model="form.protocol">
+                  <option value="auto">自动识别 (推荐)</option>
+                  <option value="generic">通用异步接口 (/generate → 轮询)</option>
+                  <option value="openai_images">OpenAI 兼容图片 (/images/generations)</option>
+                  <option value="openai_chat">OpenAI 兼容文本 (/chat/completions)</option>
+                  <option value="runninghub">RunningHub 预设</option>
+                  <option value="comfyui_cloud">ComfyUI Cloud 预设</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row" v-if="['auto', 'generic'].includes(form.protocol)">
+              <div class="form-group">
+                <label>提交路径（可选）</label>
+                <input type="text" v-model="form.submit_path" placeholder="默认 /generate" />
+              </div>
+              <div class="form-group">
+                <label>状态路径（可选，{id} 为任务ID占位）</label>
+                <input type="text" v-model="form.status_path" placeholder="默认 /tasks/{id}" />
+              </div>
+            </div>
+            <div class="form-group" v-if="['auto', 'generic'].includes(form.protocol)">
+              <label>结果路径（可选）</label>
+              <input type="text" v-model="form.result_path" placeholder="状态返回完成但没结果地址时，再请求该路径，如 /result/{id}" />
+            </div>
+            <p class="form-hint">协议与路径留空会自动推断；内网/回环地址会被拦截，仅支持公网 http/https。</p>
           </div>
 
           <!-- 模型能力配置 -->
@@ -325,6 +362,11 @@ const form = ref({
   workflow_template: '',
   api_base: '',
   api_key: '',
+  protocol: 'auto',
+  submit_path: '',
+  status_path: '',
+  result_path: '',
+  output_type: 'video',
   supported_modes: ['text'] as string[],
 })
 
@@ -358,7 +400,7 @@ async function loadBuiltinModels() {
     const data = await response.json()
     const list = data?.models
     if (!Array.isArray(list) || !list.length) return
-    builtinModels.value = list.map((m: any) => {
+    builtinModels.value = list.filter((m: any) => m.source !== 'custom').map((m: any) => {
       const output = m?.capability?.output_type || 'video'
       let category = output === 'audio' ? 'audio' : output === 'image' ? 'image' : 'video'
       if (BUILTIN_HUMAN_IDS.includes(m.id)) category = 'digital_human'
@@ -551,8 +593,8 @@ async function saveModel() {
           steps: { type: 'int', required: false, label: '采样步数', min: 4, max: 20, default: 12 },
           seed: { type: 'int', required: false, label: '随机种子', default: -1 },
         },
-        output_type: 'video',
-        output_format: 'mp4',
+        output_type: form.value.output_type,
+        output_format: ({ video: 'mp4', image: 'png', audio: 'wav', text: 'markdown' } as Record<string, string>)[form.value.output_type] || 'mp4',
       },
     }
 
@@ -599,6 +641,11 @@ function editModel(model: any) {
     workflow_template: model.workflow_template || '',
     api_base: model.api_base || '',
     api_key: model.api_key || '',
+    protocol: model.protocol || 'auto',
+    submit_path: model.submit_path || '',
+    status_path: model.status_path || '',
+    result_path: model.result_path || '',
+    output_type: model.capability?.output_type || model.capability?.output?.type || 'video',
     supported_modes: model.capability?.supported_modes || ['text'],
   }
   showAddModal.value = true
@@ -723,6 +770,11 @@ function resetForm() {
     workflow_template: '',
     api_base: '',
     api_key: '',
+    protocol: 'auto',
+    submit_path: '',
+    status_path: '',
+    result_path: '',
+    output_type: 'video',
     supported_modes: ['text'],
   }
 }

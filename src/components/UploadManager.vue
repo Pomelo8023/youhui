@@ -67,10 +67,9 @@
 
       <!-- 上传参数 -->
       <div class="upload-params">
-        <label class="checkbox-label">
-          <input v-model="pluginParams.auto_install_deps" type="checkbox" />
-          <span>自动安装依赖（requirements.txt）</span>
-        </label>
+        <p class="upload-note">
+          插件与模型上传仅允许在本机确认后执行，手机/局域网设备无法调用。插件依赖出于安全考虑不再自动安装，请使用 ComfyUI 的 Python 手动安装 requirements.txt。
+        </p>
       </div>
 
       <!-- 已安装列表 -->
@@ -100,8 +99,8 @@
           <span v-html="getIcon('zap', 48, '#8AAE3C')"></span>
         </div>
         <h3>拖拽模型文件到这里</h3>
-        <p>或点击选择文件（支持 .safetensors .ckpt .pth .pt .bin 等）</p>
-        <input ref="modelInput" type="file" accept=".safetensors,.ckpt,.pth,.pt,.bin,.gguf,.onnx" class="hidden-input" @change="handleFileSelect($event, 'model')" />
+        <p>或点击选择文件（支持 .safetensors .gguf .onnx 安全格式）</p>
+        <input ref="modelInput" type="file" accept=".safetensors,.gguf,.onnx" class="hidden-input" @change="handleFileSelect($event, 'model')" />
       </div>
 
       <!-- 上传参数 -->
@@ -190,8 +189,8 @@ const modelInput = ref<HTMLInputElement>()
 
 // 上传参数
 const workflowParams = ref({ template_id: '', model_id: '' })
-const pluginParams = ref({ auto_install_deps: true })
 const modelParams = ref({ model_type: 'checkpoint', subfolder: '' })
+const ADMIN_CONFIRM_HEADER = 'X-Youhui-Admin-Confirm'
 
 // 已上传/已安装列表
 const uploadedWorkflows = ref<any[]>([])
@@ -236,6 +235,18 @@ function handleFileSelect(e: Event, type: string) {
 }
 
 async function uploadFile(file: File, type: string) {
+  if (type === 'plugin' || type === 'model') {
+    const label = type === 'plugin' ? '插件' : '模型'
+    const ok = window.confirm(
+      `此操作会写入本机 ComfyUI 的${label}目录，并可能在该进程加载时执行代码/反序列化数据。\n仅确认文件来源可信时继续。是否继续？`
+    )
+    if (!ok) {
+      if (type === 'plugin' && pluginInput.value) pluginInput.value.value = ''
+      if (type === 'model' && modelInput.value) modelInput.value.value = ''
+      return
+    }
+  }
+
   uploading.value = true
   uploadProgress.value = 0
   currentUploadFile.value = file.name
@@ -251,7 +262,7 @@ async function uploadFile(file: File, type: string) {
       if (workflowParams.value.model_id) formData.append('model_id', workflowParams.value.model_id)
     } else if (type === 'plugin') {
       url = `${API_BASE}/upload/plugin`
-      formData.append('auto_install_deps', String(pluginParams.value.auto_install_deps))
+      formData.append('auto_install_deps', 'false')
     } else if (type === 'model') {
       url = `${API_BASE}/upload/model`
       formData.append('model_type', modelParams.value.model_type)
@@ -261,6 +272,9 @@ async function uploadFile(file: File, type: string) {
     // 使用XMLHttpRequest以支持进度
     const xhr = new XMLHttpRequest()
     xhr.open('POST', url)
+    if (type === 'plugin' || type === 'model') {
+      xhr.setRequestHeader(ADMIN_CONFIRM_HEADER, '1')
+    }
 
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) {
@@ -268,10 +282,10 @@ async function uploadFile(file: File, type: string) {
       }
     }
 
-    const result = await new Promise<any>((resolve, reject) => {
+    const response = await new Promise<{ status: number; data: any }>((resolve, reject) => {
       xhr.onload = () => {
         try {
-          resolve(JSON.parse(xhr.responseText))
+          resolve({ status: xhr.status, data: JSON.parse(xhr.responseText) })
         } catch (e: any) {
           reject(e)
         }
@@ -279,6 +293,7 @@ async function uploadFile(file: File, type: string) {
       xhr.onerror = () => reject(new Error('上传失败'))
       xhr.send(formData)
     })
+    const result = response.data || {}
 
     if (result.success) {
       resultSuccess.value = true
@@ -289,7 +304,7 @@ async function uploadFile(file: File, type: string) {
       if (type === 'model') loadModels()
     } else {
       resultSuccess.value = false
-      resultMessage.value = result.message
+      resultMessage.value = result.message || result.detail || `上传失败 (${response.status})`
     }
   } catch (error: any) {
     resultSuccess.value = false

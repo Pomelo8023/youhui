@@ -780,6 +780,73 @@ class WorkflowTemplateManager:
             "needs_repair_count": len(needs_repair),
         }
 
+    # ---------- 兼容旧版 WorkflowTemplateManager 的读写接口 ----------
+    def _template_file(self, template_name: str) -> Optional[str]:
+        name = str(template_name or "").strip()
+        if name.endswith(".json"):
+            name = name[:-5]
+        if not is_safe_template_id(name):
+            log.warning("[WorkflowTemplateManager] 非法模板名: %r", template_name)
+            return None
+        base = os.path.realpath(self.template_dir)
+        target = os.path.realpath(os.path.join(base, f"{name}.json"))
+        try:
+            if os.path.commonpath([base, target]) != base:
+                return None
+        except ValueError:
+            return None
+        return target
+
+    def load_template(self, template_name: str) -> Optional[Dict[str, Any]]:
+        """旧接口：按名称读取原始模板 JSON，保留原有字段结构。"""
+        path = self._template_file(template_name)
+        if not path or not os.path.isfile(path):
+            return None
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else None
+        except Exception as exc:  # noqa: BLE001
+            log.error("[WorkflowTemplateManager] 读取模板失败 %s: %s", path, exc)
+            return None
+
+    def save_template(self, template_name: str, template: Dict[str, Any]) -> bool:
+        """旧接口：按名称保存原始模板 JSON（原子写入，路径受限于模板目录）。"""
+        path = self._template_file(template_name)
+        if not path or not isinstance(template, dict):
+            return False
+        try:
+            os.makedirs(self.template_dir, exist_ok=True)
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(template, f, ensure_ascii=False, indent=2)
+            os.replace(tmp, path)
+            if os.path.isfile(tmp):
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+            return True
+        except Exception as exc:  # noqa: BLE001
+            log.error("[WorkflowTemplateManager] 保存模板失败 %s: %s", path, exc)
+            return False
+
+    def validate_template(self, template: Dict[str, Any]) -> Dict[str, Any]:
+        """旧接口：最小结构校验，返回 {valid, errors}。"""
+        errors: List[str] = []
+        if not isinstance(template, dict):
+            return {"valid": False, "errors": ["模板必须是字典格式"]}
+        for field in ("name", "workflow", "param_mapping", "output_mapping"):
+            if field not in template:
+                errors.append(f"缺少{field}字段")
+        workflow = template.get("workflow")
+        if "workflow" in template:
+            if not isinstance(workflow, dict):
+                errors.append("workflow必须是字典格式")
+            elif not workflow:
+                errors.append("workflow为空")
+        return {"valid": len(errors) == 0, "errors": errors}
+
 
 # 单例
 _workflow_manager: Optional[WorkflowTemplateManager] = None

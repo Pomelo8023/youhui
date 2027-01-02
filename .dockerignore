@@ -1,0 +1,65 @@
+# 本地密钥与运行时配置，绝不进入镜像
+backend/config.json
+backend/agnes_key_pool.json
+backend/.env
+.env
+.env.*
+**/.env
+**/.env.*
+
+# 版本控制与本地环境
+.git
+.gitignore
+python_env/
+.venv/
+venv/
+node_modules/
+.package_stage/
+AI审计源码包/
+.cleanup_backup_*/
+.backup_workflow_*/
+
+# 前端/构建产物（容器内重新构建）
+dist/
+backend/dist/
+backend/build/
+backend/nuitka_dist/
+build/
+build_pyi/
+src-tauri/
+
+# Python 缓存与测试
+**/__pycache__/
+*.pyc
+*.pyo
+backend/tests/
+backend/.pytest_cache/
+backend/coverage.xml
+.coverage
+coverage/
+
+# 运行时数据、日志与临时文件
+backend/logs/
+backend/temp/
+backend/tmp/
+backend/output/
+backend/outputs/
+backend/storage/
+backend/comfyui/
+backend/data/*
+!backend/data/templates/
+!backend/data/templates/**
+
+# 自定义适配器运行时内容（保留包初始化文件）
+backend/custom_adapters/*
+!backend/custom_adapters/__init__.py
+
+# 本地模型/压缩包/备份
+*.zip
+*.bak
+*.bak.*
+*.log
+**/*.db
+**/*.db-journal
+**/*.sqlite
+**/*.sqlite3

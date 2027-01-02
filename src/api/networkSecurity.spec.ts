@@ -3,6 +3,7 @@ import { API_BASE_URL } from '../lib/api-config'
 import { apiFetch } from './http'
 import { apiRequest } from '../lib/api-base'
 import { apiClient } from './client'
+import { getPairingToken } from '../lib/pairing'
 import { toast } from '../lib/toast'
 
 const PAIR_KEY = 'youhui_pair_token'
@@ -14,16 +15,25 @@ describe('网络安全层回归', () => {
     fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     localStorage.removeItem(PAIR_KEY)
+    sessionStorage.removeItem(PAIR_KEY)
   })
 
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
     localStorage.removeItem(PAIR_KEY)
+    sessionStorage.removeItem(PAIR_KEY)
+  })
+
+  it('配对令牌优先只存 sessionStorage，旧的 localStorage 副本会被清理', () => {
+    localStorage.setItem(PAIR_KEY, 'legacy-token')
+    expect(getPairingToken()).toBe('legacy-token')
+    expect(localStorage.getItem(PAIR_KEY)).toBeNull()
+    expect(sessionStorage.getItem(PAIR_KEY)).toBe('legacy-token')
   })
 
   it('配对令牌只发给后端源，绝不随外部 URL 泄露', async () => {
-    localStorage.setItem(PAIR_KEY, 'secret-pair-token')
+    sessionStorage.setItem(PAIR_KEY, 'secret-pair-token')
     fetchMock.mockResolvedValue(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }))
 
     await apiFetch('/projects', { silent: true })
@@ -37,7 +47,7 @@ describe('网络安全层回归', () => {
   })
 
   it('apiRequest 统一走配对 header 且不重复 JSON 编码 body、GET 不强加 Content-Type', async () => {
-    localStorage.setItem(PAIR_KEY, 'pair-abc')
+    sessionStorage.setItem(PAIR_KEY, 'pair-abc')
     fetchMock
       .mockResolvedValueOnce(new Response(JSON.stringify({ success: true, data: { id: 1 } }), {
         status: 200, headers: { 'Content-Type': 'application/json' },

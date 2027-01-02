@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 
 # 配置文件位置：开发时是 backend/config.json；打包后在 exe 同级（_MEIPASS 不可写）
 from core.runtime_paths import config_path
+from core.version import __version__
 
 CONFIG_PATH = config_path()
 
@@ -27,7 +28,7 @@ class AppConfig(BaseModel):
 
     # 服务配置
     app_name: str = Field(default="柚绘", description="应用名称")
-    version: str = Field(default="2.1.0", description="应用版本")
+    version: str = Field(default=__version__, description="应用版本")
     host: str = Field(default="127.0.0.1", description="服务监听地址")
     port: int = Field(default=8001, description="服务监听端口")
     debug: bool = Field(default=False, description="调试模式")
@@ -56,6 +57,14 @@ class AppConfig(BaseModel):
     # 安全配置
     api_key: Optional[str] = Field(default=None, description="API密钥（为空则不验证）")
     rate_limit_per_minute: int = Field(default=600, description="每分钟请求限流")
+    trusted_proxies: str = Field(
+        default="127.0.0.1,::1",
+        description="可信反向代理地址/CIDR（逗号分隔，仅这些对端发来的 X-Forwarded-For 会被采信）",
+    )
+    allow_legacy_model_formats: bool = Field(
+        default=False,
+        description="是否允许上传 .pkl/.pt/.ckpt 等旧式序列化模型格式（高风险，仅本机确认后可用）",
+    )
 
     # 日志配置
     log_dir: str = Field(default="logs", description="日志目录")
@@ -151,6 +160,8 @@ def load_config() -> AppConfig:
 
     # 1. 从配置文件加载
     config_dict = load_config_from_file()
+    # 版本号始终以程序内置版本为准，避免旧 config.json 里残留的 version 让健康检查显示旧版本
+    config_dict["version"] = __version__
 
     # 2. 从环境变量加载（优先级更高）
     env_mapping = {
@@ -174,6 +185,11 @@ def load_config() -> AppConfig:
         "POMELO_DATABASE_PATH": "database_path",
         "POMELO_API_KEY": "api_key",
         "POMELO_RATE_LIMIT": ("rate_limit_per_minute", int),
+        "POMELO_TRUSTED_PROXIES": "trusted_proxies",
+        "POMELO_ALLOW_LEGACY_MODEL_FORMATS": (
+            "allow_legacy_model_formats",
+            lambda x: x.lower() in ("true", "1", "yes"),
+        ),
         "POMELO_LOG_DIR": "log_dir",
         "POMELO_LOG_RETENTION_DAYS": ("log_retention_days", int),
         "POMELO_OUTPUT_DIR": "output_dir",

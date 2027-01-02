@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime, timedelta
 
 import logging
+from core.version import __version__
 
 log = logging.getLogger(__name__)
 
@@ -270,7 +271,7 @@ class HealthChecker:
             "status": "healthy" if is_healthy else "unhealthy",
             "timestamp": datetime.now().isoformat(),
             "uptime": time.time() - self.start_time,
-            "version": "2.1.0",
+            "version": __version__,
             "issues": issues,
             "system": self.system_metrics.to_dict(),
             "service": self.service_metrics.to_dict()

@@ -2,7 +2,7 @@
 # 多阶段构建：前端构建 + 后端运行
 
 # ==================== 阶段1：前端构建 ====================
-FROM node:18-alpine AS frontend-builder
+FROM node:20-alpine AS frontend-builder
 
 WORKDIR /app/frontend
 
@@ -10,6 +10,7 @@ WORKDIR /app/frontend
 COPY package*.json ./
 COPY vite.config.ts ./
 COPY tsconfig.json ./
+COPY scripts/ ./scripts/
 
 # 安装依赖
 RUN npm ci --registry=https://registry.npmmirror.com
@@ -23,7 +24,7 @@ COPY public/ ./public/
 RUN npm run build
 
 # ==================== 阶段2：后端运行 ====================
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
@@ -37,7 +38,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    POMELO_HOST=0.0.0.0 \
+    POMELO_PORT=8000 \
+    POMELO_DATA_DIR=/app/data \
+    POMELO_OUTPUT_DIR=/app/output \
+    POMELO_TEMP_DIR=/app/temp \
+    POMELO_LOG_DIR=/app/logs \
+    POMELO_DATABASE_PATH=/app/data/tasks.db \
+    POMELO_STORAGE_DIR=/app/data/storage
 
 # 复制后端依赖文件
 COPY backend/requirements.txt ./requirements.txt
@@ -48,8 +57,8 @@ RUN pip install --no-cache-dir -r requirements.txt -i https://pypi.tuna.tsinghua
 # 复制后端源码
 COPY backend/ ./backend/
 
-# 复制前端构建产物
-COPY --from=frontend-builder /app/frontend/dist/ ./backend/static/
+# 复制前端构建产物（后端从 BASE_DIR/dist 挂载页面）
+COPY --from=frontend-builder /app/frontend/dist/ ./backend/dist/
 
 # 创建必要的目录
 RUN mkdir -p /app/data /app/output /app/temp /app/logs /app/models

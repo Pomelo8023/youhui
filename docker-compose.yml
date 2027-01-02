@@ -1,5 +1,4 @@
 ﻿# 柚绘 - Docker Compose部署配置
-version: '3.8'
 
 services:
   # 后端服务（FastAPI + 前端静态文件）
@@ -14,14 +13,20 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - POMELO_ENV=production
+      - POMELO_HOST=0.0.0.0
+      - POMELO_PORT=8000
       - POMELO_COMFYUI_URL=${POMELO_COMFYUI_URL:-http://comfyui:8188}
       - POMELO_OUTPUT_DIR=/app/output
       - POMELO_TEMP_DIR=/app/temp
       - POMELO_DATA_DIR=/app/data
       - POMELO_LOG_DIR=/app/logs
+      - POMELO_DATABASE_PATH=/app/data/tasks.db
+      - POMELO_STORAGE_DIR=/app/data/storage
       - POMELO_MAX_CONCURRENT_TASKS=${POMELO_MAX_CONCURRENT_TASKS:-2}
       - POMELO_TASK_TIMEOUT=${POMELO_TASK_TIMEOUT:-3600}
       - POMELO_LOG_LEVEL=${POMELO_LOG_LEVEL:-INFO}
+      # 只信任 nginx 的固定内网地址；同网段其他容器/宿主机网关不能伪造 XFF 冒充本机
+      - POMELO_TRUSTED_PROXIES=${POMELO_TRUSTED_PROXIES:-172.28.0.10}
     volumes:
       - ./data:/app/data
       - ./output:/app/output
@@ -30,6 +35,7 @@ services:
       - ./models:/app/models
     networks:
       - pomelo-network
+    ipv4_address: 172.28.0.11
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -80,12 +86,16 @@ services:
       - backend
     networks:
       - pomelo-network
+    ipv4_address: 172.28.0.10
     profiles:
       - nginx
 
 networks:
   pomelo-network:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
 
 volumes:
   pomelo-data:

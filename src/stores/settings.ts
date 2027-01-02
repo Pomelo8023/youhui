@@ -4,9 +4,36 @@
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
 import type { GlobalSettings, LLMConfig, ModelInfo } from '../types';
-import { API_BASE_URL } from '../lib/api-base';
+import { API_BASE_URL, apiFetch } from '../lib/api-base';
 
 const STORAGE_KEY = 'youhui_settings';
+const SESSION_API_KEY = 'youhui_llm_api_key_session';
+
+function readSessionApiKey(): string {
+  try {
+    return sessionStorage.getItem(SESSION_API_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function writeSessionApiKey(value: string): void {
+  try {
+    if (value) sessionStorage.setItem(SESSION_API_KEY, value);
+    else sessionStorage.removeItem(SESSION_API_KEY);
+  } catch {
+    /* 隐私模式忽略 */
+  }
+}
+
+/** 持久化/导出设置时剔除 API Key，避免被数据备份带出 */
+function withoutApiKey(settingsValue: GlobalSettings): GlobalSettings {
+  const clone = JSON.parse(JSON.stringify(settingsValue)) as GlobalSettings;
+  if (clone.llmConfig) {
+    clone.llmConfig = { ...clone.llmConfig, apiKey: '' };
+  }
+  return clone;
+}
 
 const defaultSettings: GlobalSettings = {
   defaultModel: 'minimax-h3-local',
@@ -55,6 +82,22 @@ function loadSettings(): GlobalSettings {
     if (saved) {
       const parsed = JSON.parse(saved);
       const merged = { ...defaultSettings, ...parsed };
+      const legacyApiKey = String(parsed?.llmConfig?.apiKey || '');
+      const sessionApiKey = readSessionApiKey();
+      if (legacyApiKey) writeSessionApiKey(legacyApiKey);
+      merged.llmConfig = {
+        ...defaultSettings.llmConfig,
+        ...(merged.llmConfig || {}),
+        apiKey: sessionApiKey || legacyApiKey || '',
+      };
+      // 旧版把 Key 明文写在 localStorage：读取后立即清除持久副本
+      if (legacyApiKey) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(withoutApiKey(merged)));
+        } catch {
+          /* ignore */
+        }
+      }
       // 旧版本默认浅色：未显式切换过主题的旧设置一次性迁移到暗色
       if (merged.theme === 'light' && parsed?.themeSetByUser !== true) {
         merged.theme = 'dark';
@@ -79,10 +122,11 @@ export const useSettingsStore = defineStore('settings', () => {
   const settings = ref<GlobalSettings>(loadSettings());
   const models = ref<ModelInfo[]>(defaultModels);
 
-  // 保存到localStorage
+  // 保存到localStorage（API Key 只留在 sessionStorage，不落持久存储）
   function save() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings.value));
+      writeSessionApiKey(settings.value.llmConfig?.apiKey || '');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(withoutApiKey(settings.value)));
     } catch (e) {
       console.error('[Settings] 保存设置失败:', e);
     }
@@ -104,7 +148,8 @@ export const useSettingsStore = defineStore('settings', () => {
   // 加载模型列表：优先后端注册表，失败再退回内置三项
   async function loadModels() {
     try {
-      const res = await fetch(`${API_BASE_URL}/models`);
+      const res = await apiFetch(`${API_BASE_URL}/models`, { silent: true });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const list = (data?.models || []) as any[];
       if (Array.isArray(list) && list.length) {
@@ -133,14 +178,21 @@ export const useSettingsStore = defineStore('settings', () => {
 
   // 导出设置
   function exportSettings(): string {
-    return JSON.stringify(settings.value, null, 2);
+    return JSON.stringify(withoutApiKey(settings.value), null, 2);
   }
 
   // 导入设置
   function importSettings(json: string): boolean {
     try {
       const parsed = JSON.parse(json);
-      settings.value = { ...defaultSettings, ...parsed };
+      const currentApiKey = settings.value.llmConfig?.apiKey || '';
+      const next = { ...defaultSettings, ...parsed };
+      next.llmConfig = {
+        ...defaultSettings.llmConfig,
+        ...(next.llmConfig || {}),
+        apiKey: currentApiKey,
+      };
+      settings.value = next;
       return true;
     } catch (e) {
       console.error('[Settings] 导入设置失败:', e);

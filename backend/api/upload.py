@@ -13,14 +13,15 @@ import shutil
 import logging
 from typing import Optional, Dict, Any
 from pathlib import Path
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 from pydantic import BaseModel
 
 from utils import get_logger, get_config
+from core.local_admin import require_local_admin
 from core.runtime_paths import workflow_templates_dir, writable_dir
 from utils.upload_security import (
     is_safe_filename, sanitize_filename, validate_file_size,
-    is_safe_zip_member, validate_json_workflow
+    is_safe_zip_member, validate_zip_archive, validate_json_workflow
 )
 from workflow_engine.workflow_manager import is_safe_template_id
 
@@ -39,7 +40,8 @@ MODELS_DIR = COMFYUI_DIR / "models"
 
 # 文件大小限制（字节）
 MAX_WORKFLOW_SIZE = 10 * 1024 * 1024      # 工作流：10MB
-MAX_PLUGIN_SIZE = 100 * 1024 * 1024        # 插件：100MB
+MAX_PLUGIN_SIZE = 100 * 1024 * 1024        # 插件压缩包：100MB
+MAX_PLUGIN_UNCOMPRESSED = 300 * 1024 * 1024  # 插件解压后总大小：300MB（防 Zip Bomb）
 MAX_MODEL_SIZE = 2 * 1024 * 1024 * 1024    # 模型：2GB
 
 def format_size(size_bytes: int) -> str:
@@ -146,8 +148,27 @@ async def upload_workflow(
 
         # 保存文件
         output_path = WORKFLOW_TEMPLATES_DIR / f"{template_id}.json"
-        with open(output_path, 'w', encoding='utf-8') as f:
-            json.dump(template, f, ensure_ascii=False, indent=2)
+        tmp_path = output_path.with_suffix(".json.tmp")
+        try:
+            with open(tmp_path, 'w', encoding='utf-8') as f:
+                json.dump(template, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_path, output_path)
+        finally:
+            if tmp_path.exists():
+                try:
+                    tmp_path.unlink()
+                except OSError:
+                    pass
+
+        # 立刻刷新模板库与模型注册表，让新上传的工作流无需重启即可被自动发现
+        try:
+            from workflow_engine.workflow_manager import get_workflow_manager
+            from adapters.model_registry import refresh_model_registry
+
+            get_workflow_manager().reload()
+            refresh_model_registry(reload_templates=False)
+        except Exception as refresh_exc:  # noqa: BLE001
+            logger.warning("上传后刷新模型注册表失败（重启后生效）: %s", refresh_exc)
 
         logger.info(f"工作流上传成功: {template_id} -> {output_path}")
 
@@ -174,14 +195,15 @@ async def upload_workflow(
 # 2. 插件上传
 # ============================================================
 
-@router.post("/plugin", response_model=UploadResponse)
+@router.post("/plugin", response_model=UploadResponse, dependencies=[Depends(require_local_admin)])
 async def upload_plugin(
     file: UploadFile = File(...),
-    auto_install_deps: bool = Form(True),
+    auto_install_deps: bool = Form(False),
 ):
     """
     上传ComfyUI插件（ZIP格式）
-    自动解压到 custom_nodes 目录，可选自动安装依赖
+    仅本机确认后可用；解压到 custom_nodes 目录。
+    出于安全考虑不再自动执行 pip install，如插件带 requirements.txt 需手动安装。
     """
     try:
         # 验证文件名安全
@@ -258,6 +280,10 @@ async def upload_plugin(
         try:
             with zipfile.ZipFile(temp_zip, 'r') as zip_ref:
                 # Zip Slip防护：检查每个成员路径
+                zip_ok, zip_msg = validate_zip_archive(zip_ref, MAX_PLUGIN_UNCOMPRESSED)
+                if not zip_ok:
+                    _cleanup_temp()
+                    return UploadResponse(success=False, message=zip_msg)
                 for member in zip_ref.namelist():
                     if not is_safe_zip_member(member, extract_dir):
                         _cleanup_temp()
@@ -300,40 +326,36 @@ async def upload_plugin(
         shutil.move(str(plugin_root), str(target_dir))
 
         # 检查requirements.txt
+        # 安全策略：禁止自动执行 pip install（避免插件包获得任意代码/依赖安装权限）
         requirements_path = target_dir / "requirements.txt"
         deps_installed = False
-        if requirements_path.exists() and auto_install_deps:
-            import sys
-
-            if getattr(sys, "frozen", False):
-                # 打包后 sys.executable 是 backend.exe，拿它跑 pip 等于再启动一个后端
-                logger.warning("打包环境无法自动安装插件依赖，请用 ComfyUI 的 python 手动执行 requirements.txt")
-            else:
-                try:
-                    import subprocess
-                    result = subprocess.run(
-                        [sys.executable, "-m", "pip", "install", "-r", str(requirements_path)],
-                        capture_output=True,
-                        text=True,
-                        timeout=120
-                    )
-                    deps_installed = result.returncode == 0
-                    logger.info(f"插件依赖安装结果: {'成功' if deps_installed else '失败'}")
-                except Exception as e:
-                    logger.warning(f"自动安装依赖失败: {e}")
+        deps_note = ""
+        if requirements_path.exists():
+            deps_note = (
+                "插件包含 requirements.txt。出于安全考虑不会自动执行 pip install，"
+                "请使用 ComfyUI 对应的 Python 环境手动安装该文件中的依赖。"
+            )
+            if auto_install_deps:
+                logger.warning("已忽略 auto_install_deps=True：自动安装插件依赖功能已禁用")
+            logger.info(f"插件 {plugin_name} 含 requirements.txt，已跳过自动安装依赖")
 
         # 清理临时文件
         _cleanup_temp()
 
         logger.info(f"插件上传成功: {plugin_name} -> {target_dir}")
+        message = f"插件 '{plugin_name}' 安装成功！请重启ComfyUI生效"
+        if deps_note:
+            message = f"{message}（依赖未自动安装，请手动处理 requirements.txt）"
 
         return UploadResponse(
             success=True,
-            message=f"插件 '{plugin_name}' 安装成功！请重启ComfyUI生效",
+            message=message,
             data={
                 "plugin_name": plugin_name,
                 "path": str(target_dir),
                 "deps_installed": deps_installed,
+                "deps_note": deps_note,
+                "requirements_file": str(requirements_path) if requirements_path.exists() else "",
                 "needs_restart": True
             }
         )
@@ -368,10 +390,12 @@ MODEL_TYPES = {
     "configs": "configs",
 }
 
-# 支持的模型文件扩展名
-MODEL_EXTENSIONS = {
-    '.ckpt', '.pth', '.pt', '.bin', '.safetensors', '.gguf',
-    '.onnx', '.pkl', '.joblib', '.h5', '.pb', '.tflite'
+# 默认仅允许不会触发 pickle 反序列化执行的模型格式
+MODEL_EXTENSIONS = {'.safetensors', '.gguf', '.onnx'}
+
+# 旧式序列化/可执行图格式：默认禁用，仅在配置显式放开且本机确认后允许
+LEGACY_MODEL_EXTENSIONS = {
+    '.ckpt', '.pth', '.pt', '.bin', '.pkl', '.joblib', '.h5', '.pb', '.tflite'
 }
 
 
@@ -381,11 +405,15 @@ async def get_model_types():
     return UploadResponse(
         success=True,
         message="支持的模型类型",
-        data={"types": list(MODEL_TYPES.keys())}
+        data={
+            "types": list(MODEL_TYPES.keys()),
+            "extensions": sorted(MODEL_EXTENSIONS),
+            "legacy_formats_enabled": bool(getattr(config, "allow_legacy_model_formats", False)),
+        }
     )
 
 
-@router.post("/model", response_model=UploadResponse)
+@router.post("/model", response_model=UploadResponse, dependencies=[Depends(require_local_admin)])
 async def upload_model(
     file: UploadFile = File(...),
     model_type: str = Form("checkpoint"),
@@ -393,7 +421,7 @@ async def upload_model(
 ):
     """
     上传模型文件
-    自动保存到 ComfyUI/models 对应目录
+    仅本机确认后可用；自动保存到 ComfyUI/models 对应目录
     """
     try:
         # 验证文件名安全
@@ -410,10 +438,21 @@ async def upload_model(
 
         # 验证文件扩展名
         file_ext = Path(file.filename).suffix.lower()
-        if file_ext not in MODEL_EXTENSIONS:
+        if file_ext in LEGACY_MODEL_EXTENSIONS:
+            if not bool(getattr(config, "allow_legacy_model_formats", False)):
+                return UploadResponse(
+                    success=False,
+                    message=(
+                        f"出于安全考虑，已禁止上传旧式序列化/可执行模型格式 {file_ext}。"
+                        f"请使用安全格式: {', '.join(sorted(MODEL_EXTENSIONS))}；"
+                        "如确需旧格式，请将配置 allow_legacy_model_formats 显式设为 true 后在本机确认上传。"
+                    )
+                )
+        elif file_ext not in MODEL_EXTENSIONS:
+            allowed = sorted(MODEL_EXTENSIONS | LEGACY_MODEL_EXTENSIONS)
             return UploadResponse(
                 success=False,
-                message=f"不支持的模型文件格式: {file_ext}，支持的格式: {', '.join(MODEL_EXTENSIONS)}"
+                message=f"不支持的模型文件格式: {file_ext}，支持的格式: {', '.join(allowed)}"
             )
 
         # 检查文件大小
@@ -532,6 +571,15 @@ async def delete_uploaded_workflow(payload: dict):
             return UploadResponse(success=False, message="文件不存在")
 
         target.unlink()
+        # 立即重载模板库并刷新注册表，避免已删除模板仍可被选中
+        try:
+            from workflow_engine.workflow_manager import get_workflow_manager
+            from adapters.model_registry import refresh_model_registry
+
+            get_workflow_manager().reload()
+            refresh_model_registry(reload_templates=False)
+        except Exception as refresh_exc:  # noqa: BLE001
+            logger.warning("删除工作流后刷新模型注册表失败（重启后生效）: %s", refresh_exc)
         logger.info("工作流已删除: %s", target)
         return UploadResponse(success=True, message="已删除", data={"path": str(target)})
     except Exception as e:
@@ -575,7 +623,7 @@ async def list_installed_models():
             models = []
             if model_dir.exists():
                 for f in model_dir.rglob("*"):
-                    if f.is_file() and f.suffix.lower() in MODEL_EXTENSIONS:
+                    if f.is_file() and f.suffix.lower() in (MODEL_EXTENSIONS | LEGACY_MODEL_EXTENSIONS):
                         models.append({
                             "name": f.name,
                             "path": str(f),

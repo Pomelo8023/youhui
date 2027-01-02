@@ -57,6 +57,10 @@ backend/data/*.db-journal
 AI审计源码包/
 backend/config.json
 
+# ===== 自动更新运行时状态（缓存/已安装社区工作流副本，随使用动态变化） =====
+backend/data/workflow_updates/
+backend/workflow_engine/workflow_templates/community/
+
 # ===== 测试覆盖率产物 =====
 backend/coverage.xml
 .coverage
@@ -97,5 +101,4 @@ storage/
 output/
 /data/
 
-# GitHub Actions 工作流保留在本地（推送令牌未含 workflow scope）
-/.github/workflows/
+# GitHub Actions 工作流随仓库提交，CI/CD 由远端 Actions 执行

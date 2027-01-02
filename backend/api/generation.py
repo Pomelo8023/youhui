@@ -5,14 +5,16 @@
 """
 
 import asyncio
+import re
 import time
+import uuid
 from pathlib import Path
 from typing import Optional, Dict, Any
 from fastapi import APIRouter, HTTPException, BackgroundTasks, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
-from adapters.model_registry import get_model_registry
+from adapters.model_registry import get_model_registry, is_local_model, resolve_model_id
 from utils import (
     PomeloError,
     ErrorCode,
@@ -37,21 +39,138 @@ logger = get_logger("api-generation", config.log_level)
 
 # ==================== 数据模型 ====================
 
+_SAFE_EXTRA_KEY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]{0,48}$")
+_RESERVED_EXTRA_KEYS = {
+    "prompt", "resolution", "duration", "steps", "seed", "workflow_id",
+    "model_id", "first_frame", "last_frame", "ref_images", "engine",
+}
+
+
 class GenerateRequest(BaseModel):
-    model_id: str
-    prompt: str
-    resolution: Optional[str] = "768原生"
-    duration: Optional[int] = 5
-    steps: Optional[int] = 12
-    seed: Optional[int] = -1
-    first_frame: Optional[str] = None
-    last_frame: Optional[str] = None
-    ref_images: Optional[list] = None
-    workflow_id: Optional[str] = None
+    model_id: str = Field(min_length=1, max_length=100)
+    prompt: str = Field(min_length=1, max_length=20000)
+    resolution: Optional[str] = Field(default="768原生", max_length=64)
+    duration: Optional[int] = Field(default=5, ge=1, le=120)
+    steps: Optional[int] = Field(default=12, ge=1, le=200)
+    seed: Optional[int] = Field(default=-1, ge=-1, le=2**63 - 1)
+    first_frame: Optional[str] = Field(default=None, max_length=4096)
+    last_frame: Optional[str] = Field(default=None, max_length=4096)
+    ref_images: Optional[list] = Field(default=None, max_length=16)
+    workflow_id: Optional[str] = Field(default=None, max_length=128)
     extra_params: Optional[Dict[str, Any]] = None
+
+    @field_validator("prompt")
+    @classmethod
+    def _prompt_not_blank(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("prompt 不能为空")
+        return value
+
+    @field_validator("ref_images")
+    @classmethod
+    def _ref_images_safe(cls, value):
+        if value is None:
+            return value
+        for item in value:
+            if not isinstance(item, str) or len(item) > 4096:
+                raise ValueError("ref_images 只允许长度不超过 4096 的字符串路径")
+        return value
+
+    @field_validator("extra_params")
+    @classmethod
+    def _extra_params_safe(cls, value):
+        if value is None:
+            return value
+        if len(value) > 30:
+            raise ValueError("extra_params 参数过多（最多 30 个）")
+        cleaned: Dict[str, Any] = {}
+        for key, val in value.items():
+            if not isinstance(key, str) or not _SAFE_EXTRA_KEY_RE.match(key):
+                raise ValueError(f"extra_params 含非法参数名: {key!r}")
+            if key.lower() in _RESERVED_EXTRA_KEYS:
+                raise ValueError(f"extra_params 不允许覆盖核心参数: {key}")
+            if isinstance(val, (dict, list)):
+                raise ValueError(f"extra_params.{key} 只允许标量值")
+            if isinstance(val, str) and len(val) > 2000:
+                raise ValueError(f"extra_params.{key} 文本过长")
+            cleaned[key] = val
+        return cleaned
 
 
 # ==================== 生成任务 ====================
+
+async def _submit_via_task_queue(model_id: str, params: Dict[str, Any], adapter, is_local: bool) -> Dict[str, Any]:
+    """通过全局 GPUTaskQueue 提交任务，真正应用 max_concurrent_* / max_queue_size 配置。
+
+    队列 worker 持有本地/云端并发信号量；这里等待"提交完成"事件（不是整段视频生成完成），
+    因此不会让 HTTP 请求一直挂到出片，同时避免并发提交打爆 ComfyUI/云端配额。
+    """
+    from utils.task_queue import TaskPriority
+
+    queue = get_task_queue()
+    await queue.start()
+
+    done = asyncio.Event()
+    holder: Dict[str, Any] = {}
+
+    async def execute(p: Dict[str, Any]):
+        try:
+            job = await run_in_threadpool(adapter.generate, p)
+            # 本地瞬时故障（ComfyUI 重启/连接抖动）重试一次
+            if is_local and not job.get("success"):
+                err_text = (job.get("error") or "").lower()
+                transient = any(k in err_text for k in ("connection", "refused", "timeout", "timed out", "断开", "未就绪", "actively refused"))
+                if transient:
+                    logger.warning(f"提交失败，疑似瞬时故障，清理显存后重试一次: {job.get('error')}")
+                    try:
+                        from core.preflight import free_comfyui_memory
+                        free_comfyui_memory(get_config().comfyui_url)
+                    except Exception:  # noqa: BLE001
+                        pass
+                    await asyncio.sleep(2)
+                    job = await run_in_threadpool(adapter.generate, p)
+            holder["job"] = job
+            return job
+        except Exception as exc:  # noqa: BLE001
+            holder["error"] = str(exc)
+            raise
+        finally:
+            done.set()
+
+    try:
+        await queue.submit(
+            job_id=f"pending-{uuid.uuid4().hex}",
+            model_id=model_id,
+            params=params,
+            priority=TaskPriority.NORMAL,
+            execute_func=execute,
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise PomeloError(
+            code=ErrorCode.MODEL_GENERATION_FAILED,
+            message=f"任务队列已满或不可用: {exc}",
+            category=ErrorCategory.RETRYABLE,
+            status_code=503,
+        )
+
+    await done.wait()
+    if holder.get("error"):
+        raise PomeloError(
+            code=ErrorCode.MODEL_GENERATION_FAILED,
+            message=f"生成失败: {holder['error']}",
+            category=ErrorCategory.RETRYABLE,
+            status_code=500,
+        )
+    job = holder.get("job")
+    if not isinstance(job, dict):
+        raise PomeloError(
+            code=ErrorCode.MODEL_GENERATION_FAILED,
+            message="生成失败: 适配器未返回有效结果",
+            category=ErrorCategory.RETRYABLE,
+            status_code=500,
+        )
+    return job
+
 
 @router.post("/generate")
 async def generate_video(request: GenerateRequest, background_tasks: BackgroundTasks):
@@ -61,7 +180,7 @@ async def generate_video(request: GenerateRequest, background_tasks: BackgroundT
 
         # 获取模型适配器（老前端/老配置里写的是 minimax-h3，映射到本地 H3 适配器）
         from workflow_engine.workflow_manager import MODEL_ID_ALIASES
-        model_id = MODEL_ID_ALIASES.get(request.model_id, request.model_id)
+        model_id = resolve_model_id(MODEL_ID_ALIASES.get(request.model_id, request.model_id))
         registry = get_model_registry()
         adapter = registry.get_adapter(model_id)
         if not adapter:
@@ -76,6 +195,7 @@ async def generate_video(request: GenerateRequest, background_tasks: BackgroundT
         # 全局种子防漂移：若用户未显式指定 seed，自动从项目级 global_seed 推导
         from utils.seed_manager import resolve_seed
         effective_seed = resolve_seed(request.seed if request.seed and request.seed >= 0 else None, shot_index=0)
+        safe_extras = dict(request.extra_params or {})
         params = {
             "prompt": request.prompt,
             "resolution": request.resolution,
@@ -87,25 +207,27 @@ async def generate_video(request: GenerateRequest, background_tasks: BackgroundT
             "ref_images": request.ref_images or [],
             "workflow_id": request.workflow_id,
         }
-        if request.extra_params:
-            params.update(request.extra_params)
+        # extra_params 已在模型中过滤，禁止覆盖核心字段；同时保留嵌套副本供模板读取
+        params.update(safe_extras)
+        params["extra_params"] = safe_extras
 
-        is_local = "cloud" not in (model_id or "") and (request.extra_params or {}).get("engine") != "cloud"
+        # 引擎类型只由模型配置/适配器/模板来源决定，不能由请求里的 extra_params.engine 伪造
+        is_local = is_local_model(model_id)
 
         # 本地模型先做一次 ComfyUI 连通性预检：连不上就直接告诉用户，
         # 而不是排进队列后等半天再报一个看不懂的 connection refused
         if is_local:
             try:
                 from core.diagnostics import check_comfyui
-                pre = check_comfyui(get_config().comfyui_url, timeout=2.0)
+                pre = await asyncio.to_thread(check_comfyui, get_config().comfyui_url, timeout=2.0)
                 if pre["status"] == "error":
                     # 地址可能过期（用户换了端口/第一次启动）——现扫一次再决定，
                     # 别让用户为"没点过扫描"买单
                     try:
                         from utils.comfyui_discovery import discover
-                        got = discover(deep=False, timeout=1.2)
+                        got = await asyncio.to_thread(discover, deep=False, timeout=1.2)
                         if got.get("found"):
-                            pre = check_comfyui(got["url"], timeout=2.0)
+                            pre = await asyncio.to_thread(check_comfyui, got["url"], timeout=2.0)
                     except Exception as de:  # noqa: BLE001 - 扫描失败不影响原有报错
                         logger.debug(f"生成前自动扫描跳过: {de}")
                 if pre["status"] == "error":
@@ -123,7 +245,9 @@ async def generate_video(request: GenerateRequest, background_tasks: BackgroundT
             # 显存自适应：按可用显存判断这次分辨率/时长跑不跑得动
             try:
                 from core.preflight import check_vram_for_request
-                vram = check_vram_for_request(get_config().comfyui_url, params["resolution"], params["duration"])
+                vram = await asyncio.to_thread(
+                    check_vram_for_request, get_config().comfyui_url, params["resolution"], params["duration"]
+                )
                 auto_downgrade = bool((request.extra_params or {}).get("auto_downgrade"))
                 if vram.get("level") == "block":
                     if auto_downgrade and vram.get("recommend"):
@@ -144,22 +268,8 @@ async def generate_video(request: GenerateRequest, background_tasks: BackgroundT
             except Exception as e:  # noqa: BLE001
                 logger.debug(f"显存预检跳过: {e}")
 
-        # 上传素材 + 提交工作流都是同步 HTTP，放线程里跑，别把事件循环堵死
-        job = await run_in_threadpool(adapter.generate, params)
-
-        # 瞬时故障（ComfyUI 重启/连接抖动）自动重试一次，重试前先释放显存
-        if is_local and not job.get("success"):
-            err_text = (job.get("error") or "").lower()
-            transient = any(k in err_text for k in ("connection", "refused", "timeout", "timed out", "断开", "未就绪", "actively refused"))
-            if transient:
-                logger.warning(f"提交失败，疑似瞬时故障，清理显存后重试一次: {job.get('error')}")
-                try:
-                    from core.preflight import free_comfyui_memory
-                    free_comfyui_memory(get_config().comfyui_url)
-                except Exception:  # noqa: BLE001
-                    pass
-                await asyncio.sleep(2)
-                job = await run_in_threadpool(adapter.generate, params)
+        # 上传素材 + 提交工作流都是同步 HTTP，放线程里跑，经任务队列按并发上限调度
+        job = await _submit_via_task_queue(model_id, params, adapter, is_local)
         
         # 检查是否成功
         if not job.get("success", False):
@@ -172,7 +282,7 @@ async def generate_video(request: GenerateRequest, background_tasks: BackgroundT
                 status_code=500
             )
 
-        # 保存任务到存储
+        # 保存任务到存储（队列任务已由 worker 记录，真实 job_id 进入状态轮询）
         storage = get_task_storage()
         storage.save_task(
             job_id=job["job_id"],
@@ -180,10 +290,6 @@ async def generate_video(request: GenerateRequest, background_tasks: BackgroundT
             params=params,
             status=job.get("status", "pending")
         )
-
-        # 添加到任务队列（任务已通过adapter.generate提交，暂不重复添加）
-        # task_queue = get_task_queue()
-        # task_queue.add_task(job["job_id"], priority=TaskPriority.NORMAL)
 
         # 后台任务：轮询任务状态
         background_tasks.add_task(poll_task_status, job["job_id"], model_id)
@@ -226,8 +332,7 @@ def _release_gpu_if_local(model_id: str) -> None:
     "显存不足（当前可用 854MB）"这种自身预检挡回去，看起来像模型坏了。
     """
     try:
-        from configs.model_configs import MODEL_CONFIGS
-        if (MODEL_CONFIGS.get(model_id) or {}).get("type") != "local":
+        if not is_local_model(model_id):
             return
         from core.preflight import free_comfyui_memory
         if free_comfyui_memory(get_config().comfyui_url):
@@ -352,7 +457,7 @@ async def get_generation_status(job_id: str, model_id: Optional[str] = Query(Non
 
         registry = get_model_registry()
         from workflow_engine.workflow_manager import MODEL_ID_ALIASES
-        model_id = MODEL_ID_ALIASES.get(model_id, model_id) if model_id else model_id
+        model_id = resolve_model_id(MODEL_ID_ALIASES.get(model_id, model_id)) if model_id else model_id
         adapter = registry.get_adapter(model_id) if model_id else None
         if not adapter:
             raise PomeloError(
@@ -423,6 +528,7 @@ async def get_generation_result(job_id: str, model_id: Optional[str] = Query(Non
             )
 
         registry = get_model_registry()
+        model_id = resolve_model_id(model_id)
         adapter = registry.get_adapter(model_id)
         if not adapter:
             raise PomeloError(
@@ -628,7 +734,7 @@ async def cancel_task(job_id: str, model_id: Optional[str] = Query(None)):
 
         # 2) 无论队列是否命中，都要通知 ComfyUI 停掉 GPU 上的任务，
         #    否则界面上取消了，显卡还在白烧
-        mid = model_id or task.get("model_id")
+        mid = resolve_model_id(model_id or task.get("model_id"))
         try:
             adapter = get_model_registry().get_adapter(mid) if mid else None
             if adapter and hasattr(adapter, "cancel"):

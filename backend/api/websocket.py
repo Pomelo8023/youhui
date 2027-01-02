@@ -25,9 +25,16 @@ async def websocket_endpoint(websocket: WebSocket, client_id: Optional[str] = Qu
 
     # Origin 校验：防恶意网页跨站连接本机 WebSocket 劫持同步上下文
     try:
-        from utils.security import is_allowed_host_header, is_loopback_host, is_origin_allowed
+        from utils.security import (
+            get_client_ip_from_headers,
+            is_allowed_host_header,
+            is_loopback_host,
+            is_origin_allowed,
+            is_valid_api_key,
+        )
         host_hdr = websocket.headers.get("host", "")
         peer_host = websocket.client.host if websocket.client else ""
+        client_ip = get_client_ip_from_headers(peer_host, websocket.headers)
         if not is_allowed_host_header(host_hdr, peer_host):
             await websocket.close(code=1008, reason="Host 不受信任")
             return
@@ -36,14 +43,17 @@ async def websocket_endpoint(websocket: WebSocket, client_id: Optional[str] = Qu
             await websocket.close(code=1008, reason="Origin 不受信任")
             return
 
-        host = (websocket.client.host if websocket.client else "") or ""
-        is_local = is_loopback_host(host)
+        is_local = is_loopback_host(client_ip)
         if not is_local:
-            from core.access_token import COOKIE_NAME, verify_access_token
-            token = t or websocket.query_params.get("t") or websocket.cookies.get(COOKIE_NAME)
-            if not verify_access_token(token):
-                await websocket.close(code=1008, reason="未配对")
-                return
+            # API Key 或配对令牌二选一，和 HTTP 接口的认证边界保持一致
+            if is_valid_api_key(websocket.headers):
+                pass
+            else:
+                from core.access_token import COOKIE_NAME, verify_access_token
+                token = t or websocket.query_params.get("t") or websocket.cookies.get(COOKIE_NAME)
+                if not verify_access_token(token):
+                    await websocket.close(code=1008, reason="未配对")
+                    return
     except Exception as e:
         logger.warning(f"WebSocket 配对校验异常，拒绝连接: {e}")
         await websocket.close(code=1008, reason="配对校验失败")

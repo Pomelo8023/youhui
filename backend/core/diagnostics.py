@@ -428,7 +428,7 @@ def validate_workflow_file(path: str, comfyui_url: Optional[str] = None, comfyui
     """按路径校验工作流文件（限制在项目目录内）"""
     target = Path(path).resolve()
     backend_root = BACKEND_DIR.resolve()
-    if not str(target).startswith(str(backend_root)):
+    if target != backend_root and not target.is_relative_to(backend_root):
         return {"ok": False, "issues": [{
             "level": "error", "code": "outside_project",
             "message": "只允许校验项目目录内的工作流文件", "hint": "",

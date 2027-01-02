@@ -6,6 +6,7 @@
 import os
 import re
 import time
+import uuid
 import shutil
 import logging
 from typing import List, Optional
@@ -25,6 +26,33 @@ REF_IMG_DIR = DATA_DIR / "character_refs"
 REF_IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 _SAFE_EXT_RE = re.compile(r"^\.[A-Za-z0-9]{1,5}$")
+_SAFE_SEGMENT_RE = re.compile(r"^[\w\u4e00-\u9fa5 .-]{1,80}$")
+_ALLOWED_REF_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+_MAX_REF_IMAGE_SIZE = 20 * 1024 * 1024
+_MAX_REF_FILES_PER_REQUEST = 30
+_MAX_REF_FILES_PER_CHARACTER = 100
+
+
+def _safe_ref_dir(project_id: str, name: str):
+    """参考图目录必须落在 REF_IMG_DIR 内，拒绝 ..、斜杠、反斜杠等穿越字符"""
+    pid = str(project_id or "").strip()
+    char_name = str(name or "").strip()
+    if not _SAFE_SEGMENT_RE.match(pid) or ".." in pid:
+        raise HTTPException(status_code=400, detail="非法项目 ID")
+    if (
+        not char_name
+        or char_name in (".", "..")
+        or ".." in char_name
+        or "/" in char_name
+        or "\\" in char_name
+        or not _SAFE_SEGMENT_RE.match(char_name)
+    ):
+        raise HTTPException(status_code=400, detail="非法角色名称")
+    base = REF_IMG_DIR.resolve()
+    candidate = (base / f"{pid}_{char_name}").resolve()
+    if candidate == base or not candidate.is_relative_to(base):
+        raise HTTPException(status_code=400, detail="非法角色目录")
+    return candidate
 
 
 class TrainLoraReq(BaseModel):
@@ -42,18 +70,47 @@ async def upload_reference_images(
     if not p:
         raise HTTPException(404, "项目不存在")
 
-    char_dir = REF_IMG_DIR / f"{project_id}_{name}"
+    if len(files) > _MAX_REF_FILES_PER_REQUEST:
+        raise HTTPException(400, f"单次最多上传 {_MAX_REF_FILES_PER_REQUEST} 张参考图")
+
+    char_dir = _safe_ref_dir(project_id, name)
+    existing_total = 0
+    for c in p.characters:
+        if c.get("name") == name:
+            existing_total = len(c.get("reference_images", []) or [])
+            break
+    if existing_total + len(files) > _MAX_REF_FILES_PER_CHARACTER:
+        raise HTTPException(400, f"每个角色最多保留 {_MAX_REF_FILES_PER_CHARACTER} 张参考图")
     char_dir.mkdir(parents=True, exist_ok=True)
 
     saved = []
     for f in files:
-        ext = os.path.splitext(f.filename or "")[1]
-        if not _SAFE_EXT_RE.match(ext or ""):
-            ext = ".png"
-        fname = f"{int(time.time())}_{len(saved)}{ext}"
+        ext = os.path.splitext(f.filename or "")[1].lower()
+        if ext not in _ALLOWED_REF_EXTS:
+            raise HTTPException(400, f"不支持的图片格式: {ext or '未知'}（仅允许 png/jpg/jpeg/webp/bmp）")
+        fname = f"{int(time.time())}_{len(saved)}_{uuid.uuid4().hex[:6]}{ext}"
         fpath = char_dir / fname
+        size = 0
         with open(fpath, "wb") as out:
-            shutil.copyfileobj(f.file, out)
+            while True:
+                chunk = await f.read(1024 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > _MAX_REF_IMAGE_SIZE:
+                    out.close()
+                    try:
+                        fpath.unlink()
+                    except OSError:
+                        pass
+                    raise HTTPException(413, "单张参考图不能超过 20MB")
+                out.write(chunk)
+        if size == 0:
+            try:
+                fpath.unlink()
+            except OSError:
+                pass
+            raise HTTPException(400, "参考图不能为空")
         rel = fpath.relative_to(DATA_DIR)
         saved.append("/data/" + str(rel).replace("\\", "/"))
 
@@ -101,7 +158,7 @@ def train_lora(project_id: str, name: str, req: TrainLoraReq):
             "1": {
                 "class_type": "LoraTrainer",
                 "inputs": {
-                    "train_data_dir": str(REF_IMG_DIR / f"{project_id}_{name}"),
+                    "train_data_dir": str(_safe_ref_dir(project_id, name)),
                     "output_dir": str(DATA_DIR / "lora_output"),
                     "model": "base_model.safetensors",
                     "network_dim": 32,  # Rank 16-64

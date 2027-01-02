@@ -11,6 +11,7 @@ import os
 import json
 import re
 import shutil
+import time
 from core.logger import get_logger
 from services.model_config_store import model_config_store
 
@@ -25,10 +26,10 @@ WORKFLOW_TEMPLATE_DIR = str(workflow_templates_dir())
 
 
 def _validate_model_id(model_id: str) -> str:
-    """模型 ID 仅允许字母数字开头的字母/数字/下划线/点/连字符，禁止 .. 与路径分隔符"""
+    """模型 ID 仅允许字母数字开头的字母/数字/下划线/点/连字符，最长 64，禁止 .. 与路径分隔符"""
     if (
         not model_id
-        or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", model_id)
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", model_id)
         or ".." in model_id
     ):
         raise HTTPException(status_code=400, detail="非法的模型ID")
@@ -47,7 +48,7 @@ def _safe_model_dir(model_id: str) -> str:
 # ==================== 请求模型 ====================
 
 class AddModelRequest(BaseModel):
-    """添加模型请求"""
+    """添加模型请求（本地/云端统一；云端协议字段可选，不填自动推断）"""
     id: str
     name: str
     type: str  # local / cloud
@@ -56,8 +57,27 @@ class AddModelRequest(BaseModel):
     workflow_template: Optional[str] = ""  # 本地模型需要
     api_base: Optional[str] = ""  # 云端模型需要
     api_key: Optional[str] = ""  # 云端模型需要
+    protocol: Optional[str] = "auto"  # auto / generic / openai_images / openai_chat / runninghub / comfyui_cloud
+    submit_path: Optional[str] = ""
+    status_path: Optional[str] = ""
+    result_path: Optional[str] = ""
+    submit_url: Optional[str] = ""
+    status_url: Optional[str] = ""
+    result_url: Optional[str] = ""
+    cancel_path: Optional[str] = ""
+    cancel_url: Optional[str] = ""
+    workflow_id: Optional[str] = ""
+    model: Optional[str] = ""
+    auth_header: Optional[str] = ""
+    auth_scheme: Optional[str] = ""
+    send_model: Optional[bool] = None
+    body_wrapper: Optional[str] = ""
+    timeout: Optional[float] = None
+    headers: Optional[Dict[str, str]] = None
+    extra_body: Optional[Dict[str, Any]] = None
     capability: Optional[Dict[str, Any]] = None
     param_mapping: Optional[Dict[str, Any]] = None
+    response_mapping: Optional[Dict[str, Any]] = None
     enabled: Optional[bool] = True
 
 
@@ -70,8 +90,27 @@ class UpdateModelRequest(BaseModel):
     workflow_template: Optional[str] = None
     api_base: Optional[str] = None
     api_key: Optional[str] = None
+    protocol: Optional[str] = None
+    submit_path: Optional[str] = None
+    status_path: Optional[str] = None
+    result_path: Optional[str] = None
+    submit_url: Optional[str] = None
+    status_url: Optional[str] = None
+    result_url: Optional[str] = None
+    cancel_path: Optional[str] = None
+    cancel_url: Optional[str] = None
+    workflow_id: Optional[str] = None
+    model: Optional[str] = None
+    auth_header: Optional[str] = None
+    auth_scheme: Optional[str] = None
+    send_model: Optional[bool] = None
+    body_wrapper: Optional[str] = None
+    timeout: Optional[float] = None
+    headers: Optional[Dict[str, str]] = None
+    extra_body: Optional[Dict[str, Any]] = None
     capability: Optional[Dict[str, Any]] = None
     param_mapping: Optional[Dict[str, Any]] = None
+    response_mapping: Optional[Dict[str, Any]] = None
     enabled: Optional[bool] = None
 
 
@@ -127,10 +166,17 @@ async def add_model(request: AddModelRequest):
         # 验证必填字段
         if not config.get("id"):
             raise HTTPException(status_code=400, detail="模型ID不能为空")
+        _validate_model_id(config["id"])
         if not config.get("name"):
             raise HTTPException(status_code=400, detail="模型名称不能为空")
-        if not config.get("type"):
-            raise HTTPException(status_code=400, detail="模型类型不能为空（local/cloud）")
+        if config.get("type") not in ("local", "cloud"):
+            raise HTTPException(status_code=400, detail="模型类型必须是 local 或 cloud")
+        if config.get("type") == "cloud":
+            api_base = str(config.get("api_base") or "").strip()
+            if not api_base:
+                raise HTTPException(status_code=400, detail="云端模型必须填写 api_base")
+            if not api_base.startswith(("http://", "https://")):
+                raise HTTPException(status_code=400, detail="api_base 必须是 http/https 地址")
 
         # 本地模型需要工作流模板
         if config.get("type") == "local" and not config.get("workflow_template"):
@@ -158,7 +204,7 @@ async def add_model(request: AddModelRequest):
 async def update_model(model_id: str, request: UpdateModelRequest):
     """更新模型配置"""
     try:
-        updates = request.dict(exclude_none=True)
+        updates = request.model_dump(exclude_none=True)
         if not updates:
             raise HTTPException(status_code=400, detail="没有需要更新的字段")
 
@@ -171,7 +217,9 @@ async def update_model(model_id: str, request: UpdateModelRequest):
     except HTTPException:
         raise
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        if "不存在" in str(e):
+            raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         logger.error(f"更新模型失败: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"更新模型失败: {e}")
@@ -221,34 +269,75 @@ async def upload_workflow(model_id: str, file: UploadFile = File(...)):
         model_dir = _safe_model_dir(model_id)
         if not file.filename or not file.filename.lower().endswith(".json"):
             raise HTTPException(status_code=400, detail="只支持JSON格式的工作流文件")
-        safe_name, name_reason = is_safe_filename(file.filename)
-        if not safe_name:
+        is_safe, name_reason = is_safe_filename(file.filename)
+        if not is_safe:
             raise HTTPException(status_code=400, detail=f"文件名不安全: {name_reason}")
 
-        # 读取文件内容
-        content = await file.read()
+        # 分块读取并限制大小，避免超大 JSON 占满内存
+        max_bytes = 10 * 1024 * 1024
+        chunks = []
+        total = 0
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise HTTPException(status_code=413, detail="工作流文件过大（上限 10MB）")
+            chunks.append(chunk)
+        content = b"".join(chunks)
         try:
-            workflow_data = json.loads(content.decode("utf-8"))
-        except json.JSONDecodeError:
-            raise HTTPException(status_code=400, detail="工作流文件格式错误，不是有效的JSON")
+            workflow_data = json.loads(content.decode("utf-8-sig"))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            raise HTTPException(status_code=400, detail="工作流文件格式错误，不是有效的UTF-8 JSON")
+        if not isinstance(workflow_data, dict):
+            raise HTTPException(status_code=400, detail="工作流 JSON 顶层必须是对象")
 
-        # 保存工作流模板
+        # 保存工作流模板（使用清洗后的文件名，并校验最终路径仍在模型目录内）
         os.makedirs(model_dir, exist_ok=True)
 
-        workflow_filename = file.filename
-        workflow_path = os.path.join(model_dir, workflow_filename)
-        if os.path.commonpath([model_dir, os.path.realpath(workflow_path)]) != model_dir:
+        workflow_filename = os.path.basename(str(file.filename).strip())
+        if not workflow_filename.lower().endswith(".json"):
+            workflow_filename = f"{workflow_filename}.json"
+        workflow_path = os.path.realpath(os.path.join(model_dir, workflow_filename))
+        base_real = os.path.realpath(model_dir)
+        try:
+            inside = os.path.normcase(os.path.commonpath([base_real, workflow_path])) == os.path.normcase(base_real)
+        except ValueError:
+            inside = False
+        if not inside or workflow_path == base_real:
             raise HTTPException(status_code=400, detail="非法的工作流保存路径")
 
-        with open(workflow_path, "w", encoding="utf-8") as f:
-            json.dump(workflow_data, f, ensure_ascii=False, indent=2)
+        tmp_path = f"{workflow_path}.tmp"
+        try:
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(workflow_data, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_path, workflow_path)
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
 
-        # 更新模型配置
+        # 更新模型配置（先重载模板库，让新上传模板立刻进入自动发现/注册链路）
         config = model_config_store.get_model(model_id)
         if config:
+            try:
+                from workflow_engine.workflow_manager import get_workflow_manager
+
+                get_workflow_manager().reload()
+            except Exception as reload_exc:  # noqa: BLE001
+                logger.warning(f"上传后重载模板库失败（已保存文件）: {reload_exc}")
             model_config_store.update_model(model_id, {
                 "workflow_template": workflow_path
             })
+            try:
+                from adapters.model_registry import refresh_model_registry
+
+                refresh_model_registry(reload_templates=False)
+            except Exception as refresh_exc:  # noqa: BLE001
+                logger.warning(f"上传后刷新模型注册表失败（重启后生效）: {refresh_exc}")
 
         logger.info(f"上传工作流模板成功: {model_id}/{workflow_filename}")
         return {
@@ -349,6 +438,17 @@ async def get_default_config():
                 "adapter_type": "generic",
                 "api_base": "https://api.example.com/v1",
                 "api_key": "your-api-key-here",
+                "protocol": "auto",
+                "submit_path": "",
+                "status_path": "",
+                "result_path": "",
+                "body_wrapper": "",
+                "extra_body": {},
+                "param_mapping": {
+                    "prompt": "prompt",
+                    "duration": "duration",
+                    "resolution": "resolution"
+                },
                 "capability": {
                     "name": "我的云端模型",
                     "type": "cloud",

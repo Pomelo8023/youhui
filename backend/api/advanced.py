@@ -67,7 +67,7 @@ def _is_safe_path(path: str, base_dir: Path) -> bool:
     try:
         resolved = Path(path).resolve()
         base_resolved = base_dir.resolve()
-        return str(resolved).startswith(str(base_resolved))
+        return resolved == base_resolved or resolved.is_relative_to(base_resolved)
     except Exception:
         return False
 
@@ -350,50 +350,14 @@ async def compose_with_transition(request: ComposeWithTransitionRequest):
 # ===== 模型下载 =====
 @router.post("/model/download")
 async def download_model(request: ModelDownloadRequest):
-    """模型自动下载"""
-    try:
-        model_dirs = {
-            "checkpoint": "models/checkpoints",
-            "lora": "models/loras",
-            "vae": "models/vae",
-            "clip": "models/clip",
-            "controlnet": "models/controlnet",
-            "upscale": "models/upscale_models",
-        }
-        
-        target_dir = model_dirs.get(request.model_type, "models/checkpoints")
-        # SSRF防护：校验下载URL
-        if not _is_safe_url(request.download_url):
-            raise HTTPException(status_code=400, detail="下载地址不安全：仅允许公网http/https地址，禁止内网地址")
-        # 路径遍历防护：清理模型名称并校验保存路径
-        safe_model_name = _sanitize_model_name(request.model_name)
-        base_save_dir = writable_dir(target_dir)
-        if request.save_path:
-            # 用户指定路径时，必须在允许的模型目录内
-            if not _is_safe_path(request.save_path, base_save_dir):
-                raise HTTPException(status_code=400, detail="保存路径不安全：必须在模型目录内")
-            save_path = request.save_path
-        else:
-            save_path = os.path.join(str(base_save_dir), safe_model_name)
-        os.makedirs(os.path.dirname(save_path), exist_ok=True)
-        
-        task_id = f"download_{int(time.time())}"
-        
-        return {
-            "success": True,
-            "message": "模型下载任务已提交",
-            "data": {
-                "task_id": task_id,
-                "model_name": request.model_name,
-                "model_type": request.model_type,
-                "download_url": request.download_url,
-                "save_path": save_path,
-                "status": "downloading",
-                "progress": 0
-            }
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"模型下载失败: {e}")
+    """模型自动下载（尚未接入流式下载器，明确返回 501，不再伪造“已提交”任务）"""
+    if not _is_safe_url(request.download_url):
+        raise HTTPException(status_code=400, detail="下载地址不安全：仅允许公网http/https地址，禁止内网地址")
+    _sanitize_model_name(request.model_name)
+    raise HTTPException(
+        status_code=501,
+        detail="模型自动下载尚未实现，请手动下载模型并放入 ComfyUI/models 对应目录",
+    )
 
 
 @router.get("/model/library")

@@ -34,12 +34,14 @@ class ConnectionManager:
     def __init__(self):
         self.active_connections: Set[WebSocket] = set()
         self.connection_info: Dict[WebSocket, Dict[str, Any]] = {}
+        self.total_connections: int = 0
         self._heartbeat_task: Optional[asyncio.Task] = None
     
     async def connect(self, websocket: WebSocket, client_id: str = "anonymous"):
         """客户端连接"""
         await websocket.accept()
         self.active_connections.add(websocket)
+        self.total_connections += 1
         self.connection_info[websocket] = {
             "client_id": client_id,
             "connected_at": datetime.now().isoformat(),
@@ -128,6 +130,14 @@ class ConnectionManager:
     def get_connection_info(self) -> list:
         """获取所有连接信息"""
         return list(self.connection_info.values())
+
+    def get_stats(self) -> Dict[str, Any]:
+        """获取连接统计（/ws/stats 接口使用）"""
+        return {
+            "active_connections": len(self.active_connections),
+            "total_connections": self.total_connections,
+            "connections": list(self.connection_info.values()),
+        }
 
 
 # 全局连接管理器实例

@@ -29,7 +29,7 @@ from .new_models import (
     NEW_MODELS_WORKFLOWS,
 )
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 __all__ = [
     # 核心

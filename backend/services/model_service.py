@@ -17,7 +17,12 @@ class ModelService:
 
     def __init__(self):
         self._models: Dict[str, ModelInfo] = {}
+        self._builtin_ids = set()
+        self._template_ids = set()
+        self._custom_ids = set()
         self._register_default_models()
+        self._builtin_ids = set(self._models.keys())
+        self.refresh()
 
     def _register_default_models(self) -> None:
         """注册默认模型"""
@@ -141,8 +146,95 @@ class ModelService:
             id="kling-v2-5-cloud", name="Kling V2.5 (云)",
             type=ModelType.CLOUD, description="可灵，红果短剧主力", capability=kling_cap)
 
-        self._register_template_models()
         logger.info(f"已注册 {len(self._models)} 个默认模型")
+
+    def refresh(self) -> None:
+        """刷新模板模型与用户自定义模型，保留内置模型及已有启用/使用状态"""
+        saved_state = {mid: (m.is_enabled, m.use_count) for mid, m in self._models.items()}
+        for mid in list(self._template_ids | self._custom_ids):
+            if mid not in self._builtin_ids:
+                self._models.pop(mid, None)
+        self._template_ids.clear()
+        self._custom_ids.clear()
+        self._register_template_models()
+        self._register_custom_models()
+        for mid in self._template_ids | self._custom_ids:
+            if mid in self._models and mid in saved_state:
+                enabled, uses = saved_state[mid]
+                self._models[mid].is_enabled = enabled
+                self._models[mid].use_count = uses
+
+    def _register_custom_models(self) -> None:
+        """把用户通过模型管理添加的配置同步进能力列表（/models 与 /models/list）"""
+        try:
+            from services.model_config_store import model_config_store
+            configs = model_config_store.list_models()
+        except Exception:  # noqa: BLE001
+            return
+        try:
+            from adapters.model_adapters import GenericLocalAdapter, GenericCloudAdapter
+        except Exception:  # noqa: BLE001
+            return
+
+        for config in configs:
+            if not isinstance(config, dict):
+                continue
+            model_id = str(config.get("id") or config.get("model_id") or "").strip()
+            if not model_id or not config.get("enabled", True):
+                continue
+            if model_id in self._builtin_ids and not config.get("override_builtin"):
+                continue
+
+            model_type = str(config.get("type") or "").lower()
+            if model_type not in ("local", "cloud"):
+                model_type = "local" if config.get("workflow_template") else "cloud"
+            adapter_cls = GenericLocalAdapter if model_type == "local" else GenericCloudAdapter
+            try:
+                adapter = adapter_cls(config)
+                caps = adapter.get_capabilities() or {}
+            except Exception as exc:  # noqa: BLE001
+                logger.debug(f"用户模型 {model_id} 能力推导失败: {exc}")
+                caps = {}
+
+            mtype = ModelType.LOCAL if model_type == "local" else ModelType.CLOUD
+            params: Dict[str, ModelParam] = {}
+            for name, spec in (caps.get("params") or {}).items():
+                if not isinstance(spec, dict):
+                    spec = {}
+                params[name] = ModelParam(
+                    name=name,
+                    type=str(spec.get("type") or "string"),
+                    label=str(spec.get("label") or name),
+                    default=spec.get("default"),
+                    description=str(spec.get("description") or ""),
+                    required=bool(spec.get("required", False)),
+                    options=spec.get("options"),
+                    min=spec.get("min"),
+                    max=spec.get("max"),
+                    max_length=spec.get("max_length"),
+                    max_count=spec.get("max_count"),
+                )
+            capability = ModelCapability(
+                name=str(caps.get("name") or config.get("name") or model_id),
+                type=mtype,
+                description=str(caps.get("description") or config.get("description") or ""),
+                params=params,
+                output_type=str(caps.get("output_type") or "video"),
+                output_format=str(caps.get("output_format") or ""),
+                has_audio=bool(caps.get("has_audio", False)),
+                supported_modes=list(caps.get("supported_modes") or ["text"]),
+                requirements=caps.get("requirements") or [],
+            )
+            self._models[model_id] = ModelInfo(
+                id=model_id,
+                name=capability.name,
+                type=mtype,
+                description=capability.description,
+                capability=capability,
+                requirements=capability.requirements,
+            )
+            self._custom_ids.add(model_id)
+            logger.info(f"用户配置模型已同步: {model_id} ({model_type})")
 
     def _register_template_models(self) -> None:
         """
@@ -171,11 +263,11 @@ class ModelService:
             by_model.setdefault(model_id, []).append(item.get("id") or "")
 
         for model_id, template_ids in sorted(by_model.items()):
-            if model_id in self._models:
+            if model_id in self._builtin_ids:
                 continue
             # minimax-h3 已经有 minimax-h3-local / minimax-h3-cloud 两个入口
             # （qwen-image-2511 这类带后缀的独立模型要照常注册）
-            if f"{model_id}-local" in self._models or f"{model_id}-cloud" in self._models:
+            if f"{model_id}-local" in self._builtin_ids or f"{model_id}-cloud" in self._builtin_ids:
                 continue
             ios = []
             for tid in template_ids:
@@ -242,7 +334,8 @@ class ModelService:
                 description=f"模板驱动：{len(template_ids)} 个模板可用",
                 params=params,
                 output_type=merged.output or "video",
-                output_format="mp4" if merged.output == "video" else "png",
+                output_format="mp4" if merged.output == "video" else (
+                    "png" if merged.output == "image" else "wav" if merged.output == "audio" else "txt"),
                 has_audio=has_audio,
                 supported_modes=modes,
             )
@@ -251,6 +344,7 @@ class ModelService:
                 description=f"模板驱动本地模型（{len(template_ids)} 个模板）",
                 capability=capability,
             )
+            self._template_ids.add(model_id)
             logger.info(f"模板驱动注册模型: {model_id}（{len(template_ids)} 个模板）")
 
     def list_models(self, model_type: Optional[ModelType] = None, only_enabled: bool = True) -> List[ModelInfo]:

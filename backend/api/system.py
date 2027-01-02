@@ -12,9 +12,12 @@
 """
 
 import asyncio
+import ipaddress
 import json
 import logging
 import os
+import re
+import socket
 from urllib.parse import urlsplit
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -67,6 +70,57 @@ class WorkflowValidateRequest(BaseModel):
 _FORBIDDEN_DIR_ENV = ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432")
 
 
+def _allowed_comfyui_host(host: str, port) -> bool:
+    """ComfyUI 只应部署在本机或局域网：拒绝公网域名/IP 与云元数据地址"""
+    host = (host or "").strip().lower().strip("[]")
+    if host == "localhost":
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+        return bool(
+            (ip.is_loopback or ip.is_private)
+            and not ip.is_link_local
+            and not ip.is_unspecified
+            and not ip.is_multicast
+            and not ip.is_reserved
+        )
+    except ValueError:
+        pass
+    # 域名：解析出的所有地址都必须落在本机/私网，避免 DNS 指向内网元数据或公网
+    try:
+        infos = socket.getaddrinfo(host, port or 80, type=socket.SOCK_STREAM)
+    except OSError:
+        # 未运行的 Docker 服务名（如 comfyui）暂时无法解析：单标签内网主机名放行
+        return bool(re.fullmatch(r"[a-z0-9-]+", host))
+    addrs = {info[4][0] for info in infos if info and info[4]}
+    if not addrs:
+        return False
+    for addr in addrs:
+        try:
+            ip = ipaddress.ip_address(addr)
+        except ValueError:
+            return False
+        if not ((ip.is_loopback or ip.is_private) and not ip.is_link_local and not ip.is_unspecified):
+            return False
+    return True
+
+
+def _validate_comfyui_url(value: str) -> str:
+    raw = str(value or "").strip()
+    parsed = urlsplit(raw)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        raise HTTPException(status_code=400, detail="ComfyUI 地址必须是合法的 http/https 地址")
+    if parsed.username or parsed.password:
+        raise HTTPException(status_code=400, detail="ComfyUI 地址不能包含认证信息")
+    try:
+        port = parsed.port
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ComfyUI 端口非法")
+    if not _allowed_comfyui_host(parsed.hostname, port or (443 if parsed.scheme.lower() == "https" else 80)):
+        raise HTTPException(status_code=400, detail="ComfyUI 地址只允许本机或局域网内网地址")
+    return raw
+
+
 def _validate_output_dir(value: str, field: str) -> None:
     """输出/临时目录校验：允许相对路径（历史默认值是 output/temp），
     但要挡住 .. 与系统目录，避免把产物写到 Windows/Program Files。
@@ -109,8 +163,10 @@ class SettingsUpdateRequest(BaseModel):
 async def get_diagnostics(comfyui_url: Optional[str] = None, ffmpeg_path: Optional[str] = None):
     """一键环境体检"""
     cfg = get_config()
-    result = diagnostics.run_full_diagnostics(
-        comfyui_url or cfg.comfyui_url,
+    target_url = _validate_comfyui_url(comfyui_url or cfg.comfyui_url)
+    result = await asyncio.to_thread(
+        diagnostics.run_full_diagnostics,
+        target_url,
         ffmpeg_path or getattr(cfg, "ffmpeg_path", "") or "ffmpeg",
         getattr(cfg, "comfyui_path", "") or "",
     )
@@ -156,17 +212,16 @@ async def generation_preflight(
     """生成前预检：本地模型检查 ComfyUI 连通、队列、显存；云端直接通过"""
     from core.preflight import generation_preflight
     cfg = get_config()
-    data = generation_preflight(cfg.comfyui_url, resolution, duration, model_id)
+    data = await asyncio.to_thread(
+        generation_preflight, cfg.comfyui_url, resolution, duration, model_id
+    )
     return {"success": True, "data": data}
 
 
 @router.get("/comfyui/check")
 async def check_comfyui(url: Optional[str] = None):
     cfg = get_config()
-    target = (url or cfg.comfyui_url or "").strip()
-    parsed = urlsplit(target)
-    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
-        raise HTTPException(status_code=400, detail="ComfyUI 地址必须是合法的 http/https 地址")
+    target = _validate_comfyui_url(url or cfg.comfyui_url or "")
     return {"success": True, "data": await asyncio.to_thread(diagnostics.check_comfyui, target)}
 
 
@@ -178,6 +233,11 @@ async def check_ffmpeg(path: Optional[str] = None):
     exe_name = target.replace("/", "\\").rsplit("\\", 1)[-1].lower()
     if "\x00" in target or exe_name not in ("ffmpeg", "ffmpeg.exe"):
         raise HTTPException(status_code=400, detail="只能检测 ffmpeg 可执行文件（文件名为 ffmpeg 或 ffmpeg.exe）")
+    # 自定义绝对路径只允许使用设置里已配置的 ffmpeg_path，避免通过查询参数执行任意目录的同名程序
+    configured = str(getattr(cfg, "ffmpeg_path", "") or "").strip()
+    is_plain_name = target.strip().lower() in ("ffmpeg", "ffmpeg.exe")
+    if not is_plain_name and (not configured or os.path.normcase(target.strip()) != os.path.normcase(configured)):
+        raise HTTPException(status_code=400, detail="只能检测 PATH 中的 ffmpeg 或设置里已配置的 ffmpeg 路径")
     return {
         "success": True,
         "data": await asyncio.to_thread(diagnostics.check_ffmpeg, target),
@@ -189,8 +249,14 @@ async def capacity(resolution: str = "720p", duration: int = 5):
     """显存容量体检：给出档位建议，并判断某组参数跑不跑得动"""
     from core import preflight
     cfg = get_config()
-    cap = preflight.comfyui_capacity(cfg.comfyui_url)
-    check = preflight.check_vram_for_request(cfg.comfyui_url, resolution, duration)
+
+    def _probe():
+        return (
+            preflight.comfyui_capacity(cfg.comfyui_url),
+            preflight.check_vram_for_request(cfg.comfyui_url, resolution, duration),
+        )
+
+    cap, check = await asyncio.to_thread(_probe)
     return {"success": True, "data": {"capacity": cap, "check": check}}
 
 
@@ -198,13 +264,17 @@ async def capacity(resolution: str = "720p", duration: int = 5):
 async def validate_workflow(request: WorkflowValidateRequest):
     """校验工作流；传 workflow 内容或项目内路径二选一"""
     cfg = get_config()
-    url = request.comfyui_url or cfg.comfyui_url
+    url = _validate_comfyui_url(request.comfyui_url or cfg.comfyui_url)
     if request.workflow is not None:
-        return {"success": True, "data": diagnostics.validate_workflow(
-            request.workflow, url, request.comfyui_base_dir)}
+        data = await asyncio.to_thread(
+            diagnostics.validate_workflow, request.workflow, url, request.comfyui_base_dir
+        )
+        return {"success": True, "data": data}
     if request.path:
-        return {"success": True, "data": diagnostics.validate_workflow_file(
-            request.path, url, request.comfyui_base_dir)}
+        data = await asyncio.to_thread(
+            diagnostics.validate_workflow_file, request.path, url, request.comfyui_base_dir
+        )
+        return {"success": True, "data": data}
     raise HTTPException(status_code=400, detail="需要提供 workflow 内容或 path")
 
 
@@ -221,35 +291,36 @@ async def validate_all_workflows(
     if not templates_dir.is_dir():
         return {"success": True, "data": {"checked": 0, "invalid": 0, "items": []}}
 
-    files = sorted(templates_dir.rglob("*.json"))[: max(1, min(limit, 200))]
-    items: List[Dict[str, Any]] = []
-    invalid = 0
-    for file in files:
-        try:
-            workflow = json.loads(file.read_text(encoding="utf-8"))
-        except Exception as e:  # noqa: BLE001
-            invalid += 1
-            items.append({
-                "file": str(file.relative_to(BACKEND_DIR)),
-                "ok": False,
-                "issues": [{"level": "error", "code": "invalid_json",
-                            "message": f"JSON 解析失败：{e}", "hint": ""}],
-            })
-            continue
-        result = diagnostics.validate_workflow(workflow, url, comfyui_base_dir)
-        if not result["ok"]:
-            invalid += 1
-            if only_invalid:
+    def _validate_batch():
+        files = sorted(templates_dir.rglob("*.json"))[: max(1, min(limit, 200))]
+        items: List[Dict[str, Any]] = []
+        invalid = 0
+        for file in files:
+            try:
+                workflow = json.loads(file.read_text(encoding="utf-8"))
+            except Exception as e:  # noqa: BLE001
+                invalid += 1
                 items.append({
                     "file": str(file.relative_to(BACKEND_DIR)),
                     "ok": False,
-                    "issues": result["issues"][:8],
-                    "models": result["models"],
+                    "issues": [{"level": "error", "code": "invalid_json",
+                                "message": f"JSON 解析失败：{e}", "hint": ""}],
                 })
-    return {
-        "success": True,
-        "data": {"checked": len(files), "invalid": invalid, "items": items},
-    }
+                continue
+            result = diagnostics.validate_workflow(workflow, url, comfyui_base_dir)
+            if not result["ok"]:
+                invalid += 1
+                if only_invalid:
+                    items.append({
+                        "file": str(file.relative_to(BACKEND_DIR)),
+                        "ok": False,
+                        "issues": result["issues"][:8],
+                        "models": result["models"],
+                    })
+        return {"checked": len(files), "invalid": invalid, "items": items}
+
+    data = await asyncio.to_thread(_validate_batch)
+    return {"success": True, "data": data}
 
 
 @router.get("/settings")
@@ -266,8 +337,8 @@ async def update_settings(request: SettingsUpdateRequest):
         raise HTTPException(status_code=400, detail="没有可更新的字段")
 
     # 校验取值
-    if "comfyui_url" in updates and not str(updates["comfyui_url"]).startswith(("http://", "https://")):
-        raise HTTPException(status_code=400, detail="comfyui_url 必须以 http:// 或 https:// 开头")
+    if "comfyui_url" in updates:
+        updates["comfyui_url"] = _validate_comfyui_url(updates["comfyui_url"])
     for key in ("max_concurrent_local", "max_concurrent_cloud", "max_concurrent_tasks",
                 "max_queue_size", "task_timeout", "comfyui_port", "comfyui_timeout"):
         if key in updates and int(updates[key]) <= 0:

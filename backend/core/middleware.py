@@ -15,9 +15,11 @@ from starlette.responses import JSONResponse
 from utils import get_logger, SecurityMiddleware
 from utils.security import (
     ALLOWED_ORIGINS,  # noqa: F401 - 保留从 core.middleware 导入 ALLOWED_ORIGINS 的兼容出口
+    get_client_ip_from_headers,
     is_allowed_host_header,
     is_loopback_host,
     is_origin_allowed,
+    resolve_request_client_ip,
 )
 
 logger = get_logger("middleware")
@@ -39,8 +41,7 @@ _UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
 def _client_is_local(request: Request) -> bool:
-    host = request.client.host if request.client else ""
-    return is_loopback_host(host)
+    return is_loopback_host(resolve_request_client_ip(request))
 
 
 class AccessTokenGate:
@@ -111,6 +112,12 @@ class AccessTokenGate:
             await self.app(scope, receive, send)
             return
 
+        # 携带有效 API Key 的外部脚本/自动化客户端可通过（SecurityMiddleware 已校验）
+        from utils.security import is_valid_api_key
+        if is_valid_api_key(request.headers):
+            await self.app(scope, receive, send)
+            return
+
         from core.access_token import COOKIE_NAME, verify_access_token
         token = (
             request.query_params.get("t")
@@ -171,6 +178,12 @@ class RequestMetricsMiddleware:
         cache_headers = _cache_headers_for(path)
         client = scope.get("client")
         client_ip = client[0] if client else "unknown"
+        if scope.get("type") == "http":
+            header_map = {
+                k.lower().decode("latin-1"): v.decode("latin-1")
+                for k, v in (scope.get("headers") or [])
+            }
+            client_ip = get_client_ip_from_headers(client_ip, header_map)
         status_holder = {"status": 0}
 
         async def wrapped_send(message):
@@ -218,7 +231,7 @@ def setup_middleware(app: FastAPI) -> None:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=[
             "Content-Type", "Authorization", "X-API-Key",
-            "X-Youhui-Token", "X-Yuhui-Client", "Accept",
+            "X-Youhui-Token", "X-Yuhui-Client", "X-Youhui-Admin-Confirm", "Accept",
         ],
         expose_headers=["X-Process-Time", "Content-Disposition"],
     )

@@ -3741,9 +3741,25 @@ if (typeof window !== 'undefined') {
 const selectedModelId = ref(
   settingsStore.settings.defaultModel || localStorage.getItem('youhui_model') || 'minimax-h3-local'
 )
-// 第三方 API Key（仅前端，不写进环境变量）
-const klingApiKey = ref(localStorage.getItem('kling_api_key') || '')
-watch(klingApiKey, (v) => { try { localStorage.setItem('kling_api_key', v) } catch {} })
+// 第三方 API Key（仅前端，不写进环境变量；只保留当前会话，避免写入 localStorage 长期留存）
+const KLING_KEY_SESSION = 'youhui_kling_api_key_session'
+let legacyKlingKey = ''
+try {
+  legacyKlingKey = localStorage.getItem('kling_api_key') || ''
+  if (legacyKlingKey) localStorage.removeItem('kling_api_key')
+} catch { /* ignore */ }
+const klingApiKey = ref((() => {
+  try { return sessionStorage.getItem(KLING_KEY_SESSION) || legacyKlingKey || '' } catch { return legacyKlingKey }
+})())
+try {
+  if (klingApiKey.value) sessionStorage.setItem(KLING_KEY_SESSION, klingApiKey.value)
+} catch { /* ignore */ }
+watch(klingApiKey, (v) => {
+  try {
+    if (v) sessionStorage.setItem(KLING_KEY_SESSION, v)
+    else sessionStorage.removeItem(KLING_KEY_SESSION)
+  } catch { /* ignore */ }
+})
 // 同步到全局 settings，顶部胶囊显示当前模型
 watch(selectedModelId, (v) => {
   try { localStorage.setItem('youhui_model', v) } catch {}

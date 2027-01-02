@@ -73,13 +73,12 @@ def _is_newer(a: str, b: str) -> bool:
 
 def _app_version() -> str:
     try:
-        text = (BACKEND_DIR / "core" / "config.py").read_text(encoding="utf-8")
-        m = re.search(r'version:\s*str\s*=\s*Field\(default="([^"]+)"', text)
-        if m:
-            return m.group(1)
-    except OSError:
+        from core.version import __version__
+        if __version__:
+            return str(__version__)
+    except Exception:  # noqa: BLE001
         pass
-    return "2.1.0"
+    return "2.2.0"
 
 
 def _previous_entries(manifest_path: Path) -> Dict[str, Dict[str, Any]]:
@@ -119,7 +118,14 @@ def _build_builtin_entries(previous: Dict[str, Dict[str, Any]]) -> List[Dict[str
         return entries
     base_prefix = "backend/workflow_engine/workflow_templates"
     for root, dirs, files in os.walk(TEMPLATES_DIR):
-        dirs[:] = sorted(d for d in dirs if d != "_archive" and not d.startswith("."))
+        # 顶层 community/ 是自动更新运行时安装目录，清单中的社区条目由 sources.json 统一登记，
+        # 不能把已安装副本再次当内置模板扫描，否则会出现重复 id。
+        dirs[:] = sorted(
+            d for d in dirs
+            if d != "_archive"
+            and not d.startswith(".")
+            and not (Path(root) == TEMPLATES_DIR and d == "community")
+        )
         for filename in sorted(files):
             if not filename.endswith(".json") or filename == "model_manifest.json":
                 continue

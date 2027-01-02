@@ -51,10 +51,12 @@ class TemplateResolutionError(RuntimeError):
 
 class TemplateRunner:
     def __init__(self, model_id: str, comfyui_url: str = "",
-                 template_ids: Optional[List[str]] = None):
+                 template_ids: Optional[List[str]] = None,
+                 default_template_id: str = ""):
         self.model_id = model_id
         self.comfyui_url = comfyui_url
         self._template_ids = template_ids
+        self.default_template_id = str(default_template_id or "")
 
     # ------------------------------------------------------------------
     # 模板索引
@@ -116,6 +118,8 @@ class TemplateRunner:
             if score <= -1000:
                 continue
             score += _intent_bonus(tid, io.intent(params))
+            if self.default_template_id and tid == self.default_template_id:
+                score += 35
             tier = str(template.get("tier") or "standard")
             if want_tier in TIER_ORDER:
                 tier_penalty = abs(TIER_ORDER.get(tier, 1) - TIER_ORDER[want_tier])

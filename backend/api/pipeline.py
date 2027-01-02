@@ -11,11 +11,14 @@
 import os
 import re
 import json
+import ipaddress
+import socket
 import subprocess
 import logging
 import tempfile
 from pathlib import Path
 from typing import Optional, List
+from urllib.parse import urlsplit
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -23,10 +26,14 @@ router = APIRouter(prefix="/pipeline", tags=["pipeline"])
 logger = logging.getLogger(__name__)
 
 from core.runtime_paths import app_root, writable_dir
+from utils.upload_security import is_safe_filename, sanitize_filename
+from utils.security import is_public_http_url as _is_public_http_url
 
 BACKEND_DIR = Path(__file__).parent.parent
 DATA_DIR = app_root() / "data"
 END_FRAME_DIR = writable_dir("data/end_frames")
+VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".flv"}
+MAX_MEDIA_DOWNLOAD = 512 * 1024 * 1024
 
 
 def _ffmpeg_exe() -> str:
@@ -50,6 +57,129 @@ def _safe_shot_id(value: str) -> str:
     return v
 
 
+def _local_server_port() -> int:
+    try:
+        from utils import get_config
+        return int(getattr(get_config(), "port", 8001) or 8001)
+    except Exception:  # noqa: BLE001
+        return 8001
+
+
+def _download_media(url: str, dest: Path, *, allow_private: bool = False) -> None:
+    """流式下载媒体；公网地址每跳重定向都重新校验，防止 30x 跳转到内网。"""
+    import requests as rq
+    from urllib.parse import urljoin
+
+    current = url
+    try:
+        for hop in range(6):
+            if not allow_private and not _is_public_http_url(current):
+                raise RuntimeError("视频地址不安全：只允许公网 http/https 地址")
+            with rq.get(current, timeout=60, stream=True, allow_redirects=False) as resp:
+                if resp.status_code in (301, 302, 303, 307, 308):
+                    headers = getattr(resp, "headers", {}) or {}
+                    location = headers.get("Location") or headers.get("location") or ""
+                    if not isinstance(location, str) or not location.strip() or hop >= 5:
+                        raise RuntimeError("视频地址重定向次数过多或缺少 Location")
+                    current = urljoin(current, location.strip())
+                    continue
+                resp.raise_for_status()
+                total = 0
+                with open(dest, "wb") as f:
+                    for chunk in resp.iter_content(1 << 20):
+                        if not chunk:
+                            continue
+                        total += len(chunk)
+                        if total > MAX_MEDIA_DOWNLOAD:
+                            raise RuntimeError("远程视频超过 512MB 上限")
+                        f.write(chunk)
+                return
+        raise RuntimeError("视频地址重定向次数过多")
+    except Exception:
+        try:
+            dest.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def _resolve_local_media(src: str) -> Optional[Path]:
+    """解析本机媒体路径：仅允许 data 目录、/generate/file 内部接口或应用目录下的视频文件"""
+    raw = (src or "").strip()
+    if not raw:
+        raise RuntimeError("视频地址为空")
+    parsed = urlsplit(raw)
+
+    if raw.startswith("http://") or raw.startswith("https://"):
+        return None
+    if raw.startswith("/"):
+        path_part = parsed.path
+        if path_part == "/generate/file":
+            return None  # 由调用方走本机内部接口
+        if path_part.startswith("/data/"):
+            base = DATA_DIR.resolve()
+            candidate = (base / path_part[len("/data/"):]).resolve()
+            if not candidate.is_relative_to(base) or not candidate.is_file():
+                raise RuntimeError("视频文件不存在或路径非法")
+            if candidate.suffix.lower() not in VIDEO_EXTENSIONS:
+                raise RuntimeError("仅支持视频文件")
+            return candidate
+        raise RuntimeError("仅支持 /data/ 或 /generate/file 媒体地址")
+
+    # 绝对本地路径：只允许应用目录/数据目录/配置输出目录内
+    candidate = Path(raw).resolve()
+    allowed_roots = [app_root().resolve(), DATA_DIR.resolve()]
+    try:
+        from utils import get_config
+        out_dir = str(getattr(get_config(), "output_dir", "") or "").strip()
+        if out_dir:
+            allowed_roots.append(Path(out_dir).resolve())
+    except Exception:  # noqa: BLE001
+        pass
+    if not any(candidate == root or candidate.is_relative_to(root) for root in allowed_roots):
+        raise RuntimeError("本地视频路径不在允许目录内")
+    if candidate.suffix.lower() not in VIDEO_EXTENSIONS or not candidate.is_file():
+        raise RuntimeError("本地视频不存在或格式不支持")
+    return candidate
+
+
+def _resolve_media_source(src: str, dest: Path) -> Path:
+    """把 video_url 安全地落到本地文件；返回可直接读取的路径"""
+    raw = (src or "").strip()
+    if raw.startswith("http://") or raw.startswith("https://"):
+        if not _is_public_http_url(raw):
+            raise RuntimeError("视频地址不安全：只允许公网 http/https 地址")
+        _download_media(raw, dest)
+        return dest
+    if raw.startswith("/"):
+        path_part = urlsplit(raw).path
+        if path_part == "/generate/file":
+            internal = f"http://127.0.0.1:{_local_server_port()}{raw}"
+            _download_media(internal, dest, allow_private=True)
+            return dest
+    local = _resolve_local_media(raw)
+    if local is None:
+        raise RuntimeError("视频地址无法解析")
+    return local
+
+
+def _safe_output_name(name: str, default_prefix: str) -> str:
+    raw = (name or "").strip()
+    if not raw:
+        raw = f"{default_prefix}_{int(__import__('time').time() * 1000)}.mp4"
+    raw = raw.replace("\\", "/")
+    base = raw.rsplit("/", 1)[-1]
+    ok, reason = is_safe_filename(base)
+    if not ok:
+        raise HTTPException(status_code=400, detail=f"输出文件名不安全: {reason}")
+    cleaned = sanitize_filename(base)
+    if not cleaned.lower().endswith(".mp4"):
+        cleaned += ".mp4"
+    if ".." in cleaned or "/" in cleaned or "\\" in cleaned:
+        raise HTTPException(status_code=400, detail="输出文件名不安全")
+    return cleaned
+
+
 # ============================================================
 # 1. 首尾帧接力
 # ============================================================
@@ -66,57 +196,15 @@ def extract_end_frame(req: ExtractEndFrameReq):
     """
     shot_id = _safe_shot_id(req.shot_id)
     try:
-        import requests as rq
         src = (req.video_url or "").strip()
         if not src:
             raise RuntimeError("video_url 为空")
 
         tmp_dir = writable_dir("data/temp")
         video_path = tmp_dir / f"{shot_id}.mp4"
+        video_path = _resolve_media_source(src, video_path)
 
-        if src.startswith("http"):
-            # 云端产物：先下载
-            resp = rq.get(src, timeout=60, stream=True)
-            resp.raise_for_status()
-            with open(video_path, "wb") as f:
-                for chunk in resp.iter_content(1 << 20):
-                    if chunk:
-                        f.write(chunk)
-        elif src.startswith("/"):
-            # 本机相对地址（/generate/file?... 或 /data/xxx.mp4）
-            local = None
-            rel = src.lstrip("/").split("?", 1)[0]
-            for root in (app_root(), BACKEND_DIR):
-                cand = root / rel
-                if cand.is_file():
-                    local = cand
-                    break
-            if local is None:
-                # 自己的接口地址：回自己身上取
-                port = 8001
-                try:
-                    from utils import get_config
-                    port = get_config().port or 8001
-                except Exception:
-                    pass
-                resp = rq.get(f"http://127.0.0.1:{port}{src}", timeout=60, stream=True)
-                resp.raise_for_status()
-                with open(video_path, "wb") as f:
-                    for chunk in resp.iter_content(1 << 20):
-                        if chunk:
-                            f.write(chunk)
-            else:
-                video_path = local  # 本地文件直接抽帧，不复制
-        else:
-            # 本地绝对路径
-            candidate = Path(src)
-            if not candidate.is_file():
-                candidate = app_root() / src.lstrip("\\/")
-            if not candidate.is_file():
-                raise RuntimeError(f"视频文件不存在: {src}")
-            video_path = candidate
-
-        # 用 ffmpeg 抽最后一帧
+        # 用 ffmpeg 抽最后一帧（同步路由由 FastAPI 放入线程池执行）
         frame_path = END_FRAME_DIR / f"{shot_id}.jpg"
         cmd = [
             _ffmpeg_exe(), "-y", "-sseof", "-0.1",
@@ -186,16 +274,12 @@ def burn_subtitle(req: BurnSubtitleReq):
     ffmpeg 把字幕烧进视频
     """
     try:
-        import requests as rq
         work_dir = DATA_DIR / "subtitle_work"
         work_dir.mkdir(parents=True, exist_ok=True)
 
-        # 下载视频
+        # 下载/解析视频（防 SSRF、路径穿越与超大文件）
         video_path = work_dir / "input.mp4"
-        if req.video_url.startswith("http") or req.video_url.startswith("/"):
-            url = req.video_url if req.video_url.startswith("http") else f"http://127.0.0.1:8001{req.video_url}"
-            resp = rq.get(url, timeout=60)
-            video_path.write_bytes(resp.content)
+        video_path = _resolve_media_source(req.video_url, video_path)
 
         # 生成 SRT
         srt_path = work_dir / "sub.srt"
@@ -207,17 +291,20 @@ def burn_subtitle(req: BurnSubtitleReq):
             lines.append(f"{i}\n{fmt(sub['start'])} --> {fmt(sub['end'])}\n{sub['text']}\n")
         srt_path.write_text("\n".join(lines), encoding="utf-8")
 
-        # 烧录
-        out_name = req.output_name or f"burned_{int(__import__('time').time()*1000)}.mp4"
-        out_path = DATA_DIR / "composed" / out_name
-        out_path.parent.mkdir(parents=True, exist_ok=True)
+        # 烧录：输出文件名严格白名单校验，避免 ../ 写出 data 目录
+        out_name = _safe_output_name(req.output_name, "burned")
+        out_dir = DATA_DIR / "composed"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = (out_dir / out_name).resolve()
+        if not out_path.is_relative_to(out_dir.resolve()):
+            raise HTTPException(status_code=400, detail="非法输出路径")
 
         cmd = [
             _ffmpeg_exe(), "-y", "-i", str(video_path),
-            "-vf", f"subtitles={srt_path}:force_style='FontSize=24,PrimaryColour=&HFFFFFF,OutlineColour=&H000000,BorderStyle=1'",
+            "-vf", "subtitles=sub.srt:force_style='FontSize=24,PrimaryColour=&HFFFFFF,OutlineColour=&H000000,BorderStyle=1'",
             "-c:a", "copy", str(out_path)
         ]
-        subprocess.run(cmd, capture_output=True, timeout=120)
+        subprocess.run(cmd, capture_output=True, timeout=120, cwd=str(work_dir))
 
         if out_path.exists():
             rel = out_path.relative_to(DATA_DIR)

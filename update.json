@@ -1,0 +1,10 @@
+{
+  "version": "2.2.0",
+  "notes": "柚绘 2.2.0",
+  "pub_date": "2027-01-02T00:00:00Z",
+  "platforms": {
+    "windows-x86_64": {
+      "url": "https://github.com/Pomelo8023/youhui/releases/latest"
+    }
+  }
+}

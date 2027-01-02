@@ -57,7 +57,7 @@ if __name__ == "__main__":
 
     try:
         _host, _port = _resolve_listen()
-        uvicorn.run(app, host=_host, port=_port)
+        uvicorn.run(app, host=_host, port=_port, access_log=False)
     except SystemExit:
         raise
     except BaseException:  # noqa: BLE001 - 任何启动异常都要留证据

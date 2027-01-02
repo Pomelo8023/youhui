@@ -2,6 +2,22 @@
 
 每个版本的安装包下载与校验信息见 [GitHub Releases](https://github.com/Pomelo8023/youhui/releases)。
 
+## [v2.2.0] - 2026-12-30
+
+### 🔒 安全与稳定性
+
+- **容器与 CI/CD 修复**：Dockerfile 正确复制后端脚本与前端产物，新增 `.dockerignore`、nginx 配置与可信代理解析；补齐 GitHub Actions 后端/前端检查与 Windows 发布工作流。
+- **访问边界收紧**：本机界面与已配对设备不被 API Key 误拦截，外部脚本可通过 `X-API-Key` / Bearer 访问；只采信可信代理的转发头，防止伪造本机 IP；路径穿越、SSRF、ZIP 炸弹、跨平台 ZIP 路径与 Windows ADS 文件名均增加校验。
+- **生成链路加固**：`/generate` 接入任务队列并真正应用本地/云端并发与队列上限；取消运行中任务不再被 worker 覆盖状态，取消通知不再阻塞事件循环；生成参数增加范围与保留字段保护；预检/容量检查移入线程池。
+- **媒体与上传防护**：pipeline 抽帧/字幕烧录仅允许公网 URL 或受控本地媒体路径，限制下载体积，输出文件名白名单校验；模型工作流上传增加 10MB 限制与原子写入。
+- **敏感信息收敛**：LLM API Key、可灵 API Key 与配对令牌改为仅当前会话保存，备份导出脱敏；关闭 Uvicorn 访问日志避免配对令牌入库。
+
+### 🧹 工程与可维护性
+
+- 统一版本号至 `2.2.0`（后端 `core/version.py`、前端 `src/lib/version.ts`、桌面配置与 `update.json`）。
+- 合并 `core.logger` 与 `utils.logger` 为单一实现，修复 Windows 控制台 UTF-8 输出与文件日志初始化异常处理。
+- 后端测试 509 项、前端测试 217 项；覆盖率门禁提升至 48%；工作流 manifest 自动校验。
+
 ## [Unreleased]
 
 ### ✨ 新特性

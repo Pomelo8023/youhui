@@ -14,7 +14,7 @@ from typing import Optional, Tuple
 SAFE_FILENAME_PATTERN = re.compile(r'^[\w\u4e00-\u9fff\-.]+$', re.UNICODE)
 
 # 危险文件名模式
-DANGEROUS_PATTERNS = ['..', '/', '\\', '\x00', '<', '>', '|', '?', '*', '"', "'"]
+DANGEROUS_PATTERNS = ['..', '/', '\\', '\x00', '<', '>', '|', '?', '*', '"', "'", ':']
 
 
 def is_safe_filename(filename: str) -> Tuple[bool, str]:
@@ -99,14 +99,17 @@ def validate_file_size(size: int, max_size: int, file_type: str = "文件") -> T
 def is_safe_zip_member(member_name: str, extract_dir: Path) -> bool:
     """
     检查ZIP成员路径是否安全（防止Zip Slip漏洞）
-    
-    Args:
-        member_name: ZIP内的成员路径
-        extract_dir: 解压目标目录
-    
-    Returns:
-        True如果安全，False如果存在路径穿越
+
+    Windows 与 POSIX 分隔符统一处理，同时拒绝绝对路径、盘符、UNC 与 .. 路径段，
+    避免在 Linux 上放行 `..\\evil` 或在 Windows 上被盘符/ADS 绕过。
     """
+    if not member_name or "\x00" in member_name:
+        return False
+    normalized = member_name.replace("\\", "/")
+    if normalized.startswith("/") or re.match(r"^[A-Za-z]:", normalized):
+        return False
+    if any(part == ".." for part in normalized.split("/")):
+        return False
     # 解析成员的绝对路径
     member_path = (extract_dir / member_name).resolve()
     try:
@@ -114,6 +117,34 @@ def is_safe_zip_member(member_name: str, extract_dir: Path) -> bool:
         return True
     except ValueError:
         return False
+
+
+def validate_zip_archive(
+    zf,
+    max_total_uncompressed: int,
+    max_files: int = 2000,
+    max_single_file: Optional[int] = None,
+) -> Tuple[bool, str]:
+    """防 Zip Slip / Zip Bomb：校验成员链接类型、文件数量、解压后总大小与压缩比"""
+    infos = zf.infolist()
+    if len(infos) > max_files:
+        return False, f"ZIP 内文件数量过多（最多 {max_files} 个）"
+    total = 0
+    for info in infos:
+        mode = (info.external_attr >> 16) & 0o170000
+        if mode == 0o120000:
+            return False, f"ZIP 不允许包含符号链接: {info.filename}"
+        size = int(info.file_size or 0)
+        if max_single_file and size > max_single_file:
+            return False, f"ZIP 内单个文件过大: {info.filename}"
+        total += size
+        if total > max_total_uncompressed:
+            limit_mb = max_total_uncompressed // (1024 * 1024)
+            return False, f"ZIP 解压后总大小超过 {limit_mb}MB 上限"
+        # 极高压缩比且体积不小，判定为疑似 Zip Bomb
+        if size > 10 * 1024 * 1024 and info.compress_size > 0 and size / info.compress_size > 200:
+            return False, f"ZIP 压缩比异常，疑似压缩炸弹: {info.filename}"
+    return True, ""
 
 
 def validate_json_workflow(data: dict) -> Tuple[bool, str]:

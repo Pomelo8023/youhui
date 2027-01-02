@@ -12,9 +12,25 @@ const STORAGE_KEY = 'youhui_pair_token'
 
 export function getPairingToken(): string {
   try {
-    return localStorage.getItem(STORAGE_KEY) || ''
+    const token = sessionStorage.getItem(STORAGE_KEY) || ''
+    // 清理旧版本落在 localStorage 的持久令牌，避免被数据备份/localStorage 读取带走
+    const legacy = localStorage.getItem(STORAGE_KEY)
+    if (legacy) {
+      if (!token) sessionStorage.setItem(STORAGE_KEY, legacy)
+      localStorage.removeItem(STORAGE_KEY)
+    }
+    return token || legacy || ''
   } catch {
     return ''
+  }
+}
+
+export function clearPairingToken(): void {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    /* ignore */
   }
 }
 
@@ -45,16 +61,14 @@ export async function initPairing(): Promise<void> {
     })
     if (res.ok) {
       try {
-        localStorage.setItem(STORAGE_KEY, token)
+        // 仅放 sessionStorage（关标签页即清），长期凭据由后端 HttpOnly cookie 承载
+        sessionStorage.setItem(STORAGE_KEY, token)
+        localStorage.removeItem(STORAGE_KEY)
       } catch {
         /* 隐私模式下写不进也不影响，cookie 已经生效 */
       }
     } else {
-      try {
-        localStorage.removeItem(STORAGE_KEY)
-      } catch {
-        /* ignore */
-      }
+      clearPairingToken()
     }
   } catch {
     // 后端没起：页面自己的错误提示会兜底

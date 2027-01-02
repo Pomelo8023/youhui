@@ -34,6 +34,7 @@ async def list_all_models(model_type: Optional[str] = None, only_enabled: bool =
 
         # 转换为字典格式
         models_data = []
+        custom_ids = getattr(model_service, "_custom_ids", set())
         for model in models:
             models_data.append({
                 "id": model.id,
@@ -43,6 +44,7 @@ async def list_all_models(model_type: Optional[str] = None, only_enabled: bool =
                 "is_enabled": model.is_enabled,
                 "is_available": model.is_available,
                 "use_count": model.use_count,
+                "source": "custom" if model.id in custom_ids else "builtin",
                 "capability": {
                     "name": model.capability.name,
                     "type": model.capability.type.value,
@@ -51,6 +53,12 @@ async def list_all_models(model_type: Optional[str] = None, only_enabled: bool =
                     "output_format": model.capability.output_format,
                     "has_audio": model.capability.has_audio,
                     "supported_modes": model.capability.supported_modes,
+                    "requirements": model.capability.requirements,
+                    "output": {
+                        "type": model.capability.output_type,
+                        "format": model.capability.output_format,
+                        "has_audio": model.capability.has_audio,
+                    },
                     "params": {k: v.model_dump() for k, v in model.capability.params.items()},
                 }
             })
@@ -143,7 +151,6 @@ async def get_model_capabilities_api(model_id: str):
                 "name": capability.name,
                 "type": capability.type.value,
                 "description": capability.description,
-                "version": capability.version,
                 "output_type": capability.output_type,
                 "output_format": capability.output_format,
                 "has_audio": capability.has_audio,

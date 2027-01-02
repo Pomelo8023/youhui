@@ -102,6 +102,9 @@ def api_update_project(project_id: str, req: UpdateProjectReq):
 
 @router.delete("/{project_id}")
 def api_delete_project(project_id: str):
+    from services.project_manager import is_safe_id
+    if not is_safe_id(project_id):
+        raise HTTPException(status_code=400, detail="非法项目 ID")
     delete_project(project_id, kind="drama")
     return {"success": True}
 

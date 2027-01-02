@@ -47,15 +47,29 @@ class VideoExtender:
         return ""
 
     def _extract_last_frame(self, video_path: str) -> str:
-        """
-        从视频中提取最后一帧
-        实际实现用 ffmpeg
-        """
-        # TODO: 用 ffmpeg 提取最后一帧
-        # ffmpeg -i input.mp4 -vf "select=eq(n\,N)" -vframes 1 last_frame.png
-        output_path = video_path.replace(".mp4", "_last_frame.png")
-        logger.info(f"提取最后一帧: {video_path} → {output_path}")
-        return output_path
+        """用 ffmpeg 提取视频最后一帧，失败时返回空串（让调用方按无首帧继续）"""
+        if not video_path or not os.path.isfile(video_path):
+            return ""
+        output_path = os.path.splitext(video_path)[0] + "_last_frame.png"
+        try:
+            from core.config import get_config
+            ffmpeg = getattr(get_config(), "ffmpeg_path", "") or "ffmpeg"
+            import subprocess
+            subprocess.run(
+                [ffmpeg, "-y", "-sseof", "-1", "-i", video_path,
+                 "-update", "1", "-frames:v", "1", "-q:v", "2", output_path],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=30,
+                check=False,
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"提取最后一帧失败: {video_path}: {exc}")
+            return ""
+        if os.path.isfile(output_path) and os.path.getsize(output_path) > 0:
+            logger.info(f"提取最后一帧: {video_path} → {output_path}")
+            return output_path
+        return ""
 
     def get_plan(self) -> List[Dict]:
         """

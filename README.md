@@ -6,15 +6,15 @@
   <a href="https://github.com/Pomelo8023/youhui/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Pomelo8023/youhui?style=flat-square&label=Release&color=e4883f"></a>
   <img alt="License" src="https://img.shields.io/badge/License-MIT-3da639?style=flat-square">
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=flat-square&logo=windows&logoColor=white">
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white">
 </p>
 <p align="center">
   <img alt="Vue" src="https://img.shields.io/badge/Vue-3-42B883?style=flat-square&logo=vuedotjs&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=black">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.141-009688?style=flat-square&logo=fastapi&logoColor=white">
   <img alt="ComfyUI" src="https://img.shields.io/badge/Workflow-ComfyUI%20%2B%20H3-8aae3c?style=flat-square">
-  <img alt="Backend Tests" src="https://img.shields.io/badge/Backend%20Tests-468%20passed-2e7d32?style=flat-square&logo=pytest&logoColor=white">
-  <img alt="Frontend Tests" src="https://img.shields.io/badge/Frontend%20Tests-216%20passed-2e7d32?style=flat-square&logo=vitest&logoColor=white">
+  <img alt="Backend Tests" src="https://img.shields.io/badge/Backend%20Tests-509%20passed-2e7d32?style=flat-square&logo=pytest&logoColor=white">
+  <img alt="Frontend Tests" src="https://img.shields.io/badge/Frontend%20Tests-217%20passed-2e7d32?style=flat-square&logo=vitest&logoColor=white">
 </p>
 
 <p align="center">
@@ -43,8 +43,8 @@
 不会配 Python、不想敲命令的 Windows 用户，直接下载安装版即可双击使用：
 
 <div align="center">
-  <a href="https://github.com/Pomelo8023/youhui/releases/download/v1.0.0/YouHui-Setup-1.0.0-Windows.exe">
-    <img src="docs/download-btn.svg" alt="下载 Windows 安装版 v1.0.0" width="360">
+  <a href="https://github.com/Pomelo8023/youhui/releases/latest">
+    <img src="docs/download-btn.svg" alt="下载 Windows 最新安装版" width="360">
   </a>
   <br>
   <sub>或前往 <a href="https://github.com/Pomelo8023/youhui/releases/latest">Releases 发行版页面</a> 查看更新日志与历史版本</sub>
@@ -52,7 +52,7 @@
 
 | 对比项 | Windows 安装版（推荐新手） | 源码运行版 |
 | --- | --- | --- |
-| 运行环境 | 内置后端与前端，**无需安装 Python / Node** | 需自备 Python 3.10+（推荐 3.12）与 Node.js 20+ |
+| 运行环境 | 内置后端与前端，**无需安装 Python / Node** | 需自备 Python 3.12+ 与 Node.js 20+ |
 | 启动方式 | 双击桌面「柚绘」图标，自动拉起后端 | 命令行运行 `python main.py` 或 `npm run dev` |
 | 桌面窗口与图标 | 独立桌面窗口 + 开始菜单 / 卸载程序 | 浏览器标签页打开，手动停止命令行进程 |
 | 手机端联动 | 设置页一键开关 + 扫码配对 | 支持（同样支持扫码配对与局域网访问） |
@@ -72,7 +72,7 @@
 **柚绘（YouHui）** 是一套面向短剧、漫剧与剧情短片创作者的本地 AI 视频创作工作台：输入剧本，它会帮你拆集、拆镜，维护角色、场景、道具与音色资产，先出静帧确认画面、再批量生成视频片段，最后完成配音、字幕与成片合成。
 
 - **桌面端 + 手机端一套工程**：桌面浏览器 / Tauri 桌面壳与同一 Wi-Fi 下的手机浏览器实时共用项目数据。手机端拥有独立的暗色移动端界面，不只是把电脑网页缩小。
-- **本地可控、云端可选**：项目工程、素材索引与密钥保存在你自己电脑上；视频/图像推理可连接本地 **ComfyUI** 工作流，也可在设置页填入你自己的云端 API Key（如 Agnes）使用云端模型。
+- **本地可控、云端可选**：项目工程与素材索引保存在你自己电脑上；视频/图像推理可连接本地 **ComfyUI** 工作流，也可在设置页填入你自己的云端 API Key（如 Agnes）使用云端模型。设置中的 LLM API Key 仅保留在当前会话（`sessionStorage`），不会写入 localStorage 或随工程备份导出。
 - **默认暗色 + 品牌设计**：默认深橄榄暗色主题与柚子花形品牌图标，支持切换浅色主题；支持 Windows 桌面应用（Tauri 2）或纯浏览器访问。
 
 > 详细的环境依赖、ComfyUI 插件清单与模型权重目录说明见 [SETUP.md](SETUP.md)。

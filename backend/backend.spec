@@ -75,10 +75,10 @@ hiddenimports = sorted(set(_auto + _extra_pure_modules + [
     'segno',
 ]))
 
-# 可选资源：文件不存在就别塞进 datas，否则打包直接报错
+# 可选资源：文件不存在就别塞进 datas，否则打包直接报错。
+# 注意：绝不打包 config.json，避免把本机配置、访问令牌和密钥带进 EXE。
 _optional_datas = [
     ('../dist', 'dist'),
-    ('config.json', '.'),
     ('data/templates', 'data/templates'),
 ]
 datas = [(src, dst) for src, dst in _optional_datas if os.path.exists(src)]

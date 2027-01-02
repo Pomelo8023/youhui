@@ -17,10 +17,14 @@ import shutil
 import importlib
 import importlib.util
 from typing import Optional
-from fastapi import APIRouter, UploadFile, File, HTTPException, Form
+from fastapi import APIRouter, UploadFile, File, HTTPException, Form, Depends
 from pathlib import Path
 
-from utils.upload_security import is_safe_zip_member
+from core.local_admin import require_local_admin
+from utils.upload_security import is_safe_zip_member, validate_zip_archive
+
+MAX_ADAPTER_UPLOAD_BYTES = 20 * 1024 * 1024
+MAX_ADAPTER_UNCOMPRESSED_BYTES = 50 * 1024 * 1024
 
 # 配置
 BACKEND_DIR = Path(__file__).parent.parent
@@ -93,7 +97,7 @@ async def list_adapters():
         raise HTTPException(status_code=500, detail=f"获取适配器列表失败: {e}")
 
 
-@router.post("/upload")
+@router.post("/upload", dependencies=[Depends(require_local_admin)])
 async def upload_adapter(
     file: UploadFile = File(...),
     adapter_id: str = Form(...)
@@ -110,8 +114,18 @@ async def upload_adapter(
         adapter_dir = _resolve_adapter_dir(adapter_id or "")
         adapter_dir.mkdir(exist_ok=True)
         
-        # 读取文件内容
-        content = await file.read()
+        # 分块读取并限制上传体积，避免大文件整块读进内存
+        chunks = []
+        total = 0
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > MAX_ADAPTER_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="适配器文件过大（上限 20MB）")
+            chunks.append(chunk)
+        content = b"".join(chunks)
         
         # 判断文件类型
         filename = file.filename.lower()
@@ -122,6 +136,9 @@ async def upload_adapter(
             import io
             try:
                 with zipfile.ZipFile(io.BytesIO(content)) as zf:
+                    zip_ok, zip_msg = validate_zip_archive(zf, MAX_ADAPTER_UNCOMPRESSED_BYTES, max_files=500)
+                    if not zip_ok:
+                        raise HTTPException(status_code=400, detail=zip_msg)
                     # 安全检查：防止 Zip Slip（含反斜杠、盘符、符号链接解析）
                     for name in zf.namelist():
                         if not is_safe_zip_member(name, adapter_dir):
@@ -151,20 +168,14 @@ async def upload_adapter(
         if not adapter_file.exists():
             raise HTTPException(status_code=400, detail="适配器文件adapter.py不存在")
         
-        # 尝试加载适配器（验证语法）
+        # 只做语法检查，绝不执行上传的代码；实际加载由调用方决定
         try:
-            spec = importlib.util.spec_from_file_location(
-                f"custom_adapters.{adapter_id}.adapter",
-                adapter_file
-            )
-            if spec and spec.loader:
-                module = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(module)
+            source = adapter_file.read_text(encoding="utf-8")
+            compile(source, str(adapter_file), "exec")
+        except UnicodeDecodeError:
+            raise HTTPException(status_code=400, detail="适配器文件必须为 UTF-8 编码的 Python 源码")
         except SyntaxError as e:
             raise HTTPException(status_code=400, detail=f"适配器语法错误: {e}")
-        except Exception as e:
-            # 语法正确但运行时错误，不阻止安装
-            logger.warning(f"[CustomAdapter] 适配器加载警告: {e}")
         
         return {
             "success": True,
@@ -181,7 +192,7 @@ async def upload_adapter(
         raise HTTPException(status_code=500, detail=f"上传适配器失败: {e}")
 
 
-@router.delete("/{adapter_id}")
+@router.delete("/{adapter_id}", dependencies=[Depends(require_local_admin)])
 async def delete_adapter(adapter_id: str):
     """删除自定义适配器"""
     adapter_dir = _resolve_adapter_dir(adapter_id)

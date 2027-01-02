@@ -57,6 +57,18 @@ class QueueTask:
         return round(end - self.started_at, 2)
 
 
+def _is_cloud_model(model_id: str) -> bool:
+    """优先按模型配置判断本地/云端，配置缺失时退回 ID 约定"""
+    try:
+        from configs.model_configs import MODEL_CONFIGS
+        cfg = MODEL_CONFIGS.get(model_id) or {}
+        if cfg.get("type"):
+            return str(cfg.get("type")).lower() == "cloud"
+    except Exception:
+        pass
+    return "cloud" in (model_id or "")
+
+
 class GPUTaskQueue:
     """GPU任务队列（并发控制）"""
     
@@ -79,6 +91,7 @@ class GPUTaskQueue:
         self._worker_task: Optional[asyncio.Task] = None
         self._callbacks: Dict[str, Callable] = {}
         self._last_cleanup = time.time()
+        self._submit_seq = 0
     
     def register_callback(self, event: str, callback: Callable):
         """注册事件回调"""
@@ -94,7 +107,7 @@ class GPUTaskQueue:
     
     async def start(self):
         """启动工作线程"""
-        if self._worker_task is None:
+        if self._worker_task is None or self._worker_task.done():
             self._worker_task = asyncio.create_task(self._worker())
             logger.info("[TaskQueue] 任务队列已启动")
     
@@ -127,8 +140,9 @@ class GPUTaskQueue:
         )
         self._tasks[job_id] = task
         
-        # 加入队列（优先级取反，因为PriorityQueue是最小堆）
-        await self._queue.put((-priority.value, time.time(), job_id, execute_func))
+        # 加入队列（优先级取反，因为PriorityQueue是最小堆；序号避免时间戳并列时比较 callable）
+        self._submit_seq += 1
+        await self._queue.put((-priority.value, time.time(), self._submit_seq, job_id, execute_func))
         
         self._emit('task_submitted', task=task)
         return task
@@ -138,7 +152,7 @@ class GPUTaskQueue:
         while True:
             try:
                 # 从队列获取任务
-                priority, timestamp, job_id, execute_func = await self._queue.get()
+                priority, timestamp, seq, job_id, execute_func = await self._queue.get()
 
                 task = self._tasks.get(job_id)
                 if task is None:
@@ -151,7 +165,7 @@ class GPUTaskQueue:
                     continue
 
                 # 选信号量：云端 vs 本地
-                is_cloud = 'cloud' in task.model_id
+                is_cloud = _is_cloud_model(task.model_id)
                 sem = self._sem_cloud if is_cloud else self._sem_local
 
                 # 等一个并发槽位（阻塞在这里，而不是睡1秒重排队）
@@ -164,16 +178,21 @@ class GPUTaskQueue:
                 try:
                     if execute_func:
                         result = await execute_func(task.params)
-                        task.result = result
-                        task.status = TaskStatus.COMPLETED
-                        task.progress = 100
-                        task.message = "生成完成"
-                        self._emit('task_completed', task=task)
+                        if task.status == TaskStatus.CANCELLED:
+                            # 取消发生在执行期间：保留 cancelled 状态，避免 worker 完成后又覆盖成 completed
+                            task.result = None
+                        else:
+                            task.result = result
+                            task.status = TaskStatus.COMPLETED
+                            task.progress = 100
+                            task.message = "生成完成"
+                            self._emit('task_completed', task=task)
 
                 except Exception as e:
-                    task.error = str(e)
-                    task.status = TaskStatus.FAILED
-                    task.message = f"生成失败: {e}"
+                    if task.status != TaskStatus.CANCELLED:
+                        task.error = str(e)
+                        task.status = TaskStatus.FAILED
+                        task.message = f"生成失败: {e}"
                     self._emit('task_failed', task=task, error=e)
 
                 finally:
@@ -205,8 +224,8 @@ class GPUTaskQueue:
         self._emit('task_cancelled', task=task)
 
         # 正在跑的本地任务，通知 ComfyUI /interrupt，否则 GPU 白烧
-        if 'cloud' not in task.model_id:
-            try:
+        if not _is_cloud_model(task.model_id):
+            def _interrupt_comfyui() -> None:
                 import urllib.request
                 from utils import get_config
                 cfg = get_config()
@@ -217,6 +236,9 @@ class GPUTaskQueue:
                     method="POST",
                 )
                 urllib.request.urlopen(req, timeout=5)
+
+            try:
+                await asyncio.to_thread(_interrupt_comfyui)
                 logger.info(f"[TaskQueue] 已通知 ComfyUI 中断任务 {job_id}")
             except Exception as e:
                 logger.warning(f"[TaskQueue] 通知 ComfyUI 中断失败: {e}")
@@ -234,8 +256,8 @@ class GPUTaskQueue:
     def get_stats(self) -> Dict[str, Any]:
         """获取队列统计"""
         tasks = list(self._tasks.values())
-        running_local = len([t for t in tasks if t.status == TaskStatus.RUNNING and 'cloud' not in t.model_id])
-        running_cloud = len([t for t in tasks if t.status == TaskStatus.RUNNING and 'cloud' in t.model_id])
+        running_local = len([t for t in tasks if t.status == TaskStatus.RUNNING and not _is_cloud_model(t.model_id)])
+        running_cloud = len([t for t in tasks if t.status == TaskStatus.RUNNING and _is_cloud_model(t.model_id)])
         return {
             "queue_size": self._queue.qsize(),
             "max_queue_size": self.max_queue_size,
@@ -266,9 +288,37 @@ class GPUTaskQueue:
 _queue: Optional[GPUTaskQueue] = None
 
 
+_queue_loop = None
+
+
 def get_task_queue() -> GPUTaskQueue:
-    """获取全局任务队列实例"""
-    global _queue
+    """获取全局任务队列实例（并发/队列上限来自运行配置）
+
+    事件循环变化（测试/热重载）时自动重建，避免信号量绑定到已关闭的 loop。
+    """
+    global _queue, _queue_loop
+    try:
+        current_loop = asyncio.get_running_loop()
+    except RuntimeError:
+        current_loop = None
+    if _queue is not None and _queue_loop is not None and current_loop is not _queue_loop:
+        _queue = None
     if _queue is None:
-        _queue = GPUTaskQueue()
+        try:
+            from core.config import get_config
+            cfg = get_config()
+            local_max = max(1, int(getattr(cfg, "max_concurrent_local", 1) or 1))
+            cloud_max = max(1, int(getattr(cfg, "max_concurrent_cloud", 3) or 3))
+            queue_max = max(1, int(getattr(cfg, "max_queue_size", 100) or 100))
+            _queue = GPUTaskQueue(local_max, cloud_max, queue_max)
+        except Exception:
+            _queue = GPUTaskQueue()
+    _queue_loop = current_loop
     return _queue
+
+
+def reset_task_queue() -> None:
+    """重置全局队列（测试或热更新并发配置时使用）"""
+    global _queue, _queue_loop
+    _queue = None
+    _queue_loop = None

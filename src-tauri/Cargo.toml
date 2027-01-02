@@ -1,6 +1,6 @@
 [package]
 name = "pomelo-workstation"
-version = "1.0.0"
+version = "2.2.0"
 description = "柚绘 - AI短剧/漫剧批量生成一体化控制台"
 authors = ["Pomelo"]
 license = "MIT"

@@ -77,6 +77,8 @@ class ProjectManager:
         self._import_legacy_json()
 
     def _get_project_path(self, project_id: str) -> str:
+        if not is_safe_id(project_id):
+            raise ValueError("非法项目 ID")
         return os.path.join(self.projects_dir, f'{project_id}.json')
 
     def _to_service(self, rec) -> Project:
@@ -222,6 +224,9 @@ class ProjectManager:
 
     def delete_project(self, project_id: str) -> bool:
         """删除项目（同时清掉旧 JSON，防止下次启动又被导入）"""
+        if not is_safe_id(project_id):
+            logger.warning(f"[ProjectManager] 拒绝非法项目 ID 删除请求: {project_id!r}")
+            return False
         try:
             path = self._get_project_path(project_id)
             if os.path.exists(path):

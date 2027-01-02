@@ -21,6 +21,7 @@ from services.project_manager import (
     get_project_manager,
     get_template_library,
     get_batch_exporter,
+    is_safe_id,
     Project
 )
 from services.video_editor import get_video_editor, VideoSpeed
@@ -463,6 +464,8 @@ async def save_project(request: ProjectSaveRequest, http_request: Request):
 @router.delete("/projects/{project_id}")
 async def delete_project(project_id: str, http_request: Request):
     """删除项目（幂等：已经不存在也返回成功，避免手机端旧缓存里的项目删不掉）"""
+    if not is_safe_id(project_id):
+        raise HTTPException(status_code=400, detail="非法项目 ID")
     success = project_mgr.delete_project(project_id)
     already_deleted = False
     if not success:

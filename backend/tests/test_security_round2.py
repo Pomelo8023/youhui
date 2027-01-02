@@ -35,6 +35,7 @@ def isolated_app(tmp_path, monkeypatch):
 
 
 TOKEN_HDR = {"X-Youhui-Token": "round2_test_token_0123456789abcdef"}
+LOCAL_ADMIN_HDR = {"X-Youhui-Admin-Confirm": "1"}
 
 
 def test_host_header_blocks_dns_rebinding_and_protects_rce(isolated_app):
@@ -106,7 +107,7 @@ def test_sec_fetch_site_blocks_cross_site_subresources_but_allows_navigation(iso
     # Tauri 壳白名单 Origin（自定义 scheme 可能带 cross-site Fetch Metadata）正常放行
     r_tauri = local.post(
         "/custom-adapters/upload",
-        headers={"Origin": "http://tauri.localhost", "Sec-Fetch-Site": "cross-site"},
+        headers={"Origin": "http://tauri.localhost", "Sec-Fetch-Site": "cross-site", **LOCAL_ADMIN_HDR},
         content=b"",
     )
     assert r_tauri.status_code != 403  # 无 multipart body 返回 422，说明通过 CSRF 与 Host 闸门
@@ -133,45 +134,68 @@ def test_custom_adapter_traversal_delete_and_read_rejected(isolated_app, tmp_pat
     keep.write_text("keep me", encoding="utf-8")
 
     lan = TestClient(isolated_app, client=("192.168.1.50", 50000))
+    admin = TestClient(isolated_app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8001")
+
+    # 已配对局域网设备也不能上传/删除适配器（仅本机确认可管理）
+    body = (
+        b'--b1\r\nContent-Disposition: form-data; name="adapter_id"\r\n\r\nvalid_adapter_1\r\n'
+        b'--b1\r\nContent-Disposition: form-data; name="file"; filename="adapter.py"\r\n'
+        b'Content-Type: text/x-python\r\n\r\nx = 1\n\r\n--b1--\r\n'
+    )
+    r_lan_up = lan.post(
+        "/custom-adapters/upload",
+        headers={**TOKEN_HDR, "Content-Type": "multipart/form-data; boundary=b1"},
+        content=body,
+    )
+    assert r_lan_up.status_code == 403
+    assert not (ca_dir / "valid_adapter_1").exists()
+
+    # 本机缺少显式确认头同样拒绝
+    r_local_no_confirm = admin.post(
+        "/custom-adapters/upload",
+        headers={"Content-Type": "multipart/form-data; boundary=b1"},
+        content=body,
+    )
+    assert r_local_no_confirm.status_code == 403
+
+    # 路径穿越删除：本机管理员也必须在目录内有界，不能越界
     for raw in [
         "/custom-adapters/..%5cvictim_dir",
         "/custom-adapters/%2e%2e",
         "/custom-adapters/%2e",
         "/custom-adapters/..%252f..",
     ]:
-        r = lan.request("DELETE", raw, headers=TOKEN_HDR)
-        assert r.status_code in (400, 404, 405), f"{raw} -> {r.status_code}"
+        r_lan = lan.request("DELETE", raw, headers=TOKEN_HDR)
+        assert r_lan.status_code in (403, 405), f"{raw} -> {r_lan.status_code}"
+        r_admin = admin.request("DELETE", raw, headers=LOCAL_ADMIN_HDR)
+        assert r_admin.status_code in (400, 404, 405), f"{raw} -> {r_admin.status_code}"
         assert keep.read_text(encoding="utf-8") == "keep me"
 
     assert lan.get("/custom-adapters/..%5cvictim_dir/config", headers=TOKEN_HDR).status_code == 400
 
-    # 合法适配器上传（简单 py）与删除正常工作
-    body = (
-        b'--b1\r\nContent-Disposition: form-data; name="adapter_id"\r\n\r\nvalid_adapter_1\r\n'
-        b'--b1\r\nContent-Disposition: form-data; name="file"; filename="adapter.py"\r\n'
-        b'Content-Type: text/x-python\r\n\r\nx = 1\n\r\n--b1--\r\n'
-    )
-    r_up = lan.post(
+    # 合法适配器：仅本机确认后上传/删除正常（只做语法检查，不执行上传代码）
+    r_up = admin.post(
         "/custom-adapters/upload",
-        headers={**TOKEN_HDR, "Content-Type": "multipart/form-data; boundary=b1"},
+        headers={**LOCAL_ADMIN_HDR, "Content-Type": "multipart/form-data; boundary=b1"},
         content=body,
     )
     assert r_up.status_code == 200
     assert (ca_dir / "valid_adapter_1" / "adapter.py").is_file()
-    assert lan.request("DELETE", "/custom-adapters/valid_adapter_1", headers=TOKEN_HDR).status_code == 200
+    assert lan.request("DELETE", "/custom-adapters/valid_adapter_1", headers=TOKEN_HDR).status_code == 403
+    assert admin.request("DELETE", "/custom-adapters/valid_adapter_1", headers=LOCAL_ADMIN_HDR).status_code == 200
     assert not (ca_dir / "valid_adapter_1").exists()
 
-    # Zip Slip 成员被拦截
+    # Zip Slip 成员被拦截（本机确认后才进入解压校验）
     buf = BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("..\\escaped.py", "x=1")
         zf.writestr("adapter.py", "x=1")
     buf.seek(0)
-    r_zip = lan.post(
+    r_zip = admin.post(
         "/custom-adapters/upload",
         files={"file": ("adapter.zip", buf.getvalue(), "application/zip")},
         data={"adapter_id": "zip_test"},
-        headers=TOKEN_HDR,
+        headers=LOCAL_ADMIN_HDR,
     )
     assert r_zip.status_code == 400
 
@@ -226,6 +250,9 @@ def test_diagnostics_endpoints_reject_dangerous_inputs(isolated_app, monkeypatch
     local = TestClient(isolated_app, client=("127.0.0.1", 50000))
     assert local.get("/system/ffmpeg/check", params={"path": "C:/Windows/System32/calc.exe"}).status_code == 400
     assert local.get("/system/ffmpeg/check", params={"path": "powershell.exe"}).status_code == 400
+    from core.config import get_config
+    monkeypatch.setattr(get_config(), "ffmpeg_path", "D:/tools/ffmpeg.exe", raising=False)
+    assert local.get("/system/ffmpeg/check", params={"path": "E:/other/ffmpeg.exe"}).status_code == 400
     r_ff = local.get("/system/ffmpeg/check", params={"path": "D:/tools/ffmpeg.exe"})
     assert r_ff.status_code == 200 and r_ff.json()["data"]["path"] == "D:/tools/ffmpeg.exe"
 

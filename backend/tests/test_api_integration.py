@@ -22,6 +22,9 @@ def client():
     return TestClient(app, raise_server_exceptions=False)
 
 
+LOCAL_ADMIN_HDR = {"X-Youhui-Admin-Confirm": "1"}
+
+
 # ============================================================
 # 1. 中间件测试
 # ============================================================
@@ -165,7 +168,8 @@ class TestUploadSecurity:
             with open(f.name, "rb") as upload_f:
                 response = client.post(
                     "/upload/plugin",
-                    files={"file": ("test.txt", upload_f, "text/plain")}
+                    files={"file": ("test.txt", upload_f, "text/plain")},
+                    headers=LOCAL_ADMIN_HDR,
                 )
         os.unlink(f.name)
         data = response.json()
@@ -176,7 +180,8 @@ class TestUploadSecurity:
         response = client.post(
             "/upload/model",
             data={"model_type": "invalid_type"},
-            files={"file": ("model.bin", b"fake", "application/octet-stream")}
+            files={"file": ("model.bin", b"fake", "application/octet-stream")},
+            headers=LOCAL_ADMIN_HDR,
         )
         data = response.json()
         assert data.get("success") is False
@@ -186,7 +191,8 @@ class TestUploadSecurity:
         response = client.post(
             "/upload/model",
             data={"model_type": "checkpoint"},
-            files={"file": ("model.exe", b"fake", "application/octet-stream")}
+            files={"file": ("model.exe", b"fake", "application/octet-stream")},
+            headers=LOCAL_ADMIN_HDR,
         )
         data = response.json()
         assert data.get("success") is False
@@ -198,6 +204,10 @@ class TestUploadSecurity:
         data = response.json()
         assert data.get("success") is True
         assert "types" in data.get("data", {})
+        # 默认只暴露安全格式，旧式 pickle 权重不在默认白名单
+        assert ".safetensors" in data["data"].get("extensions", [])
+        assert ".pkl" not in data["data"].get("extensions", [])
+        assert ".ckpt" not in data["data"].get("extensions", [])
 
 
 # ============================================================

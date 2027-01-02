@@ -12,7 +12,7 @@ import re
 import time
 from collections import defaultdict
 from typing import Dict, Optional, List, Tuple
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from fastapi import HTTPException, Header
 from starlette.responses import JSONResponse
@@ -39,13 +39,183 @@ ALLOWED_ORIGINS = [
 
 _ALLOWED_ORIGIN_SET = frozenset(ALLOWED_ORIGINS)
 _ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
-_ALLOWED_HEADERS = "Content-Type, Authorization, X-API-Key, X-Youhui-Token, X-Yuhui-Client, Accept"
+_ALLOWED_HEADERS = (
+    "Content-Type, Authorization, X-API-Key, X-Youhui-Token, "
+    "X-Yuhui-Client, X-Youhui-Admin-Confirm, Accept"
+)
 
 
 def is_loopback_host(host: Optional[str]) -> bool:
     """本机回环地址判定（中间件 / auth 接口 / WebSocket 共用）"""
     h = (host or "").strip().lower()
     return h in ("127.0.0.1", "::1", "localhost", "testclient") or h.startswith("127.")
+
+
+def is_public_http_url(url: str, resolve_dns: bool = True) -> bool:
+    """只允许访问公网 http/https 地址，拦截内网/回环/链路本地/保留地址（防 SSRF）。
+
+    用户添加的云端模型 API、工作流导入下载等出站请求统一走这里校验。
+    """
+    try:
+        parsed = urlsplit((url or "").strip())
+        if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+            return False
+        if parsed.username or parsed.password:
+            return False
+        host = parsed.hostname.lower().strip("[]")
+        if host in ("localhost", "0.0.0.0"):
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            return not (
+                ip.is_private or ip.is_loopback or ip.is_link_local
+                or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+            )
+        except ValueError:
+            pass
+        if not resolve_dns:
+            return True
+        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme.lower() == "https" else 80),
+                                   type=socket.SOCK_STREAM)
+        addrs = [info[4][0] for info in infos if info and info[4]]
+        if not addrs:
+            return False
+        for addr in addrs:
+            ip = ipaddress.ip_address(addr)
+            if (ip.is_private or ip.is_loopback or ip.is_link_local
+                    or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
+                return False
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _normalize_ip(value: Optional[str]) -> str:
+    """规范化 IP 文本（去端口/IPv6 方括号），无法解析返回空串"""
+    raw = (value or "").strip()
+    if not raw:
+        return ""
+    if raw.startswith("["):
+        end = raw.find("]")
+        raw = raw[1:end] if end > 0 else raw
+    elif raw.count(":") == 1 and "." in raw:
+        raw = raw.split(":", 1)[0]
+    try:
+        return str(ipaddress.ip_address(raw))
+    except ValueError:
+        return ""
+
+
+def is_trusted_proxy(host: Optional[str], config=None) -> bool:
+    """判断对端地址是否属于配置的可信反向代理网段"""
+    ip_text = _normalize_ip(host)
+    if not ip_text:
+        return False
+    cfg = config or get_config()
+    ip = ipaddress.ip_address(ip_text)
+    for item in str(getattr(cfg, "trusted_proxies", "") or "").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        try:
+            if ip in ipaddress.ip_network(item, strict=False):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def resolve_client_ip(
+    peer_host: Optional[str],
+    forwarded_for: Optional[str] = "",
+    real_ip: Optional[str] = "",
+    config=None,
+) -> str:
+    """解析真实客户端 IP：只有可信代理传来的 X-Forwarded-For 才被采信。
+
+    从代理链右侧往左找第一个非可信地址，避免客户端自己伪造 XFF 前缀；
+    非可信对端发来的转发头一律忽略，防止局域网/公网绕过配对与限流。
+    """
+    peer = _normalize_ip(peer_host) or (peer_host or "").strip()
+    if not peer or not is_trusted_proxy(peer, config):
+        return peer
+    chain = [p.strip() for p in (forwarded_for or "").split(",") if p.strip()]
+    if not chain and real_ip:
+        chain = [real_ip.strip()]
+    for candidate in reversed(chain):
+        norm = _normalize_ip(candidate)
+        if not norm:
+            continue
+        if not is_trusted_proxy(norm, config):
+            return norm
+    if chain:
+        return _normalize_ip(chain[0]) or peer
+    return peer
+
+
+def get_client_ip_from_headers(peer_host: Optional[str], headers, config=None) -> str:
+    return resolve_client_ip(
+        peer_host,
+        headers.get("x-forwarded-for") or headers.get("X-Forwarded-For") or "",
+        headers.get("x-real-ip") or headers.get("X-Real-IP") or "",
+        config,
+    )
+
+
+def resolve_request_client_ip(request) -> str:
+    peer = request.client.host if request.client else ""
+    return get_client_ip_from_headers(peer, request.headers)
+
+
+def extract_api_key(headers) -> str:
+    token = headers.get("x-api-key") or headers.get("X-API-Key") or ""
+    if token:
+        return str(token)
+    auth = headers.get("authorization") or headers.get("Authorization") or ""
+    if auth.startswith("Bearer "):
+        return auth[7:]
+    return ""
+
+
+def is_valid_api_key(headers, config=None) -> bool:
+    cfg = config or get_config()
+    if not cfg.api_key:
+        return False
+    token = extract_api_key(headers)
+    return bool(token) and _secrets_equal(token, cfg.api_key)
+
+
+def has_valid_pairing_token(headers, query_token: Optional[str] = None) -> bool:
+    """检查请求是否携带有效配对令牌（Header / Cookie / ?t=）"""
+    try:
+        from core.access_token import COOKIE_NAME, verify_access_token
+        token = (
+            headers.get("x-youhui-token")
+            or headers.get("X-Youhui-Token")
+            or query_token
+            or ""
+        )
+        if not token:
+            cookie = headers.get("cookie") or headers.get("Cookie") or ""
+            for part in cookie.split(";"):
+                name, sep, value = part.strip().partition("=")
+                if sep and name == COOKIE_NAME:
+                    token = value
+                    break
+        return verify_access_token(token)
+    except Exception:
+        return False
+
+
+_UI_EXEMPT_PATHS = {
+    "/", "/index.html", "/favicon.ico", "/logo.svg", "/sw.js",
+    "/health", "/connect-info", "/connect-qr", "/auth/session",
+}
+_UI_EXEMPT_PREFIXES = ("/assets/", "/static/")
+
+
+def is_ui_exempt_path(path: str) -> bool:
+    return path in _UI_EXEMPT_PATHS or any(path.startswith(p) for p in _UI_EXEMPT_PREFIXES)
 
 
 def _host_name_only(host_header: str) -> str:
@@ -240,7 +410,7 @@ class SecurityMiddleware:
 
         config = get_config()
         client = scope.get("client")
-        client_ip = (client[0] if client else "") or "unknown"
+        peer_ip = (client[0] if client else "") or "unknown"
         path = scope.get("path", "")
         method = scope.get("method", "GET").upper()
 
@@ -249,6 +419,20 @@ class SecurityMiddleware:
         for k, v in raw_headers:
             headers[k.lower().decode("latin-1")] = v.decode("latin-1")
         origin = headers.get("origin")
+        # 反向代理场景取真实客户端 IP；不可信对端伪造的 XFF 会被忽略
+        client_ip = resolve_client_ip(
+            peer_ip,
+            headers.get("x-forwarded-for", ""),
+            headers.get("x-real-ip", ""),
+            config,
+        )
+        query_token = ""
+        raw_qs = scope.get("query_string") or b""
+        if raw_qs:
+            try:
+                query_token = (parse_qs(raw_qs.decode("latin-1")).get("t") or [""])[0]
+            except Exception:
+                query_token = ""
 
         async def send_with_headers(message, rate_headers: dict | None = None):
             if message["type"] == "http.response.start":
@@ -262,11 +446,16 @@ class SecurityMiddleware:
 
         if path != "/health":
             if config.api_key:
-                bearer = headers.get("authorization", "")
-                api_key = headers.get("x-api-key") or (
-                    bearer[7:] if bearer.startswith("Bearer ") else ""
-                )
-                if not api_key or not _secrets_equal(api_key, config.api_key):
+                # API Key 用于外部自动化/脚本访问：本机界面、已配对设备、静态页面不被迫带 Key；
+                # /docs、/openapi.json 仍保留 Key 门禁，避免接口清单暴露。
+                paired = has_valid_pairing_token(headers, query_token)
+                local_ui = is_loopback_host(client_ip) and path not in ("/docs", "/openapi.json", "/redoc")
+                if not (
+                    is_ui_exempt_path(path)
+                    or paired
+                    or local_ui
+                    or is_valid_api_key(headers, config)
+                ):
                     response = JSONResponse(
                         status_code=401,
                         content={

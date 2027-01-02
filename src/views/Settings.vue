@@ -347,7 +347,7 @@
           <div class="about-info">
             <div class="about-item">
               <span class="about-label">版本</span>
-              <span class="about-value">v1.0.0</span>
+              <span class="about-value">v{{ APP_VERSION }}</span>
             </div>
             <div class="about-item">
               <span class="about-label">技术栈</span>
@@ -382,6 +382,7 @@ import { getIconSvg } from '../assets/icons'
 import UploadManager from '../components/UploadManager.vue'
 import EnvironmentDiagnostics from '../components/EnvironmentDiagnostics.vue'
 import { getMcpInfo } from '../lib/api-services'
+import { APP_VERSION } from '../lib/version'
 
 const API_BASE = API_BASE_URL
 const route = useRoute()

@@ -29,6 +29,7 @@ from utils import (
 )
 
 from core.middleware import setup_middleware
+from core.version import __version__
 
 # 导入所有API路由
 from api import (
@@ -96,7 +97,7 @@ logger = get_logger("pomelo-api", config.log_level)
 app = FastAPI(
     title="柚绘 API",
     description="AI短剧/漫剧批量生成一体化控制台 - 中端API服务",
-    version="2.2.0",
+    version=__version__,
 )
 
 # ==================== 限流配置 ====================
@@ -183,7 +184,7 @@ async def startup_event():
     """应用启动事件"""
     logger.info("=" * 60)
     logger.info("  柚绘 API 服务启动中...")
-    logger.info("  版本: v2.2.0 (中间件重构版)")
+    logger.info(f"  版本: v{__version__} (中间件重构版)")
     logger.info("=" * 60)
 
     # 异步寻找/启动 ComfyUI（不阻塞后端启动）
@@ -335,9 +336,8 @@ def _connect_urls():
 
 
 def _is_local_request(request: Request) -> bool:
-    from utils.security import is_loopback_host
-    host = (request.client.host if request.client else "") or ""
-    return is_loopback_host(host)
+    from utils.security import is_loopback_host, resolve_request_client_ip
+    return is_loopback_host(resolve_request_client_ip(request))
 
 
 @app.get("/connect-info")
@@ -519,7 +519,7 @@ if __name__ == "__main__":
     import uvicorn
     logger.info("=" * 60)
     logger.info("  柚绘 API 服务启动中...")
-    logger.info("  版本: v2.2.0 (中间件重构版)")
+    logger.info(f"  版本: v{__version__} (中间件重构版)")
     logger.info("=" * 60)
     logger.info("  API路由模块: health / models / generation / workflows / video")
     logger.info("               websocket / advanced / creative / upload")
@@ -529,5 +529,6 @@ if __name__ == "__main__":
     logger.info(f"  API文档: http://{config.host}:{config.port}/docs")
     logger.info(f"  健康检查: http://{config.host}:{config.port}/health")
     logger.info("=" * 60)
-    uvicorn.run(app, host=config.host, port=config.port)
+    # 关闭 uvicorn 默认访问日志：避免配对 URL 的 ?t=token 被写进日志
+    uvicorn.run(app, host=config.host, port=config.port, access_log=False)
 
