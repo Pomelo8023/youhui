@@ -219,7 +219,9 @@ def test_user_modified_template_is_never_overwritten(tmp_path):
     updater = _make_updater(tmp_path, routes)
     assert updater.check(trigger="manual", apply=True)["updated"]
     target = tmp_path / "templates/community/tester/custom/t2i/demo.json"
-    user_text = target.read_text(encoding="utf-8").replace("a cat", "my own prompt")
+    original_text = target.read_text(encoding="utf-8")
+    user_text = original_text.replace('"text": "v1"', '"text": "my own prompt"')
+    assert user_text != original_text
     target.write_text(user_text, encoding="utf-8")
 
     v2 = _raw_bytes(prompt="v2")

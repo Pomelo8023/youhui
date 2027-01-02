@@ -7,7 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 
-backend = Path(r"C:\Users\Pomelo\Downloads\项目\项目\柚绘\backend")
+backend = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(backend))
 sys.path.insert(0, str(backend / "modules"))
 
