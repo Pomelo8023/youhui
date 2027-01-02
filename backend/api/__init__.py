@@ -12,6 +12,7 @@ from .video import router as video_router
 from .websocket import router as websocket_router
 from .advanced import router as advanced_router
 from .creative import router as creative_router
+from .canvas import router as canvas_router
 from .upload import router as upload_router
 from .model_management import router as model_management_router
 from .custom_adapters import router as custom_adapters_router
@@ -54,6 +55,7 @@ __all__ = [
     "websocket_router",
     "advanced_router",
     "creative_router",
+    "canvas_router",
     "upload_router",
     "model_management_router",
     "custom_adapters_router",

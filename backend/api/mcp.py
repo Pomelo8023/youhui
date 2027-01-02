@@ -30,6 +30,7 @@ from fastapi.responses import JSONResponse, Response
 
 from core.access_token import get_access_token
 from core.config import get_config
+from services.project_manager import is_safe_id
 
 router = APIRouter(tags=["MCP"])
 
@@ -201,7 +202,159 @@ TOOLS: List[Dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "get_canvas",
+        "description": "读取项目某一集的无限画布文档（节点位置、连线、视口）；还没有画布时 data 为 null。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_id": {"type": "string", "description": "项目 ID"},
+                "episode": {"type": "integer", "minimum": 1, "maximum": 9999, "description": "剧集序号，默认 1"},
+            },
+            "required": ["project_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "save_canvas",
+        "description": "保存/更新项目某一集的画布文档。画布只存节点位置、连线和视口，不复制分镜内容；节点类型支持 shot（需带 data.shotId）与 asset（data.assetType + data.assetId）。不传 expected_revision 时会先读取当前版本号再保存。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_id": {"type": "string", "description": "项目 ID"},
+                "episode": {"type": "integer", "minimum": 1, "maximum": 9999, "description": "剧集序号，默认 1"},
+                "title": {"type": "string", "description": "画布标题，可留空"},
+                "viewport": {
+                    "type": "object",
+                    "description": "视口 {x, y, zoom}，可留空",
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {"type": "object"},
+                    "description": "画布节点数组；每个节点含 id/type/position，可选 width/height/data",
+                },
+                "edges": {
+                    "type": "array",
+                    "items": {"type": "object"},
+                    "description": "连线数组；每条含 id/source/target，可选 sourceHandle/targetHandle/type/label/data",
+                },
+                "expected_revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "期望的当前 revision（乐观锁），可留空自动读取",
+                },
+            },
+            "required": ["project_id", "nodes", "edges"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "auto_layout_canvas",
+        "description": "按当前分镜自动整理画布布局：分镜四列网格排列、素材节点放在上方素材区，并重建顺序连线与参考连线；保留已有素材节点和视口。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_id": {"type": "string", "description": "项目 ID"},
+                "episode": {"type": "integer", "minimum": 1, "maximum": 9999, "description": "剧集序号，默认 1"},
+            },
+            "required": ["project_id"],
+            "additionalProperties": False,
+        },
+    },
 ]
+
+
+# ==================== 画布工具辅助 ====================
+
+def _project_id_arg(args: Dict[str, Any]) -> str:
+    pid = str(args.get("project_id") or "").strip()
+    if not pid or not is_safe_id(pid):
+        raise ToolError("project_id 不合法")
+    return pid
+
+
+def _canvas_project_id(args: Dict[str, Any]) -> str:
+    return _project_id_arg(args)
+
+
+def _canvas_episode(args: Dict[str, Any]) -> int:
+    raw = args.get("episode", 1)
+    try:
+        episode = int(raw)
+    except (TypeError, ValueError):
+        raise ToolError("episode 必须是整数") from None
+    if episode < 1 or episode > 9999:
+        raise ToolError("episode 超出范围（1-9999）")
+    return episode
+
+
+def _canvas_get(pid: str, episode: int) -> Optional[Dict[str, Any]]:
+    resp = _local_http("GET", f"/creative/projects/{pid}/canvas?episode={episode}", None, 15)
+    data = resp.get("data") if isinstance(resp, dict) else None
+    return data if isinstance(data, dict) else None
+
+
+def _normalize_canvas_node(raw: Any) -> Dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise ToolError("nodes 里的每一项都必须是对象")
+    node_id = str(raw.get("id") or "").strip()
+    node_type = str(raw.get("type") or "").strip()
+    if not node_type:
+        node_type = "asset" if node_id.startswith("asset:") else "shot"
+    data = dict(raw.get("data")) if isinstance(raw.get("data"), dict) else {}
+
+    # 如果只给了 id，自动补全最小 data，减少调用方拼错字段
+    if node_type == "shot" and not data.get("shotId") and node_id.startswith("shot:"):
+        data["shotId"] = node_id.split(":", 1)[1]
+    if node_type == "asset" and (not data.get("assetType") or not data.get("assetId")):
+        parts = node_id.split(":", 2)
+        if len(parts) == 3 and parts[1] in ("character", "scene", "prop"):
+            data.setdefault("assetType", parts[1])
+            data.setdefault("assetId", parts[2])
+
+    default_width, default_height = (220, 168) if node_type == "asset" else (340, 300)
+    position = raw.get("position") if isinstance(raw.get("position"), dict) else {}
+    node: Dict[str, Any] = {
+        "id": node_id,
+        "type": node_type,
+        "position": position,
+        "width": raw.get("width", default_width),
+        "height": raw.get("height", default_height),
+        "data": data,
+    }
+    return node
+
+
+def _normalize_canvas_edge(raw: Any, index: int) -> Dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise ToolError("edges 里的每一项都必须是对象")
+    source = str(raw.get("source") or "").strip()
+    target = str(raw.get("target") or "").strip()
+    edge_id = str(raw.get("id") or "").strip()
+    if not edge_id and source and target:
+        edge_id = f"edge:{source}->{target}:{index}"
+    edge: Dict[str, Any] = {"id": edge_id, "source": source, "target": target}
+    for key in ("sourceHandle", "targetHandle", "type", "label", "animated"):
+        if key in raw and raw.get(key) is not None:
+            edge[key] = raw[key]
+    if isinstance(raw.get("data"), dict):
+        edge["data"] = raw["data"]
+    else:
+        edge["data"] = {}
+    return edge
+
+
+def _normalize_viewport(raw: Any) -> Dict[str, float]:
+    if not isinstance(raw, dict):
+        return {"x": 0.0, "y": 0.0, "zoom": 1.0}
+    try:
+        return {
+            "x": float(raw.get("x") or 0),
+            "y": float(raw.get("y") or 0),
+            "zoom": float(raw.get("zoom") or 1),
+        }
+    except (TypeError, ValueError):
+        raise ToolError("viewport 的 x/y/zoom 必须是数字") from None
 
 
 # ==================== 工具实现 ====================
@@ -227,9 +380,7 @@ async def _call_tool(name: str, args: Dict[str, Any]) -> Any:
         return await asyncio.to_thread(_local_http, "GET", "/creative/projects", None, 10)
 
     if name == "get_project":
-        pid = str(args.get("project_id") or "").strip()
-        if not pid or "/" in pid or ".." in pid:
-            raise ToolError("project_id 不合法")
+        pid = _project_id_arg(args)
         return await asyncio.to_thread(
             _local_http, "GET", f"/creative/projects/{pid}", None, 15
         )
@@ -281,9 +432,7 @@ async def _call_tool(name: str, args: Dict[str, Any]) -> Any:
         }
 
     if name == "split_project":
-        pid = str(args.get("project_id") or "").strip()
-        if not pid or "/" in pid or ".." in pid:
-            raise ToolError("project_id 不合法")
+        pid = _project_id_arg(args)
         try:
             max_shots = int(args.get("max_shots") or 12)
         except (TypeError, ValueError):
@@ -422,6 +571,109 @@ async def _call_tool(name: str, args: Dict[str, Any]) -> Any:
             raise ToolError("job_id 不合法")
         return await asyncio.to_thread(_local_http, "POST", f"/queue/{job_id}/cancel", {}, 10)
 
+    if name == "get_canvas":
+        pid = _canvas_project_id(args)
+        episode = _canvas_episode(args)
+        return await asyncio.to_thread(
+            _local_http, "GET", f"/creative/projects/{pid}/canvas?episode={episode}", None, 15
+        )
+
+    if name == "save_canvas":
+        pid = _canvas_project_id(args)
+        episode = _canvas_episode(args)
+        raw_nodes = args.get("nodes")
+        raw_edges = args.get("edges")
+        if not isinstance(raw_nodes, list):
+            raise ToolError("nodes 必须是数组")
+        if not isinstance(raw_edges, list):
+            raise ToolError("edges 必须是数组")
+        if len(raw_nodes) > 500:
+            raise ToolError("节点过多（最多 500 个）")
+        if len(raw_edges) > 1000:
+            raise ToolError("连线过多（最多 1000 条）")
+
+        expected_revision = args.get("expected_revision")
+        existing: Optional[Dict[str, Any]] = None
+        if expected_revision is None:
+            existing = await asyncio.to_thread(_canvas_get, pid, episode)
+            expected_revision = int((existing or {}).get("revision") or 0)
+        else:
+            try:
+                expected_revision = int(expected_revision)
+            except (TypeError, ValueError):
+                raise ToolError("expected_revision 必须是整数") from None
+            if expected_revision < 0:
+                raise ToolError("expected_revision 不能小于 0")
+
+        nodes = [_normalize_canvas_node(raw) for raw in raw_nodes]
+        edges = [_normalize_canvas_edge(raw, index) for index, raw in enumerate(raw_edges)]
+        title = str(
+            args.get("title")
+            or (existing or {}).get("title")
+            or "项目画布"
+        )[:120]
+        canvas_id = str((existing or {}).get("id") or f"canvas_{pid}_{episode}")[:120]
+        payload: Dict[str, Any] = {
+            "schemaVersion": 1,
+            "id": canvas_id,
+            "projectId": pid,
+            "episode": episode,
+            "title": title,
+            "viewport": _normalize_viewport(args.get("viewport")),
+            "nodes": nodes,
+            "edges": edges,
+            "expectedRevision": expected_revision,
+        }
+        return await asyncio.to_thread(
+            _local_http, "PUT", f"/creative/projects/{pid}/canvas?episode={episode}", payload, 30
+        )
+
+    if name == "auto_layout_canvas":
+        pid = _canvas_project_id(args)
+        episode = _canvas_episode(args)
+        existing = await asyncio.to_thread(_canvas_get, pid, episode)
+        project_resp = await asyncio.to_thread(
+            _local_http, "GET", f"/creative/projects/{pid}", None, 15
+        )
+        detail = project_resp.get("data") if isinstance(project_resp, dict) else None
+        if not isinstance(detail, dict):
+            raise ToolError("项目不存在")
+
+        settings = detail.get("settings") if isinstance(detail.get("settings"), dict) else {}
+        mobile_state = (
+            settings.get("__mobileState") if isinstance(settings.get("__mobileState"), dict) else {}
+        )
+        candidates: List[List[Dict[str, Any]]] = []
+        for raw_shots in (detail.get("shots"), mobile_state.get("shots")):
+            if not isinstance(raw_shots, list):
+                continue
+            filtered: List[Dict[str, Any]] = []
+            for item in raw_shots:
+                if not isinstance(item, dict) or not item.get("id"):
+                    continue
+                try:
+                    shot_episode = int(item.get("episode") or 1)
+                except (TypeError, ValueError):
+                    shot_episode = 1
+                if shot_episode == episode:
+                    filtered.append(item)
+            candidates.append(filtered)
+        shots = max(candidates, key=len) if candidates else []
+
+        from services.canvas_layout import auto_layout_document
+
+        payload = auto_layout_document(
+            pid,
+            episode,
+            shots,
+            existing=existing,
+            title=str(detail.get("name") or "项目画布"),
+        )
+        payload["expectedRevision"] = int((existing or {}).get("revision") or 0)
+        return await asyncio.to_thread(
+            _local_http, "PUT", f"/creative/projects/{pid}/canvas?episode={episode}", payload, 30
+        )
+
     raise ToolError(f"未知工具：{name}")
 
 
@@ -445,7 +697,7 @@ async def _handle_rpc(message: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 "protocolVersion": requested or "2025-03-26",
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
-                "instructions": "柚绘工作台本地 MCP：可查询项目、拆镜、提交生成任务并查看成片结果。",
+                "instructions": "柚绘工作台本地 MCP：可查询项目、拆镜、读写无限画布、提交生成任务并查看成片结果。",
             },
         }
 

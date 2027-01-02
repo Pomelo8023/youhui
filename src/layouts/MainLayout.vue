@@ -325,6 +325,7 @@ function handleGlobalKeydown(e: KeyboardEvent) {
 
 const navItems = [
   { path: '/create', label: '创作', icon: 'drama', subtitle: '写剧本 → 自动分镜 → 生成成片' },
+  { path: '/canvas', label: '无限画布', icon: 'layers', subtitle: '节点画布、分镜布局与创作调度' },
   { path: '/projects', label: '项目管理', icon: 'folder', subtitle: '批量跑项目、版本管理、质检' },
   { path: '/assets', label: '素材库', icon: 'assets', subtitle: '角色/场景/道具统一管理' },
   { path: '/models', label: '模型管理', icon: 'cpu', subtitle: '添加管理AI模型' },

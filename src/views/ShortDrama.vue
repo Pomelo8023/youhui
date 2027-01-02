@@ -204,6 +204,15 @@
               <span v-html="getIcon('play', 14)"></span>
               <span>预览</span>
 </button>
+
+            <button
+              class="ws-btn ws-btn-canvas"
+              @click="openCanvas"
+              title="打开当前项目的无限画布"
+            >
+              <span v-html="getIcon('layers', 14)"></span>
+              <span>画布</span>
+            </button>
 </div>
           <h2>{{ activeShot.title || "短剧创作" }}</h2>
 </div>
@@ -1656,7 +1665,7 @@
 import { defineAsyncComponent, computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { API_BASE_URL, WS_BASE_URL, apiFetch } from '../lib/api-base'
 import { resolveMediaUrl } from '../api/http'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useShortDramaStore } from '../stores/shortDrama'
 import { useAssetLibraryStore } from '../stores/assetLibrary'
 import { useSettingsStore } from '../stores/settings'
@@ -1701,6 +1710,7 @@ const API_BASE = API_BASE_URL
 
 
 const router = useRouter()
+const route = useRoute()
 const shortDramaStore = useShortDramaStore()
 const assetLibraryStore = useAssetLibraryStore()
 const settingsStore = useSettingsStore()
@@ -3715,6 +3725,22 @@ const formatTime = formatRelativeTime
 const chainMode = ref(true)
 const shotViewMode = ref('list')
 const workspaceMode = ref<'script' | 'edit' | 'preview'>('script')
+
+// 从无限画布双击节点返回时，直接定位到对应镜头并切回编辑模式
+onMounted(() => {
+  const shotId = typeof route.query.shot === 'string' ? route.query.shot : ''
+  if (!shotId) return
+  const index = shortDramaStore.shots.findIndex((s: any) => s.id === shotId)
+  if (index >= 0) {
+    shortDramaStore.selectShot(index)
+    workspaceMode.value = 'edit'
+  }
+})
+
+function openCanvas() {
+  shortDramaStore.save()
+  void router.push({ path: '/canvas' })
+}
 
 // 批量选择
 const batchMode = ref(false)

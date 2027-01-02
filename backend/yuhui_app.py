@@ -42,6 +42,7 @@ from api import (
     websocket_router,
     advanced_router,
     creative_router,
+    canvas_router,
     upload_router,
     model_management_router,
     custom_adapters_router,
@@ -293,6 +294,7 @@ app.include_router(video_router)
 app.include_router(websocket_router)
 app.include_router(advanced_router)
 app.include_router(creative_router)
+app.include_router(canvas_router)
 app.include_router(upload_router)
 app.include_router(model_management_router)
 app.include_router(custom_adapters_router)

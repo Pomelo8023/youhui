@@ -41,6 +41,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/ShortDrama.vue'),
     meta: { title: '创作', keepAlive: true }
   },
+  {
+    path: '/canvas',
+    name: 'canvas',
+    component: () => import('../views/CanvasView.vue'),
+    meta: { title: '无限画布', keepAlive: false }
+  },
   // 旧入口保留
   { path: '/short', redirect: '/create' },
   { path: '/comic', redirect: '/create' },

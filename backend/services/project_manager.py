@@ -231,7 +231,13 @@ class ProjectManager:
             path = self._get_project_path(project_id)
             if os.path.exists(path):
                 os.remove(path)
-            return project_store.delete_project(project_id, kind="creative")
+            deleted = project_store.delete_project(project_id, kind="creative")
+            try:
+                from models.canvas import delete_canvas
+                delete_canvas(project_id)
+            except Exception as canvas_err:  # noqa: BLE001
+                logger.warning(f"[ProjectManager] 清理项目画布失败: {canvas_err}")
+            return deleted
         except Exception as e:
             logger.error(f"[ProjectManager] 删除项目失败: {e}")
             return False
